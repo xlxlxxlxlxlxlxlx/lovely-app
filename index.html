@@ -58,8 +58,8 @@
     }
 
     .splash-cat {
-      width: 250px;
-      height: 250px;
+      width: 240px;
+      height: 240px;
       object-fit: contain;
       background: transparent;
       animation: catBounce 1.8s ease-in-out infinite;
@@ -236,6 +236,9 @@
       width: 72px;
       height: 72px;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .nudge-cat img {
@@ -544,18 +547,35 @@
     }
 
     .tree-stage {
+      position: relative;
       background: linear-gradient(180deg, #131f3d 0%, #203764 78%, #edf3ff 78%, #edf3ff 100%);
       border-radius: 24px;
       padding: 20px 14px;
       text-align: center;
       color: #fff;
       margin-bottom: 14px;
-      min-height: 220px;
+      min-height: 240px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
+      overflow: hidden;
+    }
+
+    .tree-ornament {
+      position: absolute;
+      font-size: 28px;
+      line-height: 1;
+      transform: translate(-50%, -50%);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      z-index: 5;
+    }
+
+    .tree-ornament:active {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.15);
     }
 
     .toys-picker {
@@ -663,12 +683,12 @@
 <body>
 
   <div class="splash-screen" id="splashScreen" onclick="hideSplash()">
-    <img class="splash-cat" id="splashCatImg" src="./cat-start.png.png" alt="Lovely" />
+    <img class="splash-cat" id="splashCatImg" src="./cat-start.png.png" alt="" />
     <div class="splash-title">Lovely</div>
   </div>
 
   <div class="pet-widget" id="petWidget" title="Нажми для эмоции или перетащи котика">
-    <img id="petCatImg" src="./cat-sleep.png.png" alt="Котик" />
+    <img id="petCatImg" src="./cat-sleep.png.png" alt="" />
   </div>
 
   <div class="top-bar">
@@ -689,7 +709,7 @@
 
     <div class="nudge-card" id="nudgeCard">
       <div class="nudge-cat">
-        <img id="nudgeCatImg" src="./cat-start.png.png" alt="Котик" />
+        <img id="nudgeCatImg" src="./cat-start.png.png" alt="" />
       </div>
       <div class="nudge-text">
         <div class="nudge-title" id="nudgeTitle">скучаю по тебе</div>
@@ -869,7 +889,6 @@
         Сегодня можно повесить игрушек: 3 из 3
       </div>
       <div class="tree-stage">
-        <div style="font-size:26px;min-height:36px;" id="treeOrnamentsRow"></div>
         <img id="treeBaseImg" src="./781AF3AD-6600-400D-914B-A4FDC80EF988.png" onerror="this.style.display='none';document.getElementById('treeFallbackEmoji').style.display='block';" style="max-height:130px;object-fit:contain;" alt="Ёлка" />
         <div id="treeFallbackEmoji" style="font-size:96px;line-height:1;display:none;">🎄</div>
       </div>
@@ -1141,10 +1160,46 @@
     }
     updateDistanceText();
 
+    // Коты: безопасная загрузка с откатом на рабочий файл без битой рамки [?]
     const petWidget = document.getElementById("petWidget");
     const petCatImg = document.getElementById("petCatImg");
     const splashCatImg = document.getElementById("splashCatImg");
     const nudgeCatImg = document.getElementById("nudgeCatImg");
+
+    const ALL_CAT_FILES = [
+      "./cat-start.png.png",
+      "./cat-sleep.png.png",
+      "./cat-q.png.png",
+      "./cat-wow.png.png",
+      "./cat-love.png.png"
+    ];
+
+    let workingCatFile = null;
+
+    function findFirstWorkingCat(list, idx, cb) {
+      if (idx >= list.length) {
+        cb(null);
+        return;
+      }
+      const probe = new Image();
+      probe.onload = () => cb(list[idx]);
+      probe.onerror = () => findFirstWorkingCat(list, idx + 1, cb);
+      probe.src = list[idx];
+    }
+
+    function setSafeCatSrc(imgEl, preferredList) {
+      if (!imgEl) return;
+      const queue = [...preferredList, ...ALL_CAT_FILES];
+      findFirstWorkingCat(queue, 0, (okUrl) => {
+        if (okUrl) {
+          workingCatFile = okUrl;
+          imgEl.style.display = "block";
+          imgEl.src = okUrl;
+        } else {
+          imgEl.style.display = "none";
+        }
+      });
+    }
 
     const savedPos = JSON.parse(localStorage.getItem("lovely_pet_pos") || "null");
     if (savedPos && typeof savedPos.x === "number") {
@@ -1153,32 +1208,22 @@
       petWidget.style.top = savedPos.y + "px";
     }
 
-    const startCandidates = ["./cat-start.png.png", "./cat-start.png"];
-
     const catSprites = [
-      { candidates: ["./cat-sleep.png.png", "./cat-sleep.png"], badge: "💤" },
-      { candidates: ["./cat-q.png.png", "./cat-q.png"], badge: "❓" },
-      { candidates: ["./cat-wow.png.png", "./cat-wow.png"], badge: "❗" },
-      { candidates: ["./cat-love.png.png", "./cat-love.png"], badge: "😻" }
+      { candidates: ["./cat-sleep.png.png", "./cat-start.png.png"], badge: "💤" },
+      { candidates: ["./cat-q.png.png", "./cat-start.png.png"], badge: "❓" },
+      { candidates: ["./cat-wow.png.png", "./cat-start.png.png"], badge: "❗" },
+      { candidates: ["./cat-love.png.png", "./cat-start.png.png"], badge: "😻" }
     ];
 
     let emotionIndex = 0;
     let sleepTimer = null;
 
-    function resolveSprite(list, idx, targetImg) {
-      if (!targetImg || idx >= list.length) return;
-      const probe = new Image();
-      probe.onload = () => { targetImg.src = list[idx]; };
-      probe.onerror = () => resolveSprite(list, idx + 1, targetImg);
-      probe.src = list[idx];
-    }
-
-    resolveSprite(startCandidates, 0, splashCatImg);
-    resolveSprite(startCandidates, 0, nudgeCatImg);
+    setSafeCatSrc(splashCatImg, ["./cat-start.png.png", "./cat-sleep.png.png"]);
+    setSafeCatSrc(nudgeCatImg, ["./cat-start.png.png", "./cat-sleep.png.png"]);
 
     function applyCatSprite(idx) {
       const item = catSprites[idx % catSprites.length];
-      resolveSprite(item.candidates, 0, petCatImg);
+      setSafeCatSrc(petCatImg, item.candidates);
       return item.badge;
     }
 
@@ -1358,6 +1403,7 @@
       closeModal("featureModal");
     }
 
+    // Ёлка и перетаскивание игрушек пальцем
     const availableToys = ["🔴", "🟡", "🔵", "🟣", "🎀", "🔔", "⭐", "🍬", "🧦", "❄️", "🎁", "❤️"];
     let selectedToy = availableToys[0];
     const todayKey = new Date().toISOString().slice(0, 10);
@@ -1367,14 +1413,74 @@
       if (!saved || saved.day !== todayKey) {
         return { day: todayKey, placedToday: 0, ornaments: [] };
       }
+      if (!Array.isArray(saved.ornaments)) saved.ornaments = [];
+      saved.ornaments = saved.ornaments.map((item, idx) =>
+        typeof item === "string"
+          ? { emoji: item, x: 25 + ((idx * 17) % 50), y: 25 + ((idx * 13) % 40) }
+          : item
+      );
       return saved;
+    }
+
+    function saveTreeState(state) {
+      localStorage.setItem("lovely_tree_state", JSON.stringify(state));
+    }
+
+    function attachOrnamentDrag(el, index) {
+      let dragging = false;
+
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const stage = document.querySelector(".tree-stage");
+        const rect = stage.getBoundingClientRect();
+        const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(10, Math.min(82, ((e.clientY - rect.top) / rect.height) * 100));
+        el.style.left = xPct + "%";
+        el.style.top = yPct + "%";
+
+        const state = getTreeState();
+        if (state.ornaments[index]) {
+          state.ornaments[index].x = xPct;
+          state.ornaments[index].y = yPct;
+          saveTreeState(state);
+        }
+      });
+
+      el.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = false;
+      });
     }
 
     function renderTreeModal() {
       const state = getTreeState();
       const left = Math.max(0, 3 - state.placedToday);
-      document.getElementById("dailyToysLimitText").textContent = `Сегодня можно повесить игрушек: ${left} из 3`;
-      document.getElementById("treeOrnamentsRow").textContent = state.ornaments.join(" ");
+      document.getElementById("dailyToysLimitText").textContent =
+        `Сегодня можно повесить игрушек: ${left} из 3 — тяни игрушки пальцем по ёлке`;
+
+      const stage = document.querySelector(".tree-stage");
+      stage.querySelectorAll(".tree-ornament").forEach((n) => n.remove());
+
+      state.ornaments.forEach((orn, idx) => {
+        const node = document.createElement("div");
+        node.className = "tree-ornament";
+        node.textContent = orn.emoji;
+        node.style.left = (orn.x ?? 50) + "%";
+        node.style.top = (orn.y ?? 35) + "%";
+        attachOrnamentDrag(node, idx);
+        stage.appendChild(node);
+      });
 
       const picker = document.getElementById("toysPicker");
       picker.innerHTML = "";
@@ -1398,8 +1504,12 @@
       const state = getTreeState();
       if (state.placedToday >= 3) return;
       state.placedToday += 1;
-      state.ornaments.push(selectedToy);
-      localStorage.setItem("lovely_tree_state", JSON.stringify(state));
+      state.ornaments.push({
+        emoji: selectedToy,
+        x: 35 + ((state.ornaments.length * 15) % 30),
+        y: 28 + ((state.ornaments.length * 12) % 30)
+      });
+      saveTreeState(state);
       addCoins(3);
       renderTreeModal();
     });
