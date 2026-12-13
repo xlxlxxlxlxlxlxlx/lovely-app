@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lovely</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f7ecec;
@@ -102,7 +103,6 @@
       letter-spacing: -0.4px;
     }
 
-    /* Живой котик */
     .pet-widget {
       position: fixed;
       top: 4px;
@@ -859,6 +859,9 @@
       <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="tgAccountInfo">
         Вход через Telegram: определяется автоматически при запуске из бота.
       </p>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="cloudSyncStatusText">
+        Облако Supabase: готово к синхронизации
+      </p>
       <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Имя / ник в аккаунте:</label>
       <input class="answer-input" id="accountNameInput" placeholder="Твоё имя" />
 
@@ -953,6 +956,16 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://dvrhtwearveduwzedvxj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__tMPRswFoWJCmMpX5pCeiQ_O9Nna20o";
+
+    let sbClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {}
+
     let toastTimer = null;
     function showNotificationToast(text) {
       const el = document.getElementById("toastBanner");
@@ -970,7 +983,6 @@
     setTimeout(hideSplash, 1100);
     window.addEventListener("load", () => setTimeout(hideSplash, 900));
 
-    // Аккаунт через Telegram WebApp + код пары
     let tgApp = null;
     let tgUser = null;
     try {
@@ -1018,6 +1030,142 @@
       document.getElementById("pairLinkStatusText").textContent = `Статус пары: связана с кодом ${savedPartnerCode}`;
     }
 
+    function getActiveRoomCode() {
+      const linked = (localStorage.getItem("lovely_linked_partner_code") || "").trim().toUpperCase();
+      if (linked) {
+        return [myPairCode, linked].sort().join("__");
+      }
+      return myPairCode;
+    }
+
+    function setSyncStatus(msg) {
+      const el = document.getElementById("cloudSyncStatusText");
+      if (el) el.textContent = msg;
+    }
+
+    function buildRoomPayload() {
+      return {
+        startDate: localStorage.getItem("lovely_start_date") || DEFAULT_START_DATE,
+        metDate: localStorage.getItem("lovely_met_date") || DEFAULT_MET_DATE,
+        partnerLabel: localStorage.getItem("lovely_partner_label") || "",
+        coins: Number(localStorage.getItem("lovely_coins") || 21),
+        mood: localStorage.getItem("lovely_today_mood") || "",
+        lastNudgeTitle: document.getElementById("nudgeTitle").textContent || "",
+        lastNudgeSub: document.getElementById("nudgeSub").textContent || "",
+        isTogether: localStorage.getItem("lovely_is_together") === "1",
+        togetherSince: Number(localStorage.getItem("lovely_together_since") || 0),
+        myCity: localStorage.getItem("lovely_my_city") || "",
+        partnerCity: localStorage.getItem("lovely_partner_city") || "",
+        vault: JSON.parse(localStorage.getItem("lovely_vault") || "[]"),
+        updatedBy: accountNameInput.value.trim() || defaultAccountName,
+        updatedAt: Date.now()
+      };
+    }
+
+    let lastAppliedCloudTs = 0;
+
+    function applyRemoteRoomData(remote) {
+      if (!remote || typeof remote !== "object") return;
+      if (remote.updatedAt && remote.updatedAt <= lastAppliedCloudTs) return;
+      lastAppliedCloudTs = remote.updatedAt || Date.now();
+
+      if (remote.startDate) {
+        localStorage.setItem("lovely_start_date", remote.startDate);
+        document.getElementById("settingsDateInput").value = remote.startDate;
+      }
+      if (remote.metDate) {
+        localStorage.setItem("lovely_met_date", remote.metDate);
+        document.getElementById("settingsMetDateInput").value = remote.metDate;
+      }
+      if (typeof remote.partnerLabel === "string") {
+        localStorage.setItem("lovely_partner_label", remote.partnerLabel);
+        document.getElementById("partnerNameInput").value = remote.partnerLabel;
+      }
+      if (typeof remote.coins === "number") {
+        coins = remote.coins;
+        localStorage.setItem("lovely_coins", String(coins));
+        refreshHUD();
+      }
+      if (remote.mood) {
+        localStorage.setItem("lovely_today_mood", remote.mood);
+      }
+      if (remote.lastNudgeTitle) {
+        document.getElementById("nudgeTitle").textContent = remote.lastNudgeTitle;
+      }
+      if (remote.lastNudgeSub) {
+        document.getElementById("nudgeSub").textContent = remote.lastNudgeSub;
+      }
+      if (typeof remote.isTogether === "boolean") {
+        localStorage.setItem("lovely_is_together", remote.isTogether ? "1" : "0");
+      }
+      if (typeof remote.togetherSince === "number" && remote.togetherSince > 0) {
+        localStorage.setItem("lovely_together_since", String(remote.togetherSince));
+      }
+      if (typeof remote.partnerCity === "string" && remote.partnerCity) {
+        partnerCityInp.value = remote.partnerCity;
+        localStorage.setItem("lovely_partner_city", remote.partnerCity);
+      }
+      if (Array.isArray(remote.vault)) {
+        vaultItems = remote.vault;
+        localStorage.setItem("lovely_vault", JSON.stringify(vaultItems));
+        renderVault();
+      }
+
+      updateWheel();
+      updateTogetherUI();
+      updateDistanceText();
+    }
+
+    async function pushRoomStateToSupabase() {
+      if (!sbClient) return;
+      const roomCode = getActiveRoomCode();
+      const payload = buildRoomPayload();
+      lastAppliedCloudTs = payload.updatedAt;
+      try {
+        const { error } = await sbClient
+          .from("pair_rooms")
+          .upsert({
+            room_code: roomCode,
+            data: payload,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "room_code" });
+        if (error) {
+          setSyncStatus("Облако Supabase: ошибка записи");
+        } else {
+          setSyncStatus(`Облако Supabase: синхронизировано (${roomCode})`);
+        }
+      } catch (e) {
+        setSyncStatus("Облако Supabase: нет связи");
+      }
+    }
+
+    async function pullRoomStateFromSupabase() {
+      if (!sbClient) return;
+      const roomCode = getActiveRoomCode();
+      try {
+        const { data, error } = await sbClient
+          .from("pair_rooms")
+          .select("data, updated_at")
+          .eq("room_code", roomCode)
+          .maybeSingle();
+        if (error) {
+          setSyncStatus("Облако Supabase: проверьте таблицу pair_rooms");
+          return;
+        }
+        if (data && data.data) {
+          applyRemoteRoomData(data.data);
+          setSyncStatus(`Облако Supabase: онлайн (${roomCode})`);
+        } else {
+          setSyncStatus(`Облако Supabase: комната ${roomCode} готова`);
+        }
+      } catch (e) {
+        setSyncStatus("Облако Supabase: ожидание сети");
+      }
+    }
+
+    pullRoomStateFromSupabase();
+    setInterval(pullRoomStateFromSupabase, 6000);
+
     function copyPairCode() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(myPairCode).catch(() => {});
@@ -1031,6 +1179,8 @@
       localStorage.setItem("lovely_linked_partner_code", code);
       document.getElementById("pairLinkStatusText").textContent = `Статус пары: связана с кодом ${code}`;
       emitToBot({ type: "pair_link", myCode: myPairCode, partnerCode: code });
+      pushRoomStateToSupabase();
+      pullRoomStateFromSupabase();
       showNotificationToast(`Пара связана по коду ${code}`);
     }
 
@@ -1079,11 +1229,11 @@
       if (acc) localStorage.setItem("lovely_account_name", acc);
       updateWheel();
       updateTogetherUI();
+      pushRoomStateToSupabase();
       switchTab("tab-home");
       showNotificationToast("Настройки сохранены");
     }
 
-    // Момент дня — меняется каждый день автоматически
     const dailyMomentsPool = [
       {
         title: "Три вещи, которые нравятся друг в друге",
@@ -1165,6 +1315,7 @@
       addCoins(3);
       renderVault();
       emitToBot({ type: "vault_add", category, question, answer });
+      pushRoomStateToSupabase();
     }
 
     function saveMomentToVault() {
@@ -1227,7 +1378,6 @@
       switchTab("tab-vault");
     }
 
-    // Статус встречи / расстояния
     function isTogetherNow() {
       return localStorage.getItem("lovely_is_together") === "1";
     }
@@ -1249,6 +1399,8 @@
         showNotificationToast("Снова режим расстояния");
       }
       updateTogetherUI();
+      updateDistanceText();
+      pushRoomStateToSupabase();
     }
 
     function formatElapsed(ms) {
@@ -1363,17 +1515,13 @@
       localStorage.setItem("lovely_my_city", myCityInp.value.trim());
       localStorage.setItem("lovely_partner_city", partnerCityInp.value.trim());
       updateDistanceText();
+      pushRoomStateToSupabase();
       popHeart(window.innerWidth / 2, window.innerHeight / 2, "📍");
       showNotificationToast("Локации сохранены");
     }
     updateDistanceText();
     updateTogetherUI();
 
-    // Котик:
-    // - По умолчанию спит (cat-sleep.png.png) с плавающими буквами z/Z
-    // - При перетаскивании: удивление (cat-wow.png.png), при отпускании -> сон
-    // - При простом нажатии: 1-й тап -> вопросик (cat-q.png.png), 2-й и дальше -> сердечки (cat-love.png.png) + подёргивание и сердечки
-    // - Через 20 секунд возвращается в сон
     const petWidget = document.getElementById("petWidget");
     const petCatImg = document.getElementById("petCatImg");
     const splashCatImg = document.getElementById("splashCatImg");
@@ -1570,6 +1718,7 @@
       document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`;
       document.getElementById("nudgeTitle").textContent = `Скучаю ×${seriesCount}`;
       emitToBot({ type: "notification", text: "Скучаю по тебе", count: seriesCount });
+      pushRoomStateToSupabase();
       showNotificationToast("Уведомление: Скучаю по тебе");
     });
 
@@ -1579,6 +1728,7 @@
       document.getElementById("nudgeTitle").textContent = `${icon} ${exactText}`;
       document.getElementById("nudgeSub").textContent = `Уведомление: ${exactText}`;
       emitToBot({ type: "notification", text: exactText });
+      pushRoomStateToSupabase();
       showNotificationToast(`Уведомление: ${exactText}`);
       closeModal("missModal");
     }
@@ -1592,6 +1742,7 @@
       document.getElementById("nudgeTitle").textContent = `✨ ${cleanWish}`;
       document.getElementById("nudgeSub").textContent = `Уведомление: ${cleanWish}`;
       emitToBot({ type: "notification", text: cleanWish });
+      pushRoomStateToSupabase();
       showNotificationToast(`Уведомление: ${cleanWish}`);
       closeModal("missModal");
     }
@@ -1668,6 +1819,7 @@
       localStorage.setItem("lovely_today_mood", m);
       document.getElementById("nudgeSub").textContent = "Настроение сегодня: " + m;
       emitToBot({ type: "mood", mood: m });
+      pushRoomStateToSupabase();
       showNotificationToast("Настроение: " + m);
       closeModal("featureModal");
     }
