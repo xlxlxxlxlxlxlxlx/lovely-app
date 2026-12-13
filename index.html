@@ -37,7 +37,6 @@
       user-select: none;
     }
 
-    /* Заставка */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -78,7 +77,6 @@
       letter-spacing: -0.4px;
     }
 
-    /* Перетаскиваемый котик без фона и без blend-искажений */
     .pet-widget {
       position: fixed;
       top: 4px;
@@ -124,7 +122,6 @@
       100% { opacity: 0; transform: translateY(-44px) scale(1.25); }
     }
 
-    /* Верхняя панель */
     .top-bar {
       display: flex;
       align-items: center;
@@ -169,7 +166,6 @@
       box-shadow: 0 4px 14px rgba(217, 54, 62, 0.25);
     }
 
-    /* Лента дней */
     .week-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -226,7 +222,6 @@
       box-shadow: 0 4px 12px rgba(217, 54, 62, 0.3);
     }
 
-    /* Карточка напоминания */
     .nudge-card {
       background: var(--card-pink);
       border-radius: 26px;
@@ -299,7 +294,6 @@
       transform: scale(0.9);
     }
 
-    /* Колесо времени */
     .wheel-card {
       background: var(--card);
       border-radius: 28px;
@@ -668,18 +662,15 @@
 </head>
 <body>
 
-  <!-- Заставка при входе -->
   <div class="splash-screen" id="splashScreen" onclick="hideSplash()">
-    <img class="splash-cat" id="splashCatImg" src="./B2F7BEEF-A7F7-4F60-8169-C91A5D509F19-Picsart-BackgroundRemover.jpeg.png" alt="Lovely" />
+    <img class="splash-cat" id="splashCatImg" src="./cat-start.png.png" alt="Lovely" />
     <div class="splash-title">Lovely</div>
   </div>
 
-  <!-- Котик в углу (сон + эмоции по нажатию + перетаскивание) -->
   <div class="pet-widget" id="petWidget" title="Нажми для эмоции или перетащи котика">
-    <img id="petCatImg" src="./C3772783-8FC6-406E-84F7-F680DFD7A46E-Picsart-BackgroundRemover.jpeg.png" alt="Котик" />
+    <img id="petCatImg" src="./cat-sleep.png.png" alt="Котик" />
   </div>
 
-  <!-- Верхняя панель -->
   <div class="top-bar">
     <div class="pill-days" onclick="switchTab('tab-settings')">
       <span>💗</span>
@@ -693,13 +684,12 @@
     <div class="pill-streak" id="streakBadge">0/0</div>
   </div>
 
-  <!-- ВКЛАДКА 1: ГЛАВНЫЙ ЭКРАН -->
   <div class="tab-view active" id="tab-home">
     <div class="week-strip" id="weekStrip"></div>
 
     <div class="nudge-card" id="nudgeCard">
       <div class="nudge-cat">
-        <img id="nudgeCatImg" src="./B2F7BEEF-A7F7-4F60-8169-C91A5D509F19-Picsart-BackgroundRemover.jpeg.png" alt="Котик" />
+        <img id="nudgeCatImg" src="./cat-start.png.png" alt="Котик" />
       </div>
       <div class="nudge-text">
         <div class="nudge-title" id="nudgeTitle">скучаю по тебе</div>
@@ -771,7 +761,6 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: КОПИЛКА -->
   <div class="tab-view" id="tab-vault">
     <div class="pink-card">
       <div class="vault-header-row">
@@ -785,7 +774,6 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: РАССТОЯНИЕ И ГЕОЛОКАЦИЯ -->
   <div class="tab-view" id="tab-distance">
     <div class="frame-card">
       <div style="font-size:17px;font-weight:900;margin-bottom:8px;">📍 Геолокация и расстояние</div>
@@ -810,7 +798,6 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 4: НАСТРОЙКИ (КАЖДЫЙ ПУНКТ В ОТДЕЛЬНОЙ РАМКЕ) -->
   <div class="tab-view" id="tab-settings">
     <div class="frame-card">
       <div style="font-size:15px;font-weight:800;">💗 Дата начала отношений (основной круг)</div>
@@ -846,7 +833,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНЫЕ ОКНА -->
   <div class="modal-overlay" id="missModal" onclick="closeModal('missModal', event)">
     <div class="modal-sheet" onclick="event.stopPropagation()" style="text-align:center;">
       <div class="sheet-header">
@@ -884,8 +870,8 @@
       </div>
       <div class="tree-stage">
         <div style="font-size:26px;min-height:36px;" id="treeOrnamentsRow"></div>
-        <img id="treeBaseImg" src="./tree.png" onerror="this.style.display='none';document.getElementById('treeFallbackEmoji').style.display='block';" style="max-height:130px;object-fit:contain;" alt="Ёлка" />
-        <div id="treeFallbackEmoji" style="font-size:96px;line-height:1;">🎄</div>
+        <img id="treeBaseImg" src="./781AF3AD-6600-400D-914B-A4FDC80EF988.png" onerror="this.style.display='none';document.getElementById('treeFallbackEmoji').style.display='block';" style="max-height:130px;object-fit:contain;" alt="Ёлка" />
+        <div id="treeFallbackEmoji" style="font-size:96px;line-height:1;display:none;">🎄</div>
       </div>
       <div style="font-size:14px;font-weight:800;">Выбери игрушку на сегодня:</div>
       <div class="toys-picker" id="toysPicker"></div>
@@ -1155,7 +1141,6 @@
     }
     updateDistanceText();
 
-    // Котик: сон -> "?" -> "!!" -> радость с сердечками -> возврат ко сну
     const petWidget = document.getElementById("petWidget");
     const petCatImg = document.getElementById("petCatImg");
     const splashCatImg = document.getElementById("splashCatImg");
@@ -1168,47 +1153,20 @@
       petWidget.style.top = savedPos.y + "px";
     }
 
-    const startCandidates = [
-      "./B2F7BEEF-A7F7-4F60-8169-C91A5D509F19-Picsart-BackgroundRemover.jpeg.png",
-      "./cat-start.png"
-    ];
+    const startCandidates = ["./cat-start.png.png", "./cat-start.png"];
 
     const catSprites = [
-      {
-        candidates: [
-          "./C3772783-8FC6-406E-84F7-F680DFD7A46E-Picsart-BackgroundRemover.jpeg.png",
-          "./cat-sleep.png"
-        ],
-        badge: "💤"
-      },
-      {
-        candidates: [
-          "./IMG_3382-Picsart-BackgroundRemover.jpeg_2.png",
-          "./cat-q.png"
-        ],
-        badge: "❓"
-      },
-      {
-        candidates: [
-          "./IMG_3384-Picsart-BackgroundRemover.jpeg_2.png",
-          "./cat-wow.png"
-        ],
-        badge: "❗"
-      },
-      {
-        candidates: [
-          "./IMG_3383-Picsart-BackgroundRemover.jpeg_2.png",
-          "./cat-love.png"
-        ],
-        badge: "😻"
-      }
+      { candidates: ["./cat-sleep.png.png", "./cat-sleep.png"], badge: "💤" },
+      { candidates: ["./cat-q.png.png", "./cat-q.png"], badge: "❓" },
+      { candidates: ["./cat-wow.png.png", "./cat-wow.png"], badge: "❗" },
+      { candidates: ["./cat-love.png.png", "./cat-love.png"], badge: "😻" }
     ];
 
     let emotionIndex = 0;
     let sleepTimer = null;
 
     function resolveSprite(list, idx, targetImg) {
-      if (idx >= list.length) return;
+      if (!targetImg || idx >= list.length) return;
       const probe = new Image();
       probe.onload = () => { targetImg.src = list[idx]; };
       probe.onerror = () => resolveSprite(list, idx + 1, targetImg);
