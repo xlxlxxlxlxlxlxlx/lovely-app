@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для нас двоих</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fdf2f4;
+      color: #2b1d22;
+      padding: 24px 18px;
+      text-align: center;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+    .days-big {
+      font-size: 32px;
+      font-weight: 700;
+      color: #d63347;
+      margin: 6px 0;
+    }
+    .heart-btn {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: none;
+      background: #e13b4b;
+      color: #fff;
+      font-size: 40px;
+      cursor: pointer;
+      margin: 10px auto;
+      display: block;
+    }
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .mood-btn {
+      border: 1px solid #f0cfd6;
+      background: #fff7f8;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .mood-btn.active {
+      background: #e13b4b;
+      color: #fff;
+      border-color: #e13b4b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>Мы вместе</div>
+    <div class="days-big" id="daysCount">0 дней</div>
+    <div style="font-size: 13px; opacity: 0.7;">(дату начала можно поменять в коде ниже)</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 600;">Я скучаю</div>
+    <button class="heart-btn" id="missBtn">♥</button>
+    <div id="missInfo" style="font-size: 14px; opacity: 0.8;">Нажатий: 0</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 600;">Моё настроение сегодня</div>
+    <div class="mood-row" id="moods">
+      <button class="mood-btn" data-mood="Люблю">❤️ Люблю</button>
+      <button class="mood-btn" data-mood="Отлично">😊 Отлично</button>
+      <button class="mood-btn" data-mood="Спокойно">😌 Спокойно</button>
+      <button class="mood-btn" data-mood="Грустно">😔 Грустно</button>
+    </div>
+    <div id="moodStatus" style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Не отмечено</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Поменяй дату на свою (год, месяц - 1, день). Например: 2025, 0, 1 — это 1 января 2025
+    const startDate = new Date(2025, 0, 1);
+    const diffDays = Math.max(0, Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+    document.getElementById("daysCount").textContent = `${diffDays} дней`;
+
+    let clicks = 0;
+    document.getElementById("missBtn").addEventListener("click", () => {
+      clicks += 1;
+      document.getElementById("missInfo").textContent = `Нажатий: ${clicks}`;
+    });
+
+    const savedMood = localStorage.getItem("my_mood");
+    if (savedMood) {
+      document.getElementById("moodStatus").textContent = `Выбрано: ${savedMood}`;
+    }
+
+    document.querySelectorAll(".mood-btn").forEach((btn) => {
+      const mood = btn.dataset.mood;
+      if (mood === savedMood) btn.classList.add("active");
+
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        localStorage.setItem("my_mood", mood);
+        document.getElementById("moodStatus").textContent = `Выбрано: ${mood}`;
+      });
+    });
+  </script>
+</body>
+</html>
