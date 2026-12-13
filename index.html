@@ -37,6 +37,31 @@
       user-select: none;
     }
 
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      background: #272122;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 2500;
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -548,18 +573,26 @@
 
     .tree-stage {
       position: relative;
-      background: linear-gradient(180deg, #131f3d 0%, #203764 78%, #edf3ff 78%, #edf3ff 100%);
+      background: #142242;
       border-radius: 24px;
-      padding: 20px 14px;
+      padding: 16px 14px;
       text-align: center;
       color: #fff;
       margin-bottom: 14px;
-      min-height: 240px;
+      min-height: 250px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      touch-action: none;
+    }
+
+    .tree-stage img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
     }
 
     .tree-ornament {
@@ -570,12 +603,12 @@
       touch-action: none;
       cursor: grab;
       user-select: none;
-      z-index: 5;
+      z-index: 10;
     }
 
     .tree-ornament:active {
       cursor: grabbing;
-      transform: translate(-50%, -50%) scale(1.15);
+      transform: translate(-50%, -50%) scale(1.18);
     }
 
     .toys-picker {
@@ -682,12 +715,14 @@
 </head>
 <body>
 
+  <div class="toast-banner" id="toastBanner"></div>
+
   <div class="splash-screen" id="splashScreen" onclick="hideSplash()">
     <img class="splash-cat" id="splashCatImg" src="./cat-start.png.png" alt="" />
     <div class="splash-title">Lovely</div>
   </div>
 
-  <div class="pet-widget" id="petWidget" title="Нажми для эмоции или перетащи котика">
+  <div class="pet-widget" id="petWidget" title="Нажми или перетащи котика">
     <img id="petCatImg" src="./cat-sleep.png.png" alt="" />
   </div>
 
@@ -862,9 +897,9 @@
       <button class="big-heart-btn" id="bigHeartBtn">♥</button>
       <div style="font-size:13px;color:var(--muted);" id="missSeriesText">Нажимай сколько хочешь — одно сердечко на серию</div>
       <div class="chip-row">
-        <button class="chip-btn" onclick="sendReaction('💭 Думаю о тебе')">💭 Думаю о тебе</button>
-        <button class="chip-btn" onclick="sendReaction('🫂 Хочу обнять')">🫂 Хочу обнять</button>
-        <button class="chip-btn red" onclick="sendReaction('✨ Своё желание')">✏️ Своё желание...</button>
+        <button class="chip-btn" onclick="sendReaction('Думаю о тебе', '💭')">💭 Думаю о тебе</button>
+        <button class="chip-btn" onclick="sendReaction('Хочу обнять', '🫂')">🫂 Хочу обнять</button>
+        <button class="chip-btn red" onclick="sendCustomWish()">✏️ Своё желание...</button>
       </div>
     </div>
   </div>
@@ -888,8 +923,8 @@
       <div style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="dailyToysLimitText">
         Сегодня можно повесить игрушек: 3 из 3
       </div>
-      <div class="tree-stage">
-        <img id="treeBaseImg" src="./781AF3AD-6600-400D-914B-A4FDC80EF988.png" onerror="this.style.display='none';document.getElementById('treeFallbackEmoji').style.display='block';" style="max-height:130px;object-fit:contain;" alt="Ёлка" />
+      <div class="tree-stage" id="treeStage">
+        <img id="treeBaseImg" src="./781AF3AD-6600-400D-914B-A4FDC80EF988.png" onerror="this.style.display='none';document.getElementById('treeFallbackEmoji').style.display='block';" alt="Ёлка" />
         <div id="treeFallbackEmoji" style="font-size:96px;line-height:1;display:none;">🎄</div>
       </div>
       <div style="font-size:14px;font-weight:800;">Выбери игрушку на сегодня:</div>
@@ -924,6 +959,16 @@
   </div>
 
   <script>
+    let toastTimer = null;
+    function showNotificationToast(text) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
     function hideSplash() {
       const sp = document.getElementById("splashScreen");
       if (sp) sp.classList.add("hide");
@@ -931,15 +976,25 @@
     setTimeout(hideSplash, 1100);
     window.addEventListener("load", () => setTimeout(hideSplash, 900));
 
+    let tgApp = null;
     try {
       if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-        if (typeof window.Telegram.WebApp.disableVerticalSwipes === "function") {
-          window.Telegram.WebApp.disableVerticalSwipes();
+        tgApp = window.Telegram.WebApp;
+        tgApp.ready();
+        tgApp.expand();
+        if (typeof tgApp.disableVerticalSwipes === "function") {
+          tgApp.disableVerticalSwipes();
         }
       }
     } catch (e) {}
+
+    function emitToBot(payloadObj) {
+      try {
+        if (tgApp && typeof tgApp.sendData === "function") {
+          tgApp.sendData(JSON.stringify(payloadObj));
+        }
+      } catch (e) {}
+    }
 
     const DEFAULT_START_DATE = "2025-01-02";
     const DEFAULT_MET_DATE = "2024-06-15";
@@ -1017,6 +1072,7 @@
       addToVault("Вопрос дня", currentDailyQuestion, text);
       inp.value = "";
       popHeart(window.innerWidth / 2, window.innerHeight / 2, "💌");
+      showNotificationToast("Сохранено в копилку");
     }
 
     function openQuestVaultModal() {
@@ -1035,6 +1091,7 @@
       document.getElementById("qThing3").value = "";
       closeModal("questModal");
       popHeart(window.innerWidth / 2, window.innerHeight / 2, "✨");
+      showNotificationToast("Положено в копилку");
     }
 
     function toggleVaultLock() {
@@ -1160,21 +1217,23 @@
     }
     updateDistanceText();
 
-    // Коты: безопасная загрузка с откатом на рабочий файл без битой рамки [?]
+    // Котик:
+    // - По умолчанию спит (cat-sleep.png.png)
+    // - При перетаскивании: при движении -> удивление (cat-wow.png.png), при отпускании -> возврат ко сну (cat-sleep.png.png)
+    // - При простом нажатии: 1-й тап -> вопросик (cat-q.png.png), 2-й и последующие тапы -> сердечки (cat-love.png.png)
+    // - Через 20 секунд возвращается в сон (cat-sleep.png.png)
     const petWidget = document.getElementById("petWidget");
     const petCatImg = document.getElementById("petCatImg");
     const splashCatImg = document.getElementById("splashCatImg");
     const nudgeCatImg = document.getElementById("nudgeCatImg");
 
     const ALL_CAT_FILES = [
-      "./cat-start.png.png",
       "./cat-sleep.png.png",
       "./cat-q.png.png",
       "./cat-wow.png.png",
-      "./cat-love.png.png"
+      "./cat-love.png.png",
+      "./cat-start.png.png"
     ];
-
-    let workingCatFile = null;
 
     function findFirstWorkingCat(list, idx, cb) {
       if (idx >= list.length) {
@@ -1192,7 +1251,6 @@
       const queue = [...preferredList, ...ALL_CAT_FILES];
       findFirstWorkingCat(queue, 0, (okUrl) => {
         if (okUrl) {
-          workingCatFile = okUrl;
           imgEl.style.display = "block";
           imgEl.src = okUrl;
         } else {
@@ -1208,36 +1266,48 @@
       petWidget.style.top = savedPos.y + "px";
     }
 
-    const catSprites = [
-      { candidates: ["./cat-sleep.png.png", "./cat-start.png.png"], badge: "💤" },
-      { candidates: ["./cat-q.png.png", "./cat-start.png.png"], badge: "❓" },
-      { candidates: ["./cat-wow.png.png", "./cat-start.png.png"], badge: "❗" },
-      { candidates: ["./cat-love.png.png", "./cat-start.png.png"], badge: "😻" }
-    ];
+    const CAT_SLEEP = "./cat-sleep.png.png";
+    const CAT_Q = "./cat-q.png.png";
+    const CAT_WOW = "./cat-wow.png.png";
+    const CAT_LOVE = "./cat-love.png.png";
+    const CAT_START = "./cat-start.png.png";
 
-    let emotionIndex = 0;
+    let tapCounter = 0;
     let sleepTimer = null;
 
-    setSafeCatSrc(splashCatImg, ["./cat-start.png.png", "./cat-sleep.png.png"]);
-    setSafeCatSrc(nudgeCatImg, ["./cat-start.png.png", "./cat-sleep.png.png"]);
+    setSafeCatSrc(splashCatImg, [CAT_START, CAT_SLEEP]);
+    setSafeCatSrc(nudgeCatImg, [CAT_START, CAT_SLEEP]);
 
-    function applyCatSprite(idx) {
-      const item = catSprites[idx % catSprites.length];
-      setSafeCatSrc(petCatImg, item.candidates);
-      return item.badge;
+    function showCatSleep() {
+      tapCounter = 0;
+      setSafeCatSrc(petCatImg, [CAT_SLEEP, CAT_START]);
     }
 
-    function scheduleSleepReturn() {
+    function showCatWow() {
+      setSafeCatSrc(petCatImg, [CAT_WOW, CAT_Q, CAT_START]);
+    }
+
+    function showCatTapEmotion() {
+      tapCounter += 1;
+      if (tapCounter === 1) {
+        setSafeCatSrc(petCatImg, [CAT_Q, CAT_START]);
+        return "❓";
+      } else {
+        setSafeCatSrc(petCatImg, [CAT_LOVE, CAT_START]);
+        return "😻";
+      }
+    }
+
+    function scheduleSleepIn20Sec() {
       clearTimeout(sleepTimer);
       sleepTimer = setTimeout(() => {
-        emotionIndex = 0;
-        applyCatSprite(0);
-      }, 4500);
+        showCatSleep();
+      }, 20000);
     }
 
-    applyCatSprite(0);
+    showCatSleep();
 
-    let dragging = false, didMove = false, dx = 0, dy = 0;
+    let dragging = false, didMove = false, dx = 0, dy = 0, startX = 0, startY = 0;
 
     function popHeart(x, y, emoji = "💗") {
       const el = document.createElement("div");
@@ -1254,6 +1324,8 @@
       e.preventDefault();
       dragging = true;
       didMove = false;
+      startX = e.clientX;
+      startY = e.clientY;
       const r = petWidget.getBoundingClientRect();
       dx = e.clientX - r.left;
       dy = e.clientY - r.top;
@@ -1264,7 +1336,12 @@
       if (!dragging) return;
       e.stopPropagation();
       e.preventDefault();
-      didMove = true;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+        if (!didMove) {
+          didMove = true;
+          showCatWow();
+        }
+      }
       const nx = Math.max(0, Math.min(window.innerWidth - petWidget.offsetWidth, e.clientX - dx));
       const ny = Math.max(0, Math.min(window.innerHeight - petWidget.offsetHeight, e.clientY - dy));
       petWidget.style.right = "auto";
@@ -1279,14 +1356,14 @@
       dragging = false;
       const r = petWidget.getBoundingClientRect();
       localStorage.setItem("lovely_pet_pos", JSON.stringify({ x: r.left, y: r.top }));
-      if (!didMove) {
-        emotionIndex = (emotionIndex + 1) % catSprites.length;
-        const badge = applyCatSprite(emotionIndex);
+
+      if (didMove) {
+        showCatSleep();
+      } else {
+        const badge = showCatTapEmotion();
         popHeart(e.clientX, e.clientY, badge);
         addCoins(1);
-        scheduleSleepReturn();
-      } else {
-        scheduleSleepReturn();
+        scheduleSleepIn20Sec();
       }
     });
 
@@ -1295,8 +1372,7 @@
       petWidget.style.left = "auto";
       petWidget.style.right = "6px";
       petWidget.style.top = "4px";
-      emotionIndex = 0;
-      applyCatSprite(0);
+      showCatSleep();
     }
 
     let coins = Number(localStorage.getItem("lovely_coins") || 21);
@@ -1333,13 +1409,30 @@
       popHeart(e.clientX, e.clientY, "❤️");
       document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`;
       document.getElementById("nudgeTitle").textContent = `Скучаю ×${seriesCount}`;
+      emitToBot({ type: "miss_heart", text: "Скучаю по тебе", count: seriesCount });
+      showNotificationToast("Отправлено: Скучаю по тебе");
     });
 
-    function sendReaction(label) {
+    function sendReaction(exactText, icon) {
       seriesCount += 1;
       refreshHUD();
-      document.getElementById("nudgeTitle").textContent = label;
-      document.getElementById("nudgeSub").textContent = "Отмечено в Lovely";
+      document.getElementById("nudgeTitle").textContent = `${icon} ${exactText}`;
+      document.getElementById("nudgeSub").textContent = `Уведомление: ${exactText}`;
+      emitToBot({ type: "notification", text: exactText });
+      showNotificationToast(`Уведомление: ${exactText}`);
+      closeModal("missModal");
+    }
+
+    function sendCustomWish() {
+      const wish = prompt("Напиши своё желание или сообщение:");
+      if (!wish || !wish.trim()) return;
+      const cleanWish = wish.trim();
+      seriesCount += 1;
+      refreshHUD();
+      document.getElementById("nudgeTitle").textContent = `✨ ${cleanWish}`;
+      document.getElementById("nudgeSub").textContent = `Уведомление: ${cleanWish}`;
+      emitToBot({ type: "custom_wish", text: cleanWish });
+      showNotificationToast(`Уведомление: ${cleanWish}`);
       closeModal("missModal");
     }
 
@@ -1376,7 +1469,7 @@
             <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
               Когда пройдём это расстояние и встретимся, ${partner} не сможет отказаться никак.
             </p>
-            <button class="chip-btn red" onclick="sendReaction('🥂 Позвал(а) на свидание — ${partner} не сможет отказаться, когда встретимся!');closeModal('featureModal')">
+            <button class="chip-btn red" onclick="sendReaction('Позвал(а) на свидание (${partner})', '🥂');closeModal('featureModal')">
               Позвать на свидание
             </button>
           </div>
@@ -1440,10 +1533,10 @@
         if (!dragging) return;
         e.preventDefault();
         e.stopPropagation();
-        const stage = document.querySelector(".tree-stage");
+        const stage = document.getElementById("treeStage");
         const rect = stage.getBoundingClientRect();
         const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
-        const yPct = Math.max(10, Math.min(82, ((e.clientY - rect.top) / rect.height) * 100));
+        const yPct = Math.max(10, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
         el.style.left = xPct + "%";
         el.style.top = yPct + "%";
 
@@ -1469,7 +1562,7 @@
       document.getElementById("dailyToysLimitText").textContent =
         `Сегодня можно повесить игрушек: ${left} из 3 — тяни игрушки пальцем по ёлке`;
 
-      const stage = document.querySelector(".tree-stage");
+      const stage = document.getElementById("treeStage");
       stage.querySelectorAll(".tree-ornament").forEach((n) => n.remove());
 
       state.ornaments.forEach((orn, idx) => {
@@ -1477,7 +1570,7 @@
         node.className = "tree-ornament";
         node.textContent = orn.emoji;
         node.style.left = (orn.x ?? 50) + "%";
-        node.style.top = (orn.y ?? 35) + "%";
+        node.style.top = (orn.y ?? 45) + "%";
         attachOrnamentDrag(node, idx);
         stage.appendChild(node);
       });
@@ -1506,8 +1599,8 @@
       state.placedToday += 1;
       state.ornaments.push({
         emoji: selectedToy,
-        x: 35 + ((state.ornaments.length * 15) % 30),
-        y: 28 + ((state.ornaments.length * 12) % 30)
+        x: 35 + ((state.ornaments.length * 14) % 30),
+        y: 35 + ((state.ornaments.length * 12) % 25)
       });
       saveTreeState(state);
       addCoins(3);
