@@ -26,11 +26,6 @@
     body {
       min-height: 100vh;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 18% 14%, rgba(224, 172, 174, 0.25) 2px, transparent 3px),
-        radial-gradient(circle at 78% 28%, rgba(224, 172, 174, 0.22) 3px, transparent 4px),
-        radial-gradient(circle at 36% 68%, rgba(224, 172, 174, 0.24) 2px, transparent 3px);
-      background-size: 160px 160px;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
       padding: 12px 14px 104px;
@@ -38,7 +33,7 @@
       user-select: none;
     }
 
-    /* Заставка при открытии мини-приложения */
+    /* Заставка при открытии */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -48,8 +43,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      gap: 16px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
     .splash-screen.hide {
@@ -59,10 +54,11 @@
     }
 
     .splash-cat {
-      width: 152px;
-      height: 152px;
+      width: 190px;
+      height: 190px;
       object-fit: contain;
       image-rendering: pixelated;
+      border-radius: 24px;
       animation: catBounce 1.8s ease-in-out infinite;
     }
 
@@ -72,19 +68,19 @@
     }
 
     .splash-title {
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 800;
       color: #d6333c;
       letter-spacing: -0.4px;
     }
 
-    /* Перетаскиваемый котик-питомец поверх экрана */
+    /* Перетаскиваемый котик-питомец */
     .pet-widget {
       position: fixed;
-      top: 6px;
-      right: 10px;
-      width: 78px;
-      height: 78px;
+      top: 4px;
+      right: 8px;
+      width: 96px;
+      height: 96px;
       z-index: 999;
       touch-action: none;
       cursor: grab;
@@ -96,7 +92,7 @@
 
     .pet-widget:active {
       cursor: grabbing;
-      transform: scale(1.08);
+      transform: scale(1.06);
     }
 
     .pet-widget img {
@@ -104,21 +100,23 @@
       height: 100%;
       object-fit: contain;
       image-rendering: pixelated;
+      border-radius: 18px;
       pointer-events: none;
-      filter: drop-shadow(0 4px 8px rgba(60, 20, 25, 0.16));
+      box-shadow: 0 6px 16px rgba(60, 20, 25, 0.14);
+      background: #fff;
     }
 
     .pet-heart-pop {
       position: fixed;
-      font-size: 20px;
+      font-size: 22px;
       pointer-events: none;
       z-index: 1200;
       animation: floatUp 0.9s ease-out forwards;
     }
 
     @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.8); }
-      100% { opacity: 0; transform: translateY(-42px) scale(1.25); }
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-44px) scale(1.25); }
     }
 
     /* Верхняя панель */
@@ -127,13 +125,13 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 14px;
-      padding-right: 68px;
+      padding-right: 92px;
     }
 
     .pill-days {
       background: var(--card);
       border-radius: 999px;
-      padding: 8px 13px;
+      padding: 9px 14px;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -141,12 +139,13 @@
       font-weight: 700;
       box-shadow: 0 4px 14px rgba(90, 45, 50, 0.06);
       white-space: nowrap;
+      cursor: pointer;
     }
 
     .pill-coins {
       background: var(--card);
       border-radius: 999px;
-      padding: 8px 11px;
+      padding: 9px 12px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -159,7 +158,7 @@
       background: var(--red);
       color: #fff;
       border-radius: 999px;
-      padding: 8px 11px;
+      padding: 9px 12px;
       font-size: 13px;
       font-weight: 800;
       box-shadow: 0 4px 14px rgba(217, 54, 62, 0.25);
@@ -174,7 +173,7 @@
     }
 
     .day-pill {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border-radius: 36px;
       padding: 13px 6px 10px;
       display: flex;
@@ -234,8 +233,8 @@
     }
 
     .nudge-cat {
-      width: 60px;
-      height: 60px;
+      width: 72px;
+      height: 72px;
       flex-shrink: 0;
     }
 
@@ -244,6 +243,8 @@
       height: 100%;
       object-fit: contain;
       image-rendering: pixelated;
+      border-radius: 16px;
+      background: #fff;
     }
 
     .nudge-text {
@@ -295,7 +296,7 @@
       transform: scale(0.9);
     }
 
-    /* Карточка с круговым таймером */
+    /* Колесо времени */
     .wheel-card {
       background: var(--card);
       border-radius: 28px;
@@ -349,7 +350,6 @@
       color: var(--text);
     }
 
-    /* Прогресс до следующей годовщины и быстрые статусы */
     .milestone-box {
       background: var(--card);
       border-radius: 24px;
@@ -402,7 +402,6 @@
       font-size: 22px;
     }
 
-    /* Блок «Наша ёлка» и «Вопрос дня» на главном экране */
     .advent-card {
       margin-top: 14px;
       border-radius: 24px;
@@ -446,32 +445,55 @@
       outline: none;
     }
 
-    /* Шторка «Я скучаю» */
-    .sheet-backdrop {
+    /* Модальные окна / вкладки-экраны */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(30, 15, 18, 0.35);
-      z-index: 1500;
+      background: rgba(30, 15, 18, 0.42);
+      z-index: 1600;
       display: none;
       align-items: flex-end;
     }
 
-    .sheet-backdrop.open {
+    .modal-overlay.open {
       display: flex;
     }
 
-    .sheet-panel {
+    .modal-sheet {
       width: 100%;
-      background: #f6e3e3;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #f8e8e8;
       border-radius: 28px 28px 0 0;
       padding: 18px 16px 32px;
-      text-align: center;
       animation: slideUp 0.25s ease-out;
     }
 
     @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .big-heart-btn {
@@ -482,7 +504,7 @@
       background: var(--red);
       color: #fff;
       font-size: 46px;
-      margin: 6px auto 14px;
+      margin: 6px auto 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -495,7 +517,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     .chip-btn {
@@ -514,22 +536,42 @@
       color: #fff;
     }
 
-    .status-pair {
+    .tree-stage {
+      background: linear-gradient(180deg, #162346 0%, #243b6b 78%, #eef4ff 78%, #eef4ff 100%);
+      border-radius: 24px;
+      padding: 20px 14px;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 14px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toys-picker {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
       margin-top: 10px;
     }
 
-    .status-box {
+    .toy-choice {
       background: #fff;
-      border-radius: 20px;
-      padding: 14px 10px;
-      font-size: 13px;
-      font-weight: 700;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      height: 44px;
+      font-size: 22px;
+      cursor: pointer;
     }
 
-    /* Вкладки */
+    .toy-choice.selected {
+      border-color: var(--red);
+      background: #ffe9ec;
+    }
+
+    /* Вкладки нижнего меню */
     .tab-view {
       display: none;
     }
@@ -591,7 +633,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      position: relative;
     }
 
     .cal-day.today-ring {
@@ -605,15 +646,6 @@
       margin: 4px auto 0;
     }
 
-    .mood-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
     .pill-btn {
       background: var(--red);
       color: #fff;
@@ -625,7 +657,6 @@
       cursor: pointer;
     }
 
-    /* Нижнее меню */
     .bottom-nav {
       position: fixed;
       left: 14px;
@@ -660,20 +691,20 @@
 </head>
 <body>
 
-  <!-- Заставка при запуске: котик + надпись Lovely -->
+  <!-- Заставка при запуске -->
   <div class="splash-screen" id="splashScreen">
-    <img class="splash-cat" id="splashCat" src="./cat.png.jpg" alt="Lovely" />
+    <img class="splash-cat" src="./cat.png.jpg" alt="Lovely" />
     <div class="splash-title">Lovely</div>
   </div>
 
-  <!-- Перетаскиваемый котик-питомец в правом верхнем углу -->
+  <!-- Перетаскиваемый котик-питомец -->
   <div class="pet-widget" id="petWidget" title="Погладь или перетащи котика">
-    <img id="petImg" src="./cat.png.jpg" alt="Котик" />
+    <img src="./cat.png.jpg" alt="Котик" />
   </div>
 
   <!-- Верхняя панель -->
   <div class="top-bar">
-    <div class="pill-days">
+    <div class="pill-days" onclick="openDateModal()" title="Нажми, чтобы изменить дату">
       <span>💗</span>
       <span id="topDaysText">0 дней вместе</span>
       <span style="opacity:0.45;font-size:11px;">⌄</span>
@@ -691,7 +722,7 @@
 
     <div class="nudge-card" id="nudgeCard">
       <div class="nudge-cat">
-        <img id="nudgeCatImg" src="./cat.png.jpg" alt="Котик" />
+        <img src="./cat.png.jpg" alt="Котик" />
       </div>
       <div class="nudge-text">
         <div class="nudge-title" id="nudgeTitle">скучаю по тебе</div>
@@ -718,40 +749,45 @@
     <div class="footer-caption" id="footerCaption">0 дней вместе ❤️</div>
 
     <div class="milestone-box">
-      <div style="font-size:14px;font-weight:800;" id="nextAnniversaryText">До следующей годовщины осталось дней</div>
+      <div style="font-size:14px;font-weight:800;" id="nextAnniversaryText">До годовщины осталось дней</div>
       <div class="progress-track">
         <div class="progress-fill" id="anniversaryBar" style="width: 50%;"></div>
       </div>
     </div>
 
+    <!-- Кнопки быстрых вкладок -->
     <div class="quick-actions">
-      <button class="quick-pill" onclick="switchTab('tab-calendar')"><span>☀️</span><span>Настроение</span></button>
-      <button class="quick-pill" onclick="addCoins(5)"><span>🎁</span><span>Подарок</span></button>
-      <button class="quick-pill" onclick="openMissSheet()"><span>🥂</span><span>Свидание</span></button>
-      <button class="quick-pill" onclick="openMissSheet()"><span>📍</span><span>Рядом?</span></button>
+      <button class="quick-pill" onclick="openFeatureModal('mood')"><span>☀️</span><span>Настроение</span></button>
+      <button class="quick-pill" onclick="openFeatureModal('gift')"><span>🎁</span><span>Подарок</span></button>
+      <button class="quick-pill" onclick="openFeatureModal('date')"><span>🥂</span><span>Свидание</span></button>
+      <button class="quick-pill" onclick="openFeatureModal('nearby')"><span>📍</span><span>Рядом?</span></button>
     </div>
 
-    <div class="advent-card">
-      <div>
-        <div style="font-size:12px;opacity:0.85;">✨ Момент дня · +10 🪙</div>
-        <div style="font-size:16px;font-weight:800;margin-top:4px;">Три вещи, которые нравятся друг в друге</div>
+    <!-- Новогодняя ёлка (показывается только с 1 декабря по 15 января) -->
+    <div id="holidaySection">
+      <div class="advent-card">
+        <div>
+          <div style="font-size:12px;opacity:0.85;">✨ Момент дня · +10 🪙</div>
+          <div style="font-size:16px;font-weight:800;margin-top:4px;">Три вещи, которые нравятся друг в друге</div>
+        </div>
+        <button class="chip-btn" onclick="completeQuest()">Готово</button>
       </div>
-      <button class="chip-btn" onclick="completeQuest()">Готово</button>
-    </div>
 
-    <div class="tree-card" onclick="addTreeToy()">
-      <div style="font-size:36px;">🎄</div>
-      <div style="flex:1;">
-        <div style="font-size:16px;font-weight:800;">Наша ёлка</div>
-        <div style="font-size:13px;color:var(--muted);" id="treeStatusText">Игрушек на ёлке: 5 · нажми, чтобы повесить ещё</div>
+      <div class="tree-card" onclick="openTreeModal()">
+        <div style="font-size:38px;">🎄</div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:800;">Наша ёлка</div>
+          <div style="font-size:13px;color:var(--muted);" id="treePreviewText">Открыть ёлочку и повесить игрушки</div>
+        </div>
+        <span style="font-size:18px;color:var(--muted);">›</span>
       </div>
-      <span style="font-size:18px;color:var(--muted);">›</span>
     </div>
 
+    <!-- Вопрос дня (меняется каждый день) -->
     <div class="question-card">
       <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">💬 Вопрос дня</div>
-      <div style="font-size:16px;font-weight:800;margin-top:4px;">Какая твоя любимая наша фотография?</div>
-      <input class="answer-input" id="dailyAnswerInput" placeholder="Твой ответ..." />
+      <div style="font-size:16px;font-weight:800;margin-top:4px;" id="dailyQuestionText">Какая твоя любимая наша фотография?</div>
+      <input class="answer-input" id="dailyAnswerInput" placeholder="Напиши свой ответ..." />
     </div>
   </div>
 
@@ -764,72 +800,90 @@
     <div class="moments-grid" id="momentsGrid"></div>
   </div>
 
-  <!-- ВКЛАДКА 3: КАЛЕНДАРЬ И СТАТИСТИКА -->
+  <!-- ВКЛАДКА 3: КАЛЕНДАРЬ НАСТРОЕНИЙ -->
   <div class="tab-view" id="tab-calendar">
     <div class="pink-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="font-size:18px;font-weight:900;" id="calMonthTitle">Календарь настроений</div>
-        <span style="font-size:12px;color:var(--muted);">Нажми на день</span>
+        <button class="close-btn" onclick="openDateModal()">Изменить дату</button>
       </div>
       <div class="cal-grid" id="moodCalendarGrid"></div>
-      <div class="mood-legend">
-        <span><i style="color:#e11d48;">●</i> Люблю</span>
-        <span><i style="color:#f97316;">●</i> Отлично</span>
-        <span><i style="color:#facc15;">●</i> Хорошо</span>
-        <span><i style="color:#60a5fa;">●</i> Спокойно</span>
-        <span><i style="color:#9ca3af;">●</i> Грустно</span>
-      </div>
-    </div>
-
-    <div class="white-card">
-      <div style="font-size:13px;font-weight:800;color:var(--muted);margin-bottom:10px;">❤️ СТАТИСТИКА</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div style="background:#f9d8dc;border-radius:18px;padding:14px;">
-          <div style="font-size:24px;font-weight:900;color:#e11d48;" id="statMoments">6</div>
-          <div style="font-size:13px;font-weight:700;">моментов</div>
-        </div>
-        <div style="background:#d9eadc;border-radius:18px;padding:14px;">
-          <div style="font-size:24px;font-weight:900;color:#15803d;" id="statMisses">304</div>
-          <div style="font-size:13px;font-weight:700;">«скучаю»</div>
-        </div>
-      </div>
     </div>
   </div>
 
   <!-- ВКЛАДКА 4: ПИТОМЕЦ -->
   <div class="tab-view" id="tab-pet">
     <div class="white-card" style="text-align:center;">
-      <img id="petTabImg" src="./cat.png.jpg" alt="Котик" style="width:120px;height:120px;object-fit:contain;image-rendering:pixelated;margin-bottom:10px;" />
+      <img src="./cat.png.jpg" alt="Котик" style="width:140px;height:140px;object-fit:contain;image-rendering:pixelated;border-radius:20px;margin-bottom:10px;" />
       <h3 style="font-size:18px;margin-bottom:6px;">Наш котик 🐾</h3>
       <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">
-        Перетаскивай котика в любое место экрана или нажимай на него, чтобы погладить и получить монетки.
+        Перетаскивай котика по экрану или нажимай на него, чтобы погладить.
       </p>
       <button class="pill-btn" onclick="resetPetPosition()">Вернуть в угол</button>
     </div>
   </div>
 
-  <!-- ШТОРКА «Я СКУЧАЮ» -->
-  <div class="sheet-backdrop" id="missSheet" onclick="closeMissSheet(event)">
-    <div class="sheet-panel" onclick="event.stopPropagation()">
+  <!-- МОДАЛЬНОЕ ОКНО: ШТОРКА «Я СКУЧАЮ» -->
+  <div class="modal-overlay" id="missModal" onclick="closeModal('missModal', event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="text-align:center;">
+      <div class="sheet-header">
+        <span class="sheet-title">Я скучаю</span>
+        <button class="close-btn" onclick="closeModal('missModal')">Закрыть</button>
+      </div>
       <button class="big-heart-btn" id="bigHeartBtn">♥</button>
-      <div style="font-size:22px;font-weight:900;margin-bottom:4px;">Я скучаю</div>
       <div style="font-size:13px;color:var(--muted);" id="missSeriesText">Нажимай сколько хочешь — одно сердечко на серию</div>
-
       <div class="chip-row">
         <button class="chip-btn" onclick="sendReaction('💭 Думаю о тебе')">💭 Думаю о тебе</button>
         <button class="chip-btn" onclick="sendReaction('🫂 Хочу обнять')">🫂 Хочу обнять</button>
         <button class="chip-btn red" onclick="sendReaction('✨ Своё желание')">✏️ Своё желание...</button>
       </div>
+    </div>
+  </div>
 
-      <div class="status-pair">
-        <div class="status-box">
-          <div style="font-size:20px;margin-bottom:4px;">⭕</div>
-          <div>ты сегодня</div>
-        </div>
-        <div class="status-box">
-          <div style="font-size:20px;margin-bottom:4px;">⭕</div>
-          <div id="partnerTodayLabel">пара сегодня</div>
-        </div>
+  <!-- МОДАЛЬНОЕ ОКНО: ВКЛАДКИ «НАСТРОЕНИЕ / ПОДАРОК / СВИДАНИЕ / РЯДОМ?» -->
+  <div class="modal-overlay" id="featureModal" onclick="closeModal('featureModal', event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span class="sheet-title" id="featureModalTitle">Раздел</span>
+        <button class="close-btn" onclick="closeModal('featureModal')">Закрыть</button>
+      </div>
+      <div id="featureModalBody"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: НАША ЁЛКА -->
+  <div class="modal-overlay" id="treeModal" onclick="closeModal('treeModal', event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span class="sheet-title">🎄 Наша ёлка</span>
+        <button class="close-btn" onclick="closeModal('treeModal')">Закрыть</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="dailyToysLimitText">
+        Сегодня можно повесить игрушек: 3 из 3
+      </div>
+      <div class="tree-stage">
+        <div style="font-size:26px;min-height:36px;" id="treeOrnamentsRow"></div>
+        <div style="font-size:96px;line-height:1;">🎄</div>
+      </div>
+      <div style="font-size:14px;font-weight:800;">Выбери игрушку на сегодня:</div>
+      <div class="toys-picker" id="toysPicker"></div>
+      <div style="margin-top:14px;text-align:center;">
+        <button class="pill-btn" id="hangToyBtn">Повесить выбранную игрушку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: СМЕНА ДАТЫ -->
+  <div class="modal-overlay" id="dateModal" onclick="closeModal('dateModal', event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span class="sheet-title">Дата начала отношений</span>
+        <button class="close-btn" onclick="closeModal('dateModal')">Закрыть</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Выбери день, с которого ведётся отсчёт:</p>
+      <input type="date" class="answer-input" id="customDateInput" />
+      <div style="margin-top:14px;text-align:center;">
+        <button class="pill-btn" onclick="saveCustomDate()">Сохранить дату</button>
       </div>
     </div>
   </div>
@@ -849,47 +903,66 @@
     }
 
     // =====================================================
-    // НАСТРОЙКИ ПРИЛОЖЕНИЯ (ПОМЕНЯЙ ДАТУ НА СВОЮ)
+    // БАЗОВАЯ ДАТА (можно поменять прямо тут или в окне даты)
     // =====================================================
-    const START_DATE = "2024-12-31T00:00:00";
-    const PARTNER_NAME = "пара";
+    const DEFAULT_START_DATE = "2025-01-02";
 
-    document.getElementById("partnerTodayLabel").textContent = `${PARTNER_NAME} сегодня`;
+    function getStartDate() {
+      const saved = localStorage.getItem("lovely_start_date");
+      const raw = saved || DEFAULT_START_DATE;
+      return new Date(raw + "T00:00:00");
+    }
 
-    // Заставка скрывается через 1.2 секунды
+    document.getElementById("customDateInput").value = localStorage.getItem("lovely_start_date") || DEFAULT_START_DATE;
+
+    function saveCustomDate() {
+      const val = document.getElementById("customDateInput").value;
+      if (!val) return;
+      localStorage.setItem("lovely_start_date", val);
+      updateWheel();
+      closeModal("dateModal");
+    }
+
+    function openDateModal() {
+      document.getElementById("dateModal").classList.add("open");
+    }
+
+    // Заставка
     setTimeout(() => {
       document.getElementById("splashScreen").classList.add("hide");
     }, 1200);
 
-    // Прозрачный фон для котика
-    function makeTransparent(imgEl) {
-      if (!imgEl || !imgEl.complete || imgEl.naturalWidth === 0) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = imgEl.naturalWidth;
-        canvas.height = imgEl.naturalHeight;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(imgEl, 0, 0);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        const bgR = d[0], bgG = d[1], bgB = d[2];
-        for (let i = 0; i < d.length; i += 4) {
-          if (Math.abs(d[i] - bgR) < 38 && Math.abs(d[i + 1] - bgG) < 38 && Math.abs(d[i + 2] - bgB) < 38) {
-            d[i + 3] = 0;
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-        imgEl.src = canvas.toDataURL("image/png");
-      } catch (e) {}
+    // Ёлка показывается только с 1 декабря по 15 января
+    function checkHolidaySeason() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const isHoliday = m === 12 || (m === 1 && d <= 15);
+      document.getElementById("holidaySection").style.display = isHoliday ? "block" : "none";
     }
+    checkHolidaySeason();
 
-    ["splashCat", "petImg", "nudgeCatImg", "petTabImg"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el.complete) makeTransparent(el);
-      else el.onload = () => makeTransparent(el);
+    // Вопросы дня на каждый день
+    const dailyQuestions = [
+      "Какая твоя любимая наша фотография?",
+      "Какой наш совместный день запомнился больше всего?",
+      "Куда бы ты хотел(а) поехать вместе в ближайшие выходные?",
+      "Какая мелочь в партнёре сильнее всего радует?",
+      "Какой фильм или сериал посмотрим следующим?",
+      "Что вкусного хочется приготовить или заказать вместе?",
+      "За что ты больше всего благодарен(на) в наших отношениях?"
+    ];
+    const qIdx = Math.floor(Date.now() / 86400000) % dailyQuestions.length;
+    document.getElementById("dailyQuestionText").textContent = dailyQuestions[qIdx];
+
+    const ansInput = document.getElementById("dailyAnswerInput");
+    const ansKey = "lovely_ans_" + new Date().toISOString().slice(0, 10);
+    ansInput.value = localStorage.getItem(ansKey) || "";
+    ansInput.addEventListener("input", () => {
+      localStorage.setItem(ansKey, ansInput.value);
     });
 
-    // Перетаскивание котика
+    // Перетаскиваемый котик
     const petWidget = document.getElementById("petWidget");
     const savedPos = JSON.parse(localStorage.getItem("lovely_pet_pos") || "null");
     if (savedPos && typeof savedPos.x === "number") {
@@ -943,21 +1016,17 @@
     function resetPetPosition() {
       localStorage.removeItem("lovely_pet_pos");
       petWidget.style.left = "auto";
-      petWidget.style.right = "10px";
-      petWidget.style.top = "6px";
+      petWidget.style.right = "8px";
+      petWidget.style.top = "4px";
     }
 
-    // Состояние счётчиков
+    // Монетки и серии
     let coins = Number(localStorage.getItem("lovely_coins") || 21);
-    let missesTotal = Number(localStorage.getItem("lovely_misses_total") || 304);
     let seriesCount = 0;
-    let treeToys = Number(localStorage.getItem("lovely_tree_toys") || 5);
 
     function refreshHUD() {
       document.getElementById("coinsCount").textContent = coins;
       document.getElementById("streakBadge").textContent = `${seriesCount}/${Math.max(1, seriesCount)}`;
-      document.getElementById("statMisses").textContent = missesTotal;
-      document.getElementById("treeStatusText").textContent = `Игрушек на ёлке: ${treeToys} · нажми, чтобы повесить ещё`;
     }
     refreshHUD();
 
@@ -967,51 +1036,155 @@
       refreshHUD();
     }
 
-    function addTreeToy() {
-      treeToys += 1;
-      localStorage.setItem("lovely_tree_toys", String(treeToys));
-      addCoins(2);
-      popHeart(window.innerWidth / 2, window.innerHeight / 2, "🎄");
-    }
-
     function completeQuest() {
       addCoins(10);
       popHeart(window.innerWidth / 2, window.innerHeight / 2, "✨");
     }
 
+    // Модальные окна
+    function closeModal(id, e) {
+      if (!e || e.target.id === id) {
+        document.getElementById(id).classList.remove("open");
+      }
+    }
+
     // Шторка «Я скучаю»
-    const missSheet = document.getElementById("missSheet");
-    document.getElementById("openMissSheetBtn").addEventListener("click", openMissSheet);
+    document.getElementById("openMissSheetBtn").addEventListener("click", () => {
+      document.getElementById("missModal").classList.add("open");
+    });
     document.getElementById("laterBtn").addEventListener("click", () => {
       document.getElementById("nudgeCard").style.display = "none";
     });
 
-    function openMissSheet() {
-      missSheet.classList.add("open");
-    }
-
-    function closeMissSheet(e) {
-      if (!e || e.target === missSheet) missSheet.classList.remove("open");
-    }
-
     document.getElementById("bigHeartBtn").addEventListener("click", (e) => {
       seriesCount += 1;
-      missesTotal += 1;
-      localStorage.setItem("lovely_misses_total", String(missesTotal));
       addCoins(1);
       popHeart(e.clientX, e.clientY, "❤️");
-      document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`;
-      document.getElementById("nudgeTitle").textContent = `Скучаю ×${seriesCount}`;
+      document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`; document.getElementById("nudgeTitle").textContent = `Скучаю ×${seriesCount}`;
     });
 
     function sendReaction(label) {
       seriesCount += 1;
-      missesTotal += 1;
-      localStorage.setItem("lovely_misses_total", String(missesTotal));
       refreshHUD();
       document.getElementById("nudgeTitle").textContent = label;
       document.getElementById("nudgeSub").textContent = "Отмечено в Lovely";
-      closeMissSheet();
+      closeModal("missModal");
+    }
+
+    // Вкладки Настроение / Подарок / Свидание / Рядом?
+    function openFeatureModal(type) {
+      const titleEl = document.getElementById("featureModalTitle");
+      const bodyEl = document.getElementById("featureModalBody");
+
+      if (type === "mood") {
+        titleEl.textContent = "☀️ Настроение сегодня";
+        const moods = ["💗 Люблю", "🙂 Отлично", "😌 Спокойно", "😔 Грустно", "😴 Без сил"];
+        const cur = localStorage.getItem("lovely_today_mood") || "не выбрано";
+        bodyEl.innerHTML = `
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Текущее настроение: <b>${cur}</b></p>
+          <div class="chip-row">
+            ${moods.map(m => `<button class="chip-btn" onclick="pickTodayMood('${m}')">${m}</button>`).join("")}
+          </div>
+        `;
+      } else if (type === "gift") {
+        titleEl.textContent = "🎁 Подарок";
+        const gifts = ["🧸 Плюшевый мишка", "🍫 Любимые сладости", "💐 Букет цветов", "💌 Письмо-сюрприз"];
+        const savedGift = localStorage.getItem("lovely_gift") || "Ещё не выбран";
+        bodyEl.innerHTML = `
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Выбрано: <b>${savedGift}</b></p>
+          <div class="chip-row">
+            ${gifts.map(g => `<button class="chip-btn" onclick="pickGift('${g}')">${g}</button>`).join("")}
+          </div>
+        `;
+      } else if (type === "date") {
+        titleEl.textContent = "🥂 Идеи для свидания";
+        bodyEl.innerHTML = `
+          <div class="white-card" style="margin-bottom:10px;">
+            <b>🌙 Вечерний кинопоказ дома</b>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px;">Плед, вкусняшки и два фильма по очереди.</p>
+          </div>
+          <div class="white-card" style="margin-bottom:0;">
+            <b>☕ Прогулка за кофе и десертом</b>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px;">Неспешный маршрут и новые фото в ленту моментов.</p>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = "📍 Рядом?";
+        bodyEl.innerHTML = `
+          <div class="white-card" style="text-align:center;margin-bottom:0;">
+            <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">
+              Раздел «Рядом?» показывает, насколько вы на одной волне сегодня. Отправь сигнал, что ты онлайн и рядом мысленно.
+            </p>
+            <button class="pill-btn" onclick="sendReaction('📍 Я рядом мысленно');closeModal('featureModal')">Отправить сигнал «Я рядом»</button>
+          </div>
+        `;
+      }
+
+      document.getElementById("featureModal").classList.add("open");
+    }
+
+    function pickTodayMood(m) {
+      localStorage.setItem("lovely_today_mood", m);
+      document.getElementById("nudgeSub").textContent = "Настроение сегодня: " + m;
+      closeModal("featureModal");
+    }
+
+    function pickGift(g) {
+      localStorage.setItem("lovely_gift", g);
+      addCoins(2);
+      closeModal("featureModal");
+    }
+
+    // Ёлка: выбор игрушек и лимит 3 игрушки в день
+    const availableToys = ["🔴", "🟡", "🔵", "🟣", "🎀", "🔔", "⭐", "🍬", "🧦", "❄️", "🎁", "❤️"];
+    let selectedToy = availableToys[0];
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    function getTreeState() {
+      const saved = JSON.parse(localStorage.getItem("lovely_tree_state") || "null");
+      if (!saved || saved.day !== todayKey) {
+        return { day: todayKey, placedToday: 0, ornaments: [] };
+      }
+      return saved;
+    }
+
+    function renderTreeModal() {
+      const state = getTreeState();
+      const left = Math.max(0, 3 - state.placedToday);
+      document.getElementById("dailyToysLimitText").textContent = `Сегодня можно повесить игрушек: ${left} из 3`;
+      document.getElementById("treeOrnamentsRow").textContent = state.ornaments.join(" ");
+
+      const picker = document.getElementById("toysPicker");
+      picker.innerHTML = "";
+      availableToys.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.className = "toy-choice" + (t === selectedToy ? " selected" : "");
+        btn.textContent = t;
+        btn.onclick = () => {
+          selectedToy = t;
+          renderTreeModal();
+        };
+        picker.appendChild(btn);
+      });
+
+      const hangBtn = document.getElementById("hangToyBtn");
+      hangBtn.disabled = left === 0;
+      hangBtn.textContent = left > 0 ? "Повесить выбранную игрушку" : "Лимит на сегодня исчерпан (3/3)";
+    }
+
+    document.getElementById("hangToyBtn").addEventListener("click", () => {
+      const state = getTreeState();
+      if (state.placedToday >= 3) return;
+      state.placedToday += 1;
+      state.ornaments.push(selectedToy);
+      localStorage.setItem("lovely_tree_state", JSON.stringify(state));
+      addCoins(3);
+      renderTreeModal();
+    });
+
+    function openTreeModal() {
+      renderTreeModal();
+      document.getElementById("treeModal").classList.add("open");
     }
 
     // Лента дней недели
@@ -1037,7 +1210,7 @@
     }
     renderWeek();
 
-    // Колесо времени (Лет, Мес, Дн, Час, Мин, Сек)
+    // Колесо времени
     function polar(cx, cy, r, deg) {
       const rad = ((deg - 90) * Math.PI) / 180;
       return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
@@ -1049,165 +1222,4 @@
       const p3 = polar(cx, cy, rIn, a2);
       const p4 = polar(cx, cy, rIn, a1);
       const large = a2 - a1 <= 180 ? "0" : "1";
-      return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x} ${p4.y} Z`;
-    }
-
-    function getDiff(start, now) {
-      const totalDays = Math.max(0, Math.floor((now - start) / 86400000));
-      let y = now.getFullYear() - start.getFullYear();
-      let m = now.getMonth() - start.getMonth();
-      let d = now.getDate() - start.getDate();
-      let h = now.getHours() - start.getHours();
-      let min = now.getMinutes() - start.getMinutes();
-      let s = now.getSeconds() - start.getSeconds();
-      if (s < 0) { s += 60; min--; }
-      if (min < 0) { min += 60; h--; }
-      if (h < 0) { h += 24; d--; }
-      if (d < 0) {
-        const prev = new Date(now.getFullYear(), now.getMonth(), 0);
-        d += prev.getDate();
-        m--;
-      }
-      if (m < 0) { m += 12; y--; }
-      return { totalDays, y: Math.max(0, y), m: Math.max(0, m), d: Math.max(0, d), h: Math.max(0, h), min: Math.max(0, min), s: Math.max(0, s) };
-    }
-
-    function updateWheel() {
-      const start = new Date(START_DATE);
-      const now = new Date();
-      const diff = getDiff(start, now);
-
-      document.getElementById("topDaysText").textContent = `${diff.totalDays} дней вместе`;
-      const yLabel = diff.y === 1 ? "1 год уже" : `${diff.y} г. уже`;
-      document.getElementById("footerCaption").textContent = `${diff.totalDays} дней вместе · ${yLabel} ❤️`;
-
-      const nextAnniv = new Date(start);
-      nextAnniv.setFullYear(now.getFullYear());
-      if (nextAnniv <= now) nextAnniv.setFullYear(now.getFullYear() + 1);
-      const daysLeft = Math.max(1, Math.ceil((nextAnniv - now) / 86400000));
-      document.getElementById("nextAnniversaryText").textContent = `До годовщины — через ${daysLeft} дн.`;
-      document.getElementById("anniversaryBar").style.width = `${Math.max(8, Math.min(100, ((365 - daysLeft) / 365) * 100))}%`;
-
-      const segs = [
-        { val: diff.y, lbl: "Лет", ratio: Math.min(1, diff.y / 5), a1: 0, a2: 60 },
-        { val: diff.m, lbl: "Мес", ratio: diff.m / 12, a1: 60, a2: 120 },
-        { val: diff.d, lbl: "Дн", ratio: diff.d / 31, a1: 120, a2: 180 },
-        { val: diff.h, lbl: "Час", ratio: diff.h / 24, a1: 180, a2: 240 },
-        { val: diff.min, lbl: "Мин", ratio: diff.min / 60, a1: 240, a2: 300 },
-        { val: diff.s, lbl: "Сек", ratio: diff.s / 60, a1: 300, a2: 360 }
-      ];
-
-      const secG = document.getElementById("wheelSectors");
-      const lblG = document.getElementById("wheelLabels");
-      secG.innerHTML = "";
-      lblG.innerHTML = "";
-
-      segs.forEach((seg) => {
-        const rFill = 36 + (140 - 36) * Math.max(0.14, seg.ratio);
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", sectorPath(150, 150, 36, rFill, seg.a1 + 1.5, seg.a2 - 1.5));
-        path.setAttribute("fill", "#d9363e");
-        secG.appendChild(path);
-
-        const pos = polar(150, 150, 92, (seg.a1 + seg.a2) / 2);
-        const light = rFill > 96;
-
-        const tv = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        tv.setAttribute("x", pos.x);
-        tv.setAttribute("y", pos.y - 3);
-        tv.setAttribute("class", "seg-val" + (light ? " light" : ""));
-        tv.textContent = seg.val;
-
-        const tl = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        tl.setAttribute("x", pos.x);
-        tl.setAttribute("y", pos.y + 13);
-        tl.setAttribute("class", "seg-lbl" + (light ? " light" : ""));
-        tl.textContent = seg.lbl;
-
-        lblG.appendChild(tv);
-        lblG.appendChild(tl);
-      });
-    }
-
-    updateWheel();
-    setInterval(updateWheel, 1000);
-
-    // Лента моментов
-    let moments = JSON.parse(localStorage.getItem("lovely_moments") || "null") || [
-      { title: "Момент", date: "12 декабря", emoji: "💗" },
-      { title: "Момент", date: "12 ноября", emoji: "✨" },
-      { title: "Момент", date: "16 июля", emoji: "🌙" },
-      { title: "Момент", date: "14 июня", emoji: "🌸" }
-    ];
-
-    function renderMoments() {
-      const grid = document.getElementById("momentsGrid");
-      document.getElementById("statMoments").textContent = moments.length;
-      grid.innerHTML = "";
-      moments.forEach((m) => {
-        const el = document.createElement("div");
-        el.className = "moment-tile";
-        el.innerHTML = `
-          <div class="moment-thumb">${m.emoji}</div>
-          <div style="padding:0 12px;font-weight:800;font-size:14px;">${m.title}</div>
-          <div style="padding:2px 12px 0;font-size:12px;color:var(--muted);">${m.date}</div>
-        `;
-        grid.appendChild(el);
-      });
-    }
-    renderMoments();
-
-    function addMoment() {
-      const todayStr = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
-      moments.unshift({ title: "Момент", date: todayStr, emoji: "📸" });
-      localStorage.setItem("lovely_moments", JSON.stringify(moments));
-      addCoins(3);
-      renderMoments();
-    }
-
-    // Календарь настроений
-    const moodColors = ["#e11d48", "#f97316", "#facc15", "#60a5fa", "#9ca3af"];
-    let savedMoods = JSON.parse(localStorage.getItem("lovely_moods") || "{}");
-
-    function renderCalendar() {
-      const now = new Date();
-      const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-      document.getElementById("calMonthTitle").textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
-
-      const grid = document.getElementById("moodCalendarGrid");
-      grid.innerHTML = "";
-      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = `${now.getFullYear()}-${now.getMonth() + 1}-${day}`;
-        const cell = document.createElement("div");
-        cell.className = "cal-day" + (day === now.getDate() ? " today-ring" : "");
-        const c = savedMoods[key];
-        cell.innerHTML = `<div>${day}</div><div class="mood-dot" style="background:${c || "transparent"}"></div>`;
-        cell.addEventListener("click", () => {
-          const curIdx = moodColors.indexOf(savedMoods[key]);
-          savedMoods[key] = moodColors[(curIdx + 1) % moodColors.length];
-          localStorage.setItem("lovely_moods", JSON.stringify(savedMoods));
-          renderCalendar();
-        });
-        grid.appendChild(cell);
-      }
-    }
-    renderCalendar();
-
-    // Вопрос дня
-    const ansInput = document.getElementById("dailyAnswerInput");
-    ansInput.value = localStorage.getItem("lovely_daily_answer") || "";
-    ansInput.addEventListener("input", () => {
-      localStorage.setItem("lovely_daily_answer", ansInput.value);
-    });
-
-    // Переключение вкладок
-    function switchTab(tabId) {
-      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.getElementById(tabId).classList.add("active");
-    }
-  </script>
-</body>
-</html>
+      return `M ${p1.x}${p1.y} A ${rOut}${rOut} 0 ${large} 1 ${p2.x} ${p2.y} L${p3.x} ${p3.y} A${rIn} ${rIn} 0${large}
