@@ -38,7 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* ================= ЗАСТАВКА С ПЕРЕХОДОМ В СЕРДЕЧКО ================= */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -73,7 +72,6 @@
       color: var(--muted);
     }
 
-    /* ================= КОТИК (ПЛАВНЫЙ ВХОД + РЕАКЦИЯ НА ТАП) ================= */
     .cat-stage {
       position: relative;
       width: 196px;
@@ -117,23 +115,13 @@
     }
 
     @keyframes catEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.88);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0; transform: translateY(16px) scale(0.88); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes catIdle {
-      0%, 100% {
-        transform: translateY(0) rotate(-1.4deg) scale(1);
-      }
-      50% {
-        transform: translateY(-6px) rotate(1.4deg) scale(1.02);
-      }
+      0%, 100% { transform: translateY(0) rotate(-1.4deg) scale(1); }
+      50% { transform: translateY(-6px) rotate(1.4deg) scale(1.02); }
     }
 
     @keyframes catTapBounce {
@@ -160,21 +148,11 @@
     }
 
     @keyframes heartFloat {
-      0% {
-        opacity: 0;
-        transform: translate(var(--hx, 0px), 8px) scale(0.55) rotate(-8deg);
-      }
-      25% {
-        opacity: 1;
-        transform: translate(var(--hx, 0px), -8px) scale(1.15) rotate(6deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(var(--hx, 0px) * 1.4), -48px) scale(0.85) rotate(-4deg);
-      }
+      0% { opacity: 0; transform: translate(var(--hx, 0px), 8px) scale(0.55) rotate(-8deg); }
+      25% { opacity: 1; transform: translate(var(--hx, 0px), -8px) scale(1.15) rotate(6deg); }
+      100% { opacity: 0; transform: translate(calc(var(--hx, 0px) * 1.4), -48px) scale(0.85) rotate(-4deg); }
     }
 
-    /* ================= ОСНОВНОЙ ЭКРАН И КАРТОЧКИ ================= */
     .app-shell {
       max-width: 440px;
       margin: 0 auto;
@@ -244,7 +222,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= КНОПКИ И ИХ СОСТОЯНИЯ ================= */
     .btn {
       position: relative;
       appearance: none;
@@ -346,7 +323,7 @@
       font-size: 12px;
     }
 
-    /* ================= КРУГЛЫЙ СЧЁТЧИК (ЦИФРЫ ВСЕГДА ВЕРТИКАЛЬНО) ================= */
+    /* Круглый счётчик с поддержкой перетаскивания пальцем */
     .dial-wrap {
       position: relative;
       width: 236px;
@@ -354,6 +331,7 @@
       margin: 14px auto 6px;
       display: grid;
       place-items: center;
+      touch-action: none;
     }
 
     .dial-pointer {
@@ -375,11 +353,17 @@
       width: 214px;
       height: 214px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.1) 0%, rgba(26, 18, 33, 0.95) 70%);
-      border: 2px solid rgba(255, 92, 138, 0.35);
-      box-shadow: inset 0 0 24px rgba(255, 92, 138, 0.14);
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.12) 0%, rgba(26, 18, 33, 0.95) 70%);
+      border: 2px solid rgba(255, 92, 138, 0.38);
+      box-shadow: 0 0 24px rgba(255, 92, 138, 0.16), inset 0 0 24px rgba(255, 92, 138, 0.14);
       transform: rotate(0deg);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: grab;
+    }
+
+    .dial-wheel.is-dragging {
+      transition: none;
+      cursor: grabbing;
     }
 
     .dial-center-badge {
@@ -424,9 +408,13 @@
       font-weight: 700;
       color: var(--muted);
       transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
         color 0.22s ease,
         background-color 0.22s ease;
+    }
+
+    .dial-wheel.is-dragging .dial-item {
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .dial-item.is-current {
@@ -435,7 +423,6 @@
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
-    /* ================= НИЖНЯЯ НАВИГАЦИЯ ================= */
     .bottom-nav {
       position: fixed;
       left: 50%;
@@ -480,7 +467,6 @@
 </head>
 <body>
 
-  <!-- ЭКРАН ЗАГРУЗКИ С КОТИКОМ И ПЕРЕХОДОМ В СЕРДЕЧКО -->
   <div id="splashScreen" class="splash-screen">
     <div id="splashCat" class="cat-stage" role="button" tabindex="0" aria-label="Нажми на котика">
       <div class="cat-halo"></div>
@@ -490,7 +476,6 @@
     <div class="splash-sub">Нажми на котика или подожди секунду…</div>
   </div>
 
-  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -500,7 +485,6 @@
       <button class="btn btn--ghost" data-action="replay-splash">Заставка ♥</button>
     </header>
 
-    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
     <section id="tab-home" class="tab-panel is-active">
       <div class="card" style="text-align: center;">
         <h2 class="card-title">Наш уголок</h2>
@@ -528,13 +512,12 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 2: КРУГЛЫЙ СЧЁТЧИК -->
     <section id="tab-timer" class="tab-panel">
       <div class="card" style="text-align: center;">
         <h2 class="card-title">Счётчик свиданий и дней</h2>
-        <p class="card-sub">Цифры вращаются по кругу и всегда остаются ровно</p>
+        <p class="card-sub">Крути круг пальцем или кнопками — цифры всегда ровно</p>
 
-        <div class="dial-wrap">
+        <div id="dialWrap" class="dial-wrap">
           <div class="dial-pointer"></div>
           <div id="dialWheel" class="dial-wheel"></div>
           <div class="dial-center-badge">
@@ -550,7 +533,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: НАСТРОЕНИЕ -->
     <section id="tab-mood" class="tab-panel">
       <div class="card">
         <h2 class="card-title">Моё настроение сейчас</h2>
@@ -568,7 +550,6 @@
     </section>
   </div>
 
-  <!-- НИЖНЯЯ ПАНЕЛЬ ВКЛАДОК -->
   <nav class="bottom-nav" aria-label="Разделы">
     <button class="nav-btn is-active" data-tab="home">Котик</button>
     <button class="nav-btn" data-tab="timer">Счётчик</button>
@@ -586,7 +567,6 @@
       } catch (_) {}
     }
 
-    /* ================= 1. ЗАСТАВКА И ПЕРЕХОД В СЕРДЕЧКО ================= */
     const splashScreen = document.getElementById("splashScreen");
     let splashTimer = null;
 
@@ -600,7 +580,6 @@
 
     playSplash(1600);
 
-    /* ================= 2. ТАП ПО КОТИКУ (И НА ЗАСТАВКЕ, И НА ГЛАВНОЙ) ================= */
     function bindCatInteraction(stageEl, onTapExtra) {
       if (!stageEl) return;
       stageEl.addEventListener("click", () => {
@@ -644,11 +623,13 @@
       phraseIdx += 1;
     });
 
-    /* ================= 3. КРУГЛЫЙ СЧЁТЧИК БЕЗ ПЕРЕВОРОТА ЦИФР ================= */
+    /* Круглый счётчик: кнопки + перетаскивание пальцем */
+    const dialWrap = document.getElementById("dialWrap");
     const dialWheel = document.getElementById("dialWheel");
     const dialCenterVal = document.getElementById("dialCenterVal");
     const dialLabels = ["01", "02", "03", "04", "05", "06", "07", "08"];
     const dialRadius = 82;
+    const stepDeg = 360 / dialLabels.length;
     let dialIndex = 0;
     let wheelAngle = 0;
 
@@ -656,23 +637,20 @@
       const el = document.createElement("span");
       el.className = "dial-item";
       el.textContent = label;
-      el.dataset.slot = String(idx * (360 / dialLabels.length));
       dialWheel.appendChild(el);
       return el;
     });
 
-    function renderDial(stepDelta = 0) {
-      const count = dialNodes.length;
-      const stepDeg = 360 / count;
-      dialIndex = (dialIndex + stepDelta + count) % count;
-      wheelAngle -= stepDelta * stepDeg;
-
+    function applyWheelAngle(angleDeg) {
+      wheelAngle = angleDeg;
       dialWheel.style.transform = `rotate(${wheelAngle}deg)`;
+
+      const normalized = (((-wheelAngle) % 360) + 360) % 360;
+      dialIndex = Math.round(normalized / stepDeg) % dialLabels.length;
       dialCenterVal.textContent = dialLabels[dialIndex];
 
       dialNodes.forEach((node, idx) => {
         const slotAngle = idx * stepDeg;
-        // Компенсируем поворот круга и слота, чтобы цифры оставались строго вертикально
         const counterRotate = -(slotAngle + wheelAngle);
         node.style.transform = `
           translate(-50%, -50%)
@@ -684,9 +662,54 @@
       });
     }
 
-    renderDial(0);
+    function stepDial(stepDelta) {
+      applyWheelAngle(wheelAngle - stepDelta * stepDeg);
+    }
 
-    /* ================= 4. ЛОГИКА КНОПОК, ТАБОВ И СОХРАНЕНИЯ ================= */
+    applyWheelAngle(0);
+
+    let dragging = false;
+    let startPointerAngle = 0;
+    let startWheelAngle = 0;
+
+    function getPointerAngle(clientX, clientY) {
+      const rect = dialWheel.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    dialWrap.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      startPointerAngle = getPointerAngle(e.clientX, e.clientY);
+      startWheelAngle = wheelAngle;
+      dialWheel.classList.add("is-dragging");
+      dialWrap.setPointerCapture?.(e.pointerId);
+    });
+
+    dialWrap.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const currentAngle = getPointerAngle(e.clientX, e.clientY);
+      let delta = currentAngle - startPointerAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      applyWheelAngle(startWheelAngle + delta);
+    });
+
+    function stopDragging() {
+      if (!dragging) return;
+      dragging = false;
+      dialWheel.classList.remove("is-dragging");
+      const snappedAngle = -dialIndex * stepDeg;
+      // Выбираем ближайший эквивалентный угол для плавной доводки
+      const diff = ((snappedAngle - wheelAngle + 180) % 360 + 360) % 360 - 180;
+      applyWheelAngle(wheelAngle + diff);
+      haptic("light");
+    }
+
+    dialWrap.addEventListener("pointerup", stopDragging);
+    dialWrap.addEventListener("pointercancel", stopDragging);
+
     const signalLogEl = document.getElementById("signalLog");
     const STORAGE_KEY = "lovely_signals_v1";
 
@@ -726,7 +749,6 @@
 
     renderSignals();
 
-    // Визуальное нажатие для всех кнопок
     function attachPressState(el) {
       const down = () => el.classList.add("is-pressed");
       const up = () => el.classList.remove("is-pressed");
@@ -738,7 +760,6 @@
 
     document.querySelectorAll(".btn, .nav-btn").forEach(attachPressState);
 
-    // Переключение вкладок
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
     const tabPanels = document.querySelectorAll(".tab-panel");
 
@@ -753,7 +774,6 @@
       });
     });
 
-    // Действия кнопок
     const moodStatus = document.getElementById("moodStatus");
     const actions = {
       "replay-splash": () => {
@@ -774,11 +794,11 @@
       },
       "dial-prev": () => {
         haptic("light");
-        renderDial(-1);
+        stepDial(-1);
       },
       "dial-next": () => {
         haptic("light");
-        renderDial(1);
+        stepDial(1);
       },
       "pick-mood": (btn) => {
         haptic("medium");
