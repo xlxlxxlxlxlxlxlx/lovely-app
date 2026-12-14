@@ -249,6 +249,8 @@
     }
 
     .day-cell {
+      appearance: none;
+      font-family: inherit;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -256,6 +258,12 @@
       text-align: center;
       font-size: 12px;
       color: var(--muted);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .day-cell:active {
+      transform: scale(0.95);
     }
 
     .day-cell strong {
@@ -396,8 +404,8 @@
     .wheel-hub {
       position: absolute;
       z-index: 4;
-      width: 104px;
-      height: 104px;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
       background: var(--card-2);
       border: 1px solid rgba(255, 143, 171, 0.42);
@@ -407,33 +415,36 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      padding: 6px;
       pointer-events: none;
     }
 
     .wheel-hub strong {
-      font-size: 16px;
+      font-size: 15px;
       color: var(--accent-soft);
     }
 
     .wheel-hub span {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .wheel-cell {
       position: absolute;
       top: 50%;
       left: 50%;
-      min-width: 48px;
-      height: 36px;
+      min-width: 52px;
+      height: 34px;
       padding: 0 6px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
+      white-space: nowrap;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -554,11 +565,22 @@
       filter: drop-shadow(0 0 12px var(--glow));
     }
 
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
     .cal-days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 6px;
     }
 
     .cal-day-btn {
@@ -567,18 +589,26 @@
       background: var(--card-2);
       color: var(--text);
       border-radius: 12px;
-      padding: 8px 4px;
+      padding: 7px 3px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      min-height: 44px;
+    }
+
+    .cal-day-btn.empty {
+      background: transparent;
+      border-color: transparent;
+      pointer-events: none;
     }
 
     .cal-day-btn.selected {
       border-color: var(--accent);
+      background: rgba(255, 92, 138, 0.22);
       box-shadow: 0 0 12px var(--glow);
     }
 
@@ -618,13 +648,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
       margin-top: 10px;
     }
 
@@ -780,17 +803,18 @@
 
   <div class="app-container">
     <div class="top-bar">
-      <div class="pill" id="pillDays">♥ 214 дней вместе</div>
+      <div class="pill" id="pillDays">♥ 0 дней вместе</div>
       <div class="pill" id="pillStatusBadge">Влюблённые</div>
-      <div class="pill sync-ok" id="syncBadge">☁️ База: ок</div>
+      <div class="pill sync-ok" id="syncBadge">☁️ База: ожидание</div>
       <button class="pill" id="adminToggleBtn">Режим: Обычный</button>
     </div>
 
-    <div class="days-strip">
-      <div class="day-cell">ПТ<strong>11</strong></div>
-      <div class="day-cell">СБ<strong>12</strong></div>
-      <div class="day-cell">ВС<strong>13</strong></div>
-      <div class="day-cell today">ПН<strong>14</strong></div>
+    <!-- НАЖИМАЕМЫЕ ДНИ СВЕРХУ -> ПЕРЕХОД В КАЛЕНДАРЬ НА ЭТОТ ДЕНЬ -->
+    <div class="days-strip" id="topDaysStrip">
+      <button type="button" class="day-cell" data-jump-day="11">ПТ<strong>11</strong></button>
+      <button type="button" class="day-cell" data-jump-day="12">СБ<strong>12</strong></button>
+      <button type="button" class="day-cell" data-jump-day="13">ВС<strong>13</strong></button>
+      <button type="button" class="day-cell today" data-jump-day="14">ПН<strong>14</strong></button>
     </div>
 
     <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
@@ -811,7 +835,7 @@
       <!-- ОТЧЁТ ВМЕСТЕ -->
       <div class="card" style="text-align: center;">
         <div style="font-weight: 800; font-size: 15px;">Отсчёт вместе</div>
-        <div class="muted" id="relDateLine">Дата начала отношений: 2026-05-14</div>
+        <div class="muted" id="relDateLine">Дата начала отношений: не задана</div>
 
         <div class="couple-avatars">
           <div class="avatar-node">
@@ -828,13 +852,13 @@
         <div id="wheelWrap" class="wheel-wrap">
           <div id="wheelDisc" class="wheel-disc"></div>
           <div class="wheel-hub">
-            <strong id="wheelMain">14 Сек</strong>
-            <span id="wheelSub">26.01 – 31.01</span>
+            <strong id="wheelMain">0 Сек</strong>
+            <span id="wheelSub">задай дату в настройках</span>
           </div>
         </div>
 
-        <div id="togetherSummaryLine" style="font-weight: 800; font-size: 15px; margin-top: 4px;">214 дней вместе • 0 г. уже ♥</div>
-        <div class="muted" id="meetRangeLine">Знакомы: 26.01 – 31.01</div>
+        <div id="togetherSummaryLine" style="font-weight: 800; font-size: 15px; margin-top: 4px;">0 дн. вместе • 0 мес. • 0 г. ♥</div>
+        <div class="muted" id="meetRangeLine">Знакомы: 0 мес. (0 дн.)</div>
       </div>
 
       <!-- ТРИ КНОПКИ: НАСТРОЕНИЕ / СВИДАНИЕ / РЯДОМ -->
@@ -888,7 +912,7 @@
         <button class="btn btn--accent" id="inviteDateBtn" style="width: 100%; margin-top: 12px;">Позвать на свидание</button>
       </div>
 
-      <!-- ЦИКЛ НА ГЛАВНОЙ: БЫСТРАЯ ОТМЕТКА ДЛЯ ЖЕНЩИНЫ И ФАЗА ДЛЯ ПАРТНЁРА -->
+      <!-- ЦИКЛ НА ГЛАВНОЙ -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -906,7 +930,7 @@
         </div>
       </div>
 
-      <!-- САМОЧУВСТВИЕ (СИНХРОНИЗИРУЕТСЯ С ПАРТНЁРОМ) -->
+      <!-- САМОЧУВСТВИЕ -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -929,10 +953,10 @@
         </div>
       </div>
 
-      <!-- ВОПРОС ДНЯ -> В КОПИЛКУ НА ПОЛГОДА -->
+      <!-- ВОПРОС ДНЯ -->
       <div class="card">
         <div class="row-between">
-          <span style="color: var(--accent-soft); font-weight: 800; font-size: 12px;">✦ ВОПРОС ДНЯ · 14 ДЕК.</span>
+          <span style="color: var(--accent-soft); font-weight: 800; font-size: 12px;">✦ ВОПРОС ДНЯ</span>
           <button class="btn" id="nextQuestionBtn" style="padding: 6px 10px; font-size: 11px;">Следующий вопрос →</button>
         </div>
         <div id="dailyQuestionText" style="font-weight: 800; font-size: 15px; margin-top: 8px;">Какой момент сегодня больше всего согрел и какие слова поддержки важнее всего сказать?</div>
@@ -991,17 +1015,30 @@
     <!-- ВКЛАДКА 2: КАЛЕНДАРЬ -->
     <section id="pane-calendar" class="pane">
       <div class="card">
-        <div style="font-weight: 800; font-size: 17px;">📅 Календарь дня</div>
-        <div class="muted" style="margin-top: 4px;">Нажми на день: настроение обоих, цикл, овуляция и самочувствие</div>
+        <div class="row-between">
+          <button type="button" class="btn" id="calPrevMonthBtn" style="padding: 6px 10px;">←</button>
+          <strong id="calMonthTitle" style="font-size: 16px;">📅 Декабрь 2026</strong>
+          <button type="button" class="btn" id="calNextMonthBtn" style="padding: 6px 10px;">→</button>
+        </div>
+        <div class="muted" style="margin-top: 4px; text-align: center;">Листай месяцы и нажимай на любой день</div>
 
+        <div class="cal-weekdays">
+          <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+        </div>
         <div id="calendarDaysGrid" class="cal-days-grid"></div>
 
         <div class="mini-box" style="margin-top: 12px;">
-          <strong id="calDayHeading">14 декабря</strong>
+          <strong id="calDayHeading">Статистика за день</strong>
           <div id="calCycleInfo" class="muted" style="margin-top: 6px; color: var(--accent-soft); font-weight: 700;"></div>
           <div id="calMyMoodInfo" class="muted" style="margin-top: 6px; color: var(--text);"></div>
           <div id="calPartnerMoodInfo" class="muted" style="margin-top: 4px; color: var(--text);"></div>
           <div id="calSymptomsInfo" class="muted" style="margin-top: 4px; color: var(--muted);"></div>
+          <div id="calMissInfo" class="muted" style="margin-top: 4px; color: var(--accent-soft);"></div>
+        </div>
+
+        <div class="mini-box" style="margin-top: 10px;">
+          <strong id="calMonthStatsHeading">📊 Аналитика за месяц</strong>
+          <div id="calMonthStatsBody" class="muted" style="margin-top: 6px; color: var(--text); line-height: 1.45;"></div>
         </div>
       </div>
     </section>
@@ -1024,7 +1061,7 @@
     <section id="pane-near" class="pane">
       <div class="card">
         <div id="nearTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
-        <div id="nearDistText" class="muted" style="margin-top: 4px;">Расстояние до геолокации партнёра: 2200 км</div>
+        <div id="nearDistText" class="muted" style="margin-top: 4px;">Расстояние до геолокации партнёра: не задано</div>
         <div class="grid-2">
           <button class="btn btn--accent" id="nearToggleMeetBtn">Мы встретились</button>
           <button class="btn" id="nearGeoBtn">Моя геолокация</button>
@@ -1034,9 +1071,9 @@
       <div class="card">
         <div style="font-weight: 800; font-size: 16px;">📍 Геолокация связанных аккаунтов</div>
         <div class="muted" style="margin-top: 8px;">Локация моего аккаунта:</div>
-        <input id="myLocInput" class="input-field" type="text" />
+        <input id="myLocInput" class="input-field" type="text" placeholder="Город или координаты" />
         <div class="muted" style="margin-top: 8px;">Геолокация партнёра:</div>
-        <input id="partnerLocInput" class="input-field" type="text" />
+        <input id="partnerLocInput" class="input-field" type="text" placeholder="Город или координаты партнёра" />
         <button class="btn btn--accent" id="saveLocBtn" style="width: 100%; margin-top: 12px;">Сохранить и синхронизировать</button>
       </div>
     </section>
@@ -1055,7 +1092,7 @@
         </div>
       </div>
 
-      <!-- НАСТРОЙКА ЦИКЛА В НАСТРОЙКАХ (ДЛЯ ЖЕНЩИНЫ) -->
+      <!-- НАСТРОЙКА ЦИКЛА В НАСТРОЙКАХ -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -1096,7 +1133,7 @@
       <!-- ОБЩИЕ НАСТРОЙКИ ПАРЫ -->
       <div class="card">
         <div style="font-weight: 800; font-size: 16px;">Общие настройки пары</div>
-        <div class="muted">При связке по коду подтягиваются автоматически; менять можно с любого аккаунта</div>
+        <div class="muted">Сначала всё по нулям — задай даты и имена под себя</div>
 
         <div class="setting-item">
           <div>
@@ -1115,8 +1152,8 @@
 
         <div class="setting-item">
           <div style="width: 100%;">
-            <strong>Дата начала знакомства (26.01 – 31.01)</strong>
-            <input id="meetRangeInput" class="input-field" type="text" />
+            <strong>Дата начала знакомства (счётчик в месяцах и днях)</strong>
+            <input id="meetStartInput" class="input-field" type="date" />
           </div>
         </div>
 
@@ -1179,7 +1216,7 @@
       <div id="missSeriesText" style="font-weight: 800; color: var(--accent-soft);">В этой серии: 0 ♥</div>
       <div class="grid-2">
         <div class="mini-box">
-          <strong id="missYouNum">1</strong>
+          <strong id="missYouNum">0</strong>
           <div class="muted">ты сегодня</div>
         </div>
         <div class="mini-box">
@@ -1204,7 +1241,6 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__tMPRswFoWJCmMpX5pCeiQ_O9Nna20o";
     const NOTIFY_PARTNER_URL = `${SUPABASE_URL}/functions/v1/notify-partner`;
 
-    // Ваши два Telegram ID для автоматического выбора получателя
     const PRIMARY_USER_TG_ID = 524582688;
     const PARTNER_USER_TG_ID = 5041484029;
 
@@ -1220,9 +1256,9 @@
       q: "./cat-q.png.png"
     };
 
+    // Без дублирования «Усталость»
     const MOOD_PALETTE = [
       { id: "tired", label: "Устал", color: "#9d8df1" },
-      { id: "fatigue", label: "Усталость", color: "#6c5ce7" },
       { id: "joy", label: "Радость", color: "#ffd166" },
       { id: "miss", label: "Скучаю", color: "#ff8fab" },
       { id: "calm", label: "Спокойствие", color: "#4ea8de" },
@@ -1246,11 +1282,11 @@
       return code;
     }
 
-    const OWN_PROFILE_KEY = "lovely_own_account_v6";
-    const KNOWN_USERS_REGISTRY = "lovely_known_users_v6";
+    const OWN_PROFILE_KEY = "lovely_own_account_v7";
+    const KNOWN_USERS_REGISTRY = "lovely_known_users_v7";
 
     function getPairRoomKey(roomId) {
-      return `lovely_pair_room_v6_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
+      return `lovely_pair_room_v7_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
     }
 
     const myCode = generatePersonalCode();
@@ -1260,7 +1296,7 @@
       tgId: tgUser?.id ? String(tgUser.id) : myCode,
       myName: tgUser?.first_name || "",
       gender: "female",
-      myBday: "2008-01-02",
+      myBday: "",
       pairRoomId: `PAIR-${myCode.replace(/[^A-Z0-9]/gi, "").slice(-8)}`,
       linkedPartnerCode: "",
       completedOnboarding: false,
@@ -1268,20 +1304,21 @@
       hidePet: false
     };
 
+    // С самого начала всё по нулям, пока пользователь сам не задаст даты в настройках
     function createDefaultRoom(roomId) {
       return {
         roomId,
         relStatus: "Влюблённые",
-        relStartDate: "2026-05-14",
-        meetRange: "26.01 – 31.01",
+        relStartDate: "",
+        meetStartDate: "",
         partnerName: "",
         partnerSign: "",
         partnerBday: "",
         togetherMode: false,
-        myLoc: "Координаты 47.90, 28.81",
-        partnerLoc: "Пермь",
-        distanceKm: 2200,
-        todayYou: 1,
+        myLoc: "",
+        partnerLoc: "",
+        distanceKm: 0,
+        todayYou: 0,
         todayPair: 0,
         myMoodsToday: [],
         partnerMoodsToday: [],
@@ -1290,28 +1327,12 @@
         cycleSettings: {
           cycleLength: 28,
           periodLength: 5,
-          lastPeriodStart: "2026-12-12",
+          lastPeriodStart: "",
           phaseMode: "auto"
         },
-        calendarHistory: {
-          10: { me: [], partner: [], symptoms: [] },
-          11: { me: [], partner: [], symptoms: [] },
-          12: { me: [], partner: [], symptoms: [] },
-          13: { me: [], partner: [], symptoms: [] },
-          14: { me: [], partner: [], symptoms: [] },
-          15: { me: [], partner: [], symptoms: [] },
-          16: { me: [], partner: [], symptoms: [] }
-        },
-        vaultItems: [
-          {
-            id: "v-1",
-            question: "Какой момент сегодня больше всего согрел и какие слова поддержки важнее всего сказать?",
-            answer: "Тёплый вечерний разговор",
-            createdAt: Date.now() - 86400000 * 5,
-            unlockAt: Date.now() + 86400000 * 177
-          }
-        ],
-        lastUpdatedAt: Date.now()
+        calendarHistory: {},
+        vaultItems: [],
+        lastUpdatedAt: 0
       };
     }
 
@@ -1328,7 +1349,17 @@
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
 
-    /* Определяем Telegram chat_id партнёра и отправляем уведомление через Edge Function */
+    function getDateKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      return getDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
     function resolvePartnerChatId() {
       const linkedDigits = String(ownAccount.linkedPartnerCode || "").replace(/^USR-/i, "");
       if (/^\d{5,}$/.test(linkedDigits)) {
@@ -1378,10 +1409,12 @@
     }
 
     function syncTodayHistory() {
-      pairRoom.calendarHistory[14] = {
+      const todayKey = getTodayDateKey();
+      pairRoom.calendarHistory[todayKey] = {
         me: [...pairRoom.myMoodsToday],
         partner: [...pairRoom.partnerMoodsToday],
-        symptoms: [...pairRoom.mySymptomsToday, ...pairRoom.partnerSymptomsToday]
+        symptoms: [...pairRoom.mySymptomsToday, ...pairRoom.partnerSymptomsToday],
+        missCount: pairRoom.todayYou
       };
     }
 
@@ -1411,11 +1444,34 @@
             updated_at: new Date().toISOString()
           }])
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSyncStatus("☁️ Синхр. ок", true);
-      } catch (_) {
-        setSyncStatus("☁️ Локально", false);
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status} ${errText}`);
+        }
+        setSyncStatus("☁️ База: ок", true);
+      } catch (err) {
+        setSyncStatus("☁️ База: нет прав/ошибка", false);
       }
+    }
+
+    function mergeRemoteRoom(remote) {
+      if (!remote || typeof remote !== "object") return;
+      const mergedHistory = { ...(pairRoom.calendarHistory || {}), ...(remote.calendarHistory || {}) };
+      pairRoom = {
+        ...createDefaultRoom(pairRoom.roomId),
+        ...remote,
+        roomId: pairRoom.roomId,
+        cycleSettings: {
+          ...createDefaultRoom(pairRoom.roomId).cycleSettings,
+          ...(remote.cycleSettings || {})
+        },
+        calendarHistory: mergedHistory,
+        vaultItems: Array.isArray(remote.vaultItems) ? remote.vaultItems : (pairRoom.vaultItems || [])
+      };
+      if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
+        pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
+      }
+      localStorage.setItem(getPairRoomKey(pairRoom.roomId), JSON.stringify(pairRoom));
     }
 
     async function pullRoomFromSupabase(targetRoomId = pairRoom.roomId) {
@@ -1434,23 +1490,16 @@
           const remote = rows[0].payload;
           const remoteTs = Number(remote.lastUpdatedAt || 0);
           const localTs = Number(pairRoom.lastUpdatedAt || 0);
-          if (remoteTs >= localTs || remote.roomId !== pairRoom.roomId) {
-            pairRoom = {
-              ...createDefaultRoom(targetRoomId),
-              ...remote,
-              roomId: targetRoomId,
-              cycleSettings: { ...createDefaultRoom(targetRoomId).cycleSettings, ...(remote.cycleSettings || {}) }
-            };
-            if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
-              pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
-            }
-            localStorage.setItem(getPairRoomKey(targetRoomId), JSON.stringify(pairRoom));
+          if (remoteTs > localTs) {
+            mergeRemoteRoom(remote);
             renderAll();
           }
-          setSyncStatus("☁️ Синхр. ок", true);
+          setSyncStatus("☁️ База: ок", true);
+        } else {
+          setSyncStatus("☁️ База: пусто", true);
         }
       } catch (_) {
-        setSyncStatus("☁️ Локально", false);
+        setSyncStatus("☁️ База: оффлайн", false);
       }
     }
 
@@ -1476,7 +1525,6 @@
       try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
     }
 
-    /* Связка двух аккаунтов по коду без подмены «я = партнёр» */
     async function linkWithCode(rawCode) {
       const targetCode = (rawCode || "").trim().toUpperCase();
       if (!targetCode) {
@@ -1517,14 +1565,14 @@
       showToast(`Связано с ${pairRoom.partnerName || targetCode} (${sharedRoomId})`);
     }
 
-    /* Заставка + окно заполнения личного профиля */
+    /* Заставка + профиль */
     const splashEl = document.getElementById("splash");
     const onboardingModal = document.getElementById("onboardingModal");
 
     function openOnboarding() {
       document.getElementById("onboardName").value = ownAccount.myName || "";
       document.getElementById("onboardGender").value = ownAccount.gender || "female";
-      document.getElementById("onboardBday").value = ownAccount.myBday || "2008-01-02";
+      document.getElementById("onboardBday").value = ownAccount.myBday || "";
       document.getElementById("onboardLinkCode").value = ownAccount.linkedPartnerCode || "";
       onboardingModal.classList.add("open");
     }
@@ -1546,7 +1594,7 @@
       }
       ownAccount.myName = name;
       ownAccount.gender = document.getElementById("onboardGender").value;
-      ownAccount.myBday = document.getElementById("onboardBday").value || ownAccount.myBday;
+      ownAccount.myBday = document.getElementById("onboardBday").value || "";
       ownAccount.completedOnboarding = true;
 
       const codeToLink = document.getElementById("onboardLinkCode").value.trim();
@@ -1561,7 +1609,7 @@
       }
     });
 
-    /* Свободно перетаскиваемый кот */
+    /* Кот */
     const petWidget = document.getElementById("petWidget");
     const petImg = document.getElementById("petImg");
     let sleepTimer = null;
@@ -1650,19 +1698,63 @@
     petWidget.addEventListener("pointercancel", finishPetGesture);
     setPetState("sleep");
 
-    /* Круговой счётчик */
+    /* Живой отсчёт времени: секунды, минуты, часы, дни, месяцы, годы */
+    function getElapsedBreakdown(dateStr) {
+      if (!dateStr) {
+        return {
+          valid: false,
+          seconds: 0,
+          minutes: 0,
+          hours: 0,
+          days: 0,
+          months: 0,
+          extraDays: 0,
+          years: 0
+        };
+      }
+      const start = new Date(`${dateStr}T00:00:00`);
+      if (Number.isNaN(start.getTime())) {
+        return { valid: false, seconds: 0, minutes: 0, hours: 0, days: 0, months: 0, extraDays: 0, years: 0 };
+      }
+      const now = new Date();
+      const diffMs = Math.max(0, now.getTime() - start.getTime());
+      const totalSec = Math.floor(diffMs / 1000);
+      const totalMin = Math.floor(totalSec / 60);
+      const totalHours = Math.floor(totalMin / 60);
+      const totalDays = Math.floor(diffMs / 86400000);
+
+      let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+      if (now.getDate() < start.getDate()) months -= 1;
+      months = Math.max(0, months);
+
+      const anchorMonthDate = new Date(start.getFullYear(), start.getMonth() + months, start.getDate());
+      const extraDays = Math.max(0, Math.floor((now.getTime() - anchorMonthDate.getTime()) / 86400000));
+      const years = Math.floor(months / 12);
+
+      return {
+        valid: true,
+        seconds: totalSec % 60,
+        minutes: totalMin % 60,
+        hours: totalHours % 24,
+        days: totalDays,
+        months,
+        extraDays,
+        years
+      };
+    }
+
     const wheelWrap = document.getElementById("wheelWrap");
     const wheelDisc = document.getElementById("wheelDisc");
     const wheelMain = document.getElementById("wheelMain");
     const wheelSub = document.getElementById("wheelSub");
 
-    const wheelSlices = [
-      { label: "14 Сек", sub: "26.01 – 31.01" },
-      { label: "25 Мин", sub: "онлайн вместе" },
-      { label: "6 Час",  sub: "сегодня" },
-      { label: "0 Дн",   sub: "на расстоянии" },
-      { label: "26.01",  sub: "старт знакомства" },
-      { label: "31.01",  sub: "финал периода" }
+    let wheelSlices = [
+      { label: "0 Сек", sub: "секунды" },
+      { label: "0 Мин", sub: "минуты" },
+      { label: "0 Час", sub: "часы" },
+      { label: "0 Дн",  sub: "дни" },
+      { label: "0 Мес", sub: "месяцы" },
+      { label: "0 Год", sub: "годы" }
     ];
     const stepDeg = 360 / wheelSlices.length;
     const wheelRadius = 88;
@@ -1676,6 +1768,23 @@
       wheelDisc.appendChild(el);
       return el;
     });
+
+    function refreshWheelValues() {
+      const b = getElapsedBreakdown(pairRoom.relStartDate);
+      wheelSlices = [
+        { label: `${b.seconds} Сек`, sub: "текущие секунды" },
+        { label: `${b.minutes} Мин`, sub: "текущие минуты" },
+        { label: `${b.hours} Час`,   sub: "текущие часы" },
+        { label: `${b.days} Дн`,     sub: "всего дней" },
+        { label: `${b.months} Мес`,  sub: "месяцев вместе" },
+        { label: `${b.years} Год`,   sub: "лет вместе" }
+      ];
+      wheelNodes.forEach((node, idx) => {
+        node.textContent = wheelSlices[idx].label;
+      });
+      wheelMain.textContent = wheelSlices[wheelIdx].label;
+      wheelSub.textContent = wheelSlices[wheelIdx].sub;
+    }
 
     function updateWheel(deg) {
       wheelAngle = deg;
@@ -1740,9 +1849,13 @@
     wheelWrap.addEventListener("pointerup", finishWheelGesture);
     wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация */
+    /* Навигация и переход с полоски дней */
     const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
+    let calYear = 2026;
+    let calMonth = 11; // Декабрь (0-indexed)
+    let selectedCalKey = getDateKey(2026, 11, 14);
+
     function switchPane(name) {
       navButtons.forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
       panes.forEach((p) => p.classList.toggle("active", p.id === `pane-${name}`));
@@ -1750,15 +1863,33 @@
     }
     navButtons.forEach((b) => b.addEventListener("click", () => switchPane(b.dataset.pane)));
 
-    /* Расчёт цикла и фаз для женщины и партнёра */
+    document.querySelectorAll("#topDaysStrip [data-jump-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dayNum = Number(btn.dataset.jumpDay) || 14;
+        calYear = 2026;
+        calMonth = 11;
+        selectedCalKey = getDateKey(calYear, calMonth, dayNum);
+        renderCalendarPane();
+        switchPane("calendar");
+      });
+    });
+
+    /* Цикл и симптомы */
     function getCycleDayInfo(dayNum) {
       const mode = pairRoom.cycleSettings.phaseMode || "auto";
       const cLen = Math.max(20, Math.min(45, Number(pairRoom.cycleSettings.cycleLength) || 28));
       const pLen = Math.max(2, Math.min(10, Number(pairRoom.cycleSettings.periodLength) || 5));
-      const lastStartDay = new Date(pairRoom.cycleSettings.lastPeriodStart || "2026-12-12").getDate() || 12;
-      const ovulationDay = Math.max(1, Math.min(31, lastStartDay + Math.round(cLen / 2) - 2));
+      const lastStartDay = pairRoom.cycleSettings.lastPeriodStart
+        ? (new Date(`${pairRoom.cycleSettings.lastPeriodStart}T00:00:00`).getDate() || 1)
+        : 0;
 
-      if (dayNum === 14 && mode !== "auto") {
+      if (!lastStartDay && mode === "auto") {
+        return { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" };
+      }
+
+      const ovulationDay = Math.max(1, Math.min(31, (lastStartDay || 1) + Math.round(cLen / 2) - 2));
+
+      if (mode !== "auto") {
         const map = {
           no_period: { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" },
           period: { isPeriod: true, isOvulation: false, shortLabel: "Месячные", fullLabel: "🩸 Месячные" },
@@ -1770,28 +1901,18 @@
         if (map[mode]) return map[mode];
       }
 
-      const isPeriod = dayNum >= lastStartDay && dayNum < lastStartDay + pLen;
-      if (isPeriod) {
-        return { isPeriod: true, isOvulation: false, shortLabel: "Месячные", fullLabel: "🩸 Месячные" };
-      }
-      if (Math.abs(dayNum - ovulationDay) <= 1) {
-        return { isPeriod: false, isOvulation: true, shortLabel: "Овуляция", fullLabel: "✨ Овуляция" };
-      }
-      if (dayNum === ovulationDay - 2 || dayNum === ovulationDay - 3) {
-        return { isPeriod: false, isOvulation: false, shortLabel: "Перед овуляцией", fullLabel: "🌷 Перед овуляцией" };
-      }
-      if (dayNum < ovulationDay - 3 && dayNum >= lastStartDay + pLen) {
-        return { isPeriod: false, isOvulation: false, shortLabel: "Скоро овуляция", fullLabel: "🌱 Скоро овуляция" };
-      }
-      if (dayNum > ovulationDay + 1) {
-        return { isPeriod: false, isOvulation: false, shortLabel: "Лютеиновая фаза", fullLabel: "🌙 Лютеиновая фаза" };
-      }
+      const isPeriod = lastStartDay > 0 && dayNum >= lastStartDay && dayNum < lastStartDay + pLen;
+      if (isPeriod) return { isPeriod: true, isOvulation: false, shortLabel: "Месячные", fullLabel: "🩸 Месячные" };
+      if (Math.abs(dayNum - ovulationDay) <= 1) return { isPeriod: false, isOvulation: true, shortLabel: "Овуляция", fullLabel: "✨ Овуляция" };
+      if (dayNum === ovulationDay - 2 || dayNum === ovulationDay - 3) return { isPeriod: false, isOvulation: false, shortLabel: "Перед овуляцией", fullLabel: "🌷 Перед овуляцией" };
+      if (dayNum < ovulationDay - 3 && dayNum >= lastStartDay + pLen) return { isPeriod: false, isOvulation: false, shortLabel: "Скоро овуляция", fullLabel: "🌱 Скоро овуляция" };
+      if (dayNum > ovulationDay + 1) return { isPeriod: false, isOvulation: false, shortLabel: "Лютеиновая фаза", fullLabel: "🌙 Лютеиновая фаза" };
       return { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" };
     }
 
     function renderCycleAndSymptoms() {
       const isFemale = ownAccount.gender === "female";
-      const todayCycle = getCycleDayInfo(14);
+      const todayCycle = getCycleDayInfo(new Date().getDate());
       const partnerName = pairRoom.partnerName || "партнёр";
 
       document.getElementById("homeCyclePhasePill").textContent = todayCycle.shortLabel;
@@ -1824,7 +1945,7 @@
         return;
       }
       pairRoom.cycleSettings.phaseMode = "period";
-      pairRoom.cycleSettings.lastPeriodStart = "2026-12-14";
+      pairRoom.cycleSettings.lastPeriodStart = getTodayDateKey();
       saveAll(true);
       renderAll();
       notifyPartnerTelegram("🩸 Твоя пара отметила: начались месячные. Загляни в Lovely");
@@ -1849,7 +1970,7 @@
       }
       pairRoom.cycleSettings.cycleLength = Number(document.getElementById("cycleLengthInput").value) || 28;
       pairRoom.cycleSettings.periodLength = Number(document.getElementById("periodLengthInput").value) || 5;
-      pairRoom.cycleSettings.lastPeriodStart = document.getElementById("lastPeriodInput").value || "2026-12-12";
+      pairRoom.cycleSettings.lastPeriodStart = document.getElementById("lastPeriodInput").value || "";
       pairRoom.cycleSettings.phaseMode = document.getElementById("cyclePhaseSelect").value || "auto";
       saveAll(true);
       renderAll();
@@ -1879,7 +2000,7 @@
       showToast("Самочувствие очищено");
     });
 
-    /* Палитра настроений + сердечко-колба + два сердца */
+    /* Настроения + колба + два сердца */
     function buildGradientStops(gradEl, moodIds, fallbackColor) {
       if (!gradEl) return;
       const colors = (moodIds && moodIds.length ? moodIds : []).map((id) => {
@@ -1957,38 +2078,123 @@
       moodPaletteGrid.appendChild(btn);
     });
 
-    /* Календарь дня */
-    let selectedCalDay = 14;
+    /* Календарь-сетка + статистика за день и за месяц */
+    const MONTH_NAMES = [
+      "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+
     function renderCalendarPane() {
+      document.getElementById("calMonthTitle").textContent = `📅 ${MONTH_NAMES[calMonth]} ${calYear}`;
+
+      const firstDayObj = new Date(calYear, calMonth, 1);
+      // Понедельник = 0 ... Воскресенье = 6
+      const startOffset = (firstDayObj.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
       const grid = document.getElementById("calendarDaysGrid");
-      const days = [10, 11, 12, 13, 14, 15, 16];
-      const partnerDisplay = pairRoom.partnerName || "Партнёр";
-      const myDisplay = ownAccount.myName || "Я";
+      let cellsHtml = "";
 
-      grid.innerHTML = days
-        .map((d) => {
-          const cInfo = getCycleDayInfo(d);
-          const mark = cInfo.isPeriod ? "🩸" : cInfo.isOvulation ? "✨" : "•";
-          return `<button class="cal-day-btn ${d === selectedCalDay ? "selected" : ""}" data-cal-day="${d}"><span>${d}</span><span class="cal-marks">${mark}</span></button>`;
-        })
-        .join("");
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="cal-day-btn empty"></div>`;
+      }
 
-      grid.querySelectorAll("[data-cal-day]").forEach((btn) => {
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = getDateKey(calYear, calMonth, d);
+        const dayEntry = pairRoom.calendarHistory[key];
+        const cInfo = getCycleDayInfo(d);
+        let mark = "";
+        if (cInfo.isPeriod) mark = "🩸";
+        else if (cInfo.isOvulation) mark = "✨";
+        else if (dayEntry && ((dayEntry.me && dayEntry.me.length) || (dayEntry.partner && dayEntry.partner.length))) mark = "💗";
+
+        cellsHtml += `
+          <button type="button" class="cal-day-btn ${key === selectedCalKey ? "selected" : ""}" data-cal-key="${key}" data-cal-day="${d}">
+            <span>${d}</span>
+            <span class="cal-marks">${mark}</span>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+
+      grid.querySelectorAll("[data-cal-key]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          selectedCalDay = Number(btn.dataset.calDay);
+          selectedCalKey = btn.dataset.calKey;
           renderCalendarPane();
         });
       });
 
-      const dayData = pairRoom.calendarHistory[selectedCalDay] || { me: [], partner: [], symptoms: [] };
-      const cInfo = getCycleDayInfo(selectedCalDay);
-      document.getElementById("calDayHeading").textContent = `${selectedCalDay} декабря`;
+      const parts = selectedCalKey.split("-");
+      const selDayNum = Number(parts[2] || 1);
+      const selMonthName = MONTH_NAMES[Number(parts[1] || 1) - 1] || "";
+      const dayData = pairRoom.calendarHistory[selectedCalKey] || { me: [], partner: [], symptoms: [], missCount: 0 };
+      const cInfo = getCycleDayInfo(selDayNum);
+      const partnerDisplay = pairRoom.partnerName || "Партнёр";
+      const myDisplay = ownAccount.myName || "Я";
+
+      document.getElementById("calDayHeading").textContent = `${selDayNum} ${selMonthName.toLowerCase()} ${parts[0]}`;
       document.getElementById("calCycleInfo").textContent = `Цикл: ${cInfo.fullLabel}`;
       document.getElementById("calMyMoodInfo").textContent = `Моё настроение (${myDisplay}): ${formatMoods(dayData.me)}`;
       document.getElementById("calPartnerMoodInfo").textContent = `Настроение партнёра (${partnerDisplay}): ${formatMoods(dayData.partner)}`;
       document.getElementById("calSymptomsInfo").textContent =
         `Самочувствие: ${dayData.symptoms && dayData.symptoms.length ? dayData.symptoms.join(", ") : "без жалоб"}`;
+      document.getElementById("calMissInfo").textContent =
+        `Сигналов «скучаю» за день: ${Number(dayData.missCount || 0)}`;
+
+      // Автоматическая аналитика за выбранный месяц
+      const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-`;
+      const moodCounter = {};
+      let activeDaysCount = 0;
+      let totalSymptomsCount = 0;
+      let totalMissCount = 0;
+
+      Object.entries(pairRoom.calendarHistory || {}).forEach(([k, entry]) => {
+        if (!k.startsWith(prefix) || !entry) return;
+        const allMoods = [...(entry.me || []), ...(entry.partner || [])];
+        if (allMoods.length || (entry.symptoms && entry.symptoms.length) || entry.missCount) {
+          activeDaysCount += 1;
+        }
+        allMoods.forEach((mId) => {
+          const label = MOOD_PALETTE.find((m) => m.id === mId)?.label || mId;
+          moodCounter[label] = (moodCounter[label] || 0) + 1;
+        });
+        totalSymptomsCount += (entry.symptoms || []).length;
+        totalMissCount += Number(entry.missCount || 0);
+      });
+
+      const topMoods = Object.entries(moodCounter)
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, cnt]) => `${label} (${cnt})`)
+        .join(", ");
+
+      document.getElementById("calMonthStatsHeading").textContent = `📊 Аналитика за ${MONTH_NAMES[calMonth].toLowerCase()}`;
+      document.getElementById("calMonthStatsBody").innerHTML = `
+        Дней с активностью: <strong>${activeDaysCount}</strong><br>
+        Настроения: <strong>${topMoods || "пока нет отметок"}</strong><br>
+        Сигналов «скучаю»: <strong>${totalMissCount}</strong> • Отметок самочувствия: <strong>${totalSymptomsCount}</strong>
+      `;
     }
+
+    document.getElementById("calPrevMonthBtn").addEventListener("click", () => {
+      calMonth -= 1;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      }
+      selectedCalKey = getDateKey(calYear, calMonth, 1);
+      renderCalendarPane();
+    });
+
+    document.getElementById("calNextMonthBtn").addEventListener("click", () => {
+      calMonth += 1;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      selectedCalKey = getDateKey(calYear, calMonth, 1);
+      renderCalendarPane();
+    });
 
     /* Свидание */
     const moodUnifiedCard = document.getElementById("moodUnifiedCard");
@@ -2032,7 +2238,7 @@
 
     document.getElementById("btnNear").addEventListener("click", () => switchPane("near"));
 
-    /* Вопрос дня -> копилка на полгода */
+    /* Вопрос дня -> копилка */
     const questions = [
       "Какой момент сегодня больше всего согрел и какие слова поддержки важнее всего сказать?",
       "Какое место мы хотим посетить вдвоём в первую очередь?",
@@ -2069,6 +2275,10 @@
     function renderVaultPane() {
       const list = document.getElementById("vaultList");
       const now = Date.now();
+      if (!pairRoom.vaultItems || !pairRoom.vaultItems.length) {
+        list.innerHTML = `<div class="muted">Пока записей нет — ответь на вопрос дня на главной</div>`;
+        return;
+      }
       list.innerHTML = pairRoom.vaultItems
         .map((item) => {
           const unlocked = ownAccount.isAdmin || now >= item.unlockAt;
@@ -2087,7 +2297,7 @@
       renderVaultPane();
     });
 
-    /* Модалка «Я скучаю» с отправкой уведомления в Telegram */
+    /* Модалка «Я скучаю» */
     const missModal = document.getElementById("missModal");
     let missSeries = 0;
     let missNotifyTimer = null;
@@ -2158,14 +2368,14 @@
     });
 
     document.getElementById("saveLocBtn").addEventListener("click", () => {
-      pairRoom.myLoc = document.getElementById("myLocInput").value.trim() || pairRoom.myLoc;
-      pairRoom.partnerLoc = document.getElementById("partnerLocInput").value.trim() || pairRoom.partnerLoc;
+      pairRoom.myLoc = document.getElementById("myLocInput").value.trim();
+      pairRoom.partnerLoc = document.getElementById("partnerLocInput").value.trim();
       saveAll(true);
       renderAll();
       showToast("Локации сохранены и синхронизированы");
     });
 
-    /* Настройки связки и пары */
+    /* Настройки */
     document.getElementById("copyMyCodeBtn").addEventListener("click", () => {
       navigator.clipboard?.writeText?.(ownAccount.personalCode);
       showToast(`Личный код ${ownAccount.personalCode} скопирован`);
@@ -2185,12 +2395,12 @@
     });
 
     document.getElementById("savePairSettingsBtn").addEventListener("click", () => {
-      pairRoom.relStartDate = document.getElementById("relStartInput").value || pairRoom.relStartDate;
-      pairRoom.meetRange = document.getElementById("meetRangeInput").value.trim() || pairRoom.meetRange;
+      pairRoom.relStartDate = document.getElementById("relStartInput").value || "";
+      pairRoom.meetStartDate = document.getElementById("meetStartInput").value || "";
       pairRoom.partnerSign = document.getElementById("partnerSignInput").value.trim();
       pairRoom.partnerName = document.getElementById("partnerNameInput").value.trim();
-      ownAccount.myBday = document.getElementById("myBdayInput").value || ownAccount.myBday;
-      pairRoom.partnerBday = document.getElementById("partnerBdayInput").value || pairRoom.partnerBday;
+      ownAccount.myBday = document.getElementById("myBdayInput").value || "";
+      pairRoom.partnerBday = document.getElementById("partnerBdayInput").value || "";
       saveAll(true);
       renderAll();
       showToast("Настройки пары сохранены и синхронизированы");
@@ -2209,10 +2419,10 @@
       pairRoom = createDefaultRoom(ownAccount.pairRoomId);
       saveAll(true);
       renderAll();
-      showToast("Данные пары сброшены");
+      showToast("Данные пары сброшены по нулям");
     });
 
-    /* Режим Админа для теста */
+    /* Админ */
     const adminBtn = document.getElementById("adminToggleBtn");
     adminBtn.addEventListener("click", () => {
       ownAccount.isAdmin = !ownAccount.isAdmin;
@@ -2233,33 +2443,33 @@
       selectMood(m, "partner");
     });
     document.getElementById("adminForcePullBtn").addEventListener("click", async () => {
+      pairRoom.lastUpdatedAt = 0;
       await pullRoomFromSupabase(pairRoom.roomId);
       showToast("Данные подтянуты из Supabase");
     });
-
-    function calcDaysTogether(dateStr) {
-      const start = new Date(dateStr || "2026-05-14");
-      const now = new Date("2026-12-14");
-      if (Number.isNaN(start.getTime())) return 214;
-      const diff = Math.max(0, Math.round((now - start) / 86400000));
-      return diff;
-    }
 
     function renderAll() {
       const myName = ownAccount.myName || "Я";
       const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName);
       const partnerName = hasLinkedPartner ? (pairRoom.partnerName || ownAccount.linkedPartnerCode) : "Не связан";
-      const daysTogether = calcDaysTogether(pairRoom.relStartDate);
-      const yearsTogether = Math.floor(daysTogether / 365);
 
+      const relB = getElapsedBreakdown(pairRoom.relStartDate);
+      const meetB = getElapsedBreakdown(pairRoom.meetStartDate);
+
+      refreshWheelValues();
       petWidget.classList.toggle("hidden-pet", Boolean(ownAccount.hidePet));
 
-      document.getElementById("pillDays").textContent = `♥ ${daysTogether} дней вместе`;
-      document.getElementById("togetherSummaryLine").textContent = `${daysTogether} дней вместе • ${yearsTogether} г. уже ♥`;
+      document.getElementById("pillDays").textContent = `♥ ${relB.days} дн. вместе`;
+      document.getElementById("togetherSummaryLine").textContent =
+        `${relB.days} дн. вместе • ${relB.months} мес. • ${relB.years} г. ♥`;
       document.getElementById("pillStatusBadge").textContent = pairRoom.relStatus;
       document.getElementById("relStatusVal").textContent = pairRoom.relStatus;
-      document.getElementById("relDateLine").textContent = `Дата начала отношений: ${pairRoom.relStartDate}`;
-      document.getElementById("meetRangeLine").textContent = `Знакомы: ${pairRoom.meetRange}`;
+      document.getElementById("relDateLine").textContent = pairRoom.relStartDate
+        ? `Дата начала отношений: ${pairRoom.relStartDate}`
+        : "Дата начала отношений: не задана";
+      document.getElementById("meetRangeLine").textContent = pairRoom.meetStartDate
+        ? `Знакомы: ${meetB.months} мес. (${meetB.extraDays} дн.)`
+        : "Знакомы: 0 мес. (0 дн.)";
 
       document.getElementById("myAvatarBox").textContent = myName.slice(0, 1).toUpperCase();
       document.getElementById("partnerAvatarBox").textContent = hasLinkedPartner ? partnerName.slice(0, 1).toUpperCase() : "?";
@@ -2270,8 +2480,8 @@
 
       document.getElementById("nearTitle").textContent = pairRoom.togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
       document.getElementById("nearDistText").textContent = pairRoom.togetherMode
-        ? `Сейчас рядом • Геолокация партнёра: ${pairRoom.partnerLoc}`
-        : `Расстояние до геолокации партнёра (${pairRoom.partnerLoc}): ${pairRoom.distanceKm} км (моя: ${pairRoom.myLoc})`;
+        ? `Сейчас рядом • Геолокация партнёра: ${pairRoom.partnerLoc || "не указана"}`
+        : `Расстояние до геолокации партнёра (${pairRoom.partnerLoc || "не указана"}): ${pairRoom.distanceKm} км (моя: ${pairRoom.myLoc || "не указана"})`;
 
       document.getElementById("myPersonalCodeLine").textContent = `Мой личный код: ${ownAccount.personalCode}`;
       document.getElementById("pairLinkStatusLine").textContent = hasLinkedPartner
@@ -2279,33 +2489,33 @@
         : `Ещё не связано с другим аккаунтом • Комната: ${pairRoom.roomId}`;
 
       if (document.activeElement !== document.getElementById("myLocInput")) {
-        document.getElementById("myLocInput").value = pairRoom.myLoc;
+        document.getElementById("myLocInput").value = pairRoom.myLoc || "";
       }
       if (document.activeElement !== document.getElementById("partnerLocInput")) {
-        document.getElementById("partnerLocInput").value = pairRoom.partnerLoc;
+        document.getElementById("partnerLocInput").value = pairRoom.partnerLoc || "";
       }
       if (document.activeElement !== document.getElementById("relStartInput")) {
-        document.getElementById("relStartInput").value = pairRoom.relStartDate;
+        document.getElementById("relStartInput").value = pairRoom.relStartDate || "";
       }
-      if (document.activeElement !== document.getElementById("meetRangeInput")) {
-        document.getElementById("meetRangeInput").value = pairRoom.meetRange;
+      if (document.activeElement !== document.getElementById("meetStartInput")) {
+        document.getElementById("meetStartInput").value = pairRoom.meetStartDate || "";
       }
       if (document.activeElement !== document.getElementById("partnerSignInput")) {
-        document.getElementById("partnerSignInput").value = pairRoom.partnerSign;
+        document.getElementById("partnerSignInput").value = pairRoom.partnerSign || "";
       }
       if (document.activeElement !== document.getElementById("partnerNameInput")) {
-        document.getElementById("partnerNameInput").value = pairRoom.partnerName;
+        document.getElementById("partnerNameInput").value = pairRoom.partnerName || "";
       }
       if (document.activeElement !== document.getElementById("myBdayInput")) {
-        document.getElementById("myBdayInput").value = ownAccount.myBday;
+        document.getElementById("myBdayInput").value = ownAccount.myBday || "";
       }
       if (document.activeElement !== document.getElementById("partnerBdayInput")) {
-        document.getElementById("partnerBdayInput").value = pairRoom.partnerBday;
+        document.getElementById("partnerBdayInput").value = pairRoom.partnerBday || "";
       }
 
-      document.getElementById("cycleLengthInput").value = String(pairRoom.cycleSettings.cycleLength);
-      document.getElementById("periodLengthInput").value = String(pairRoom.cycleSettings.periodLength);
-      document.getElementById("lastPeriodInput").value = pairRoom.cycleSettings.lastPeriodStart;
+      document.getElementById("cycleLengthInput").value = String(pairRoom.cycleSettings.cycleLength || 28);
+      document.getElementById("periodLengthInput").value = String(pairRoom.cycleSettings.periodLength || 5);
+      document.getElementById("lastPeriodInput").value = pairRoom.cycleSettings.lastPeriodStart || "";
       document.getElementById("cyclePhaseSelect").value = pairRoom.cycleSettings.phaseMode || "auto";
 
       document.getElementById("missYouNum").textContent = String(pairRoom.todayYou);
@@ -2332,11 +2542,19 @@
     registerOwnInDirectory();
     renderAll();
     pullRoomFromSupabase(pairRoom.roomId);
+
+    // Тикаем каждую секунду для плавного обновления секунд/минут/часов
+    setInterval(() => {
+      refreshWheelValues();
+    }, 1000);
+
+    // Опрос базы каждые 4 секунды для синхронизации между двумя аккаунтами
     setInterval(() => {
       if (!document.hidden) {
         pullRoomFromSupabase(pairRoom.roomId);
       }
-    }, 4500);
+    }, 4000);
+
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         pullRoomFromSupabase(pairRoom.roomId);
