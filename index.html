@@ -854,6 +854,17 @@
 
   <div class="tab-view" id="tab-settings">
     <div class="frame-card">
+      <div style="font-size:15px;font-weight:800;">🧪 Режим работы (Админ-тест / Пара)</div>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="appModeHint">
+        В тестовом режиме удобно проверять функции на себе без смешивания с комнатой пары.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="chip-btn" id="modePairBtn" onclick="setAppMode('pair')">Режим пары</button>
+        <button class="chip-btn" id="modeAdminBtn" onclick="setAppMode('admin')">Тест администратора</button>
+      </div>
+    </div>
+
+    <div class="frame-card">
       <div style="font-size:15px;font-weight:800;">👤 Аккаунт Telegram и синхронизация пары</div>
       <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="tgAccountInfo">
         Вход через Telegram: определяется автоматически при запуске из бота.
@@ -891,13 +902,13 @@
     <div class="frame-card">
       <div style="font-size:15px;font-weight:800;">💗 Дата начала отношений (основной круг)</div>
       <p style="font-size:12px;color:var(--muted);margin-top:2px;">От неё считается основной круг лет, месяцев, дней, часов, минут и секунд.</p>
-      <input type="date" class="answer-input" id="settingsDateInput" />
+      <input type="date" class="answer-input" id="settingsDateInput" onchange="syncDatesImmediately()" />
     </div>
 
     <div class="frame-card">
       <div style="font-size:15px;font-weight:800;">✨ Дата начала знакомства</div>
       <p style="font-size:12px;color:var(--muted);margin-top:2px;">Отображается небольшой подписью под основным кругом на главном экране.</p>
-      <input type="date" class="answer-input" id="settingsMetDateInput" />
+      <input type="date" class="answer-input" id="settingsMetDateInput" onchange="syncDatesImmediately()" />
     </div>
 
     <div class="frame-card">
@@ -957,6 +968,8 @@
   <script>
     const SUPABASE_URL = "https://dvrhtwearveduwzedvxj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable__tMPRswFoWJCmMpX5pCeiQ_O9Nna20o";
+    const DEFAULT_START_DATE = "2025-01-02";
+    const DEFAULT_MET_DATE = "2024-06-15";
 
     let toastTimer = null;
     function showNotificationToast(text) {
@@ -991,6 +1004,31 @@
       }
     } catch (e) {}
 
+    function getAppMode() {
+      return localStorage.getItem("lovely_app_mode") || "pair";
+    }
+
+    function setAppMode(mode) {
+      localStorage.setItem("lovely_app_mode", mode);
+      refreshModeUI();
+      pullRoomStateFromSupabase();
+      showNotificationToast(mode === "admin" ? "Включён тест администратора" : "Включён режим пары");
+    }
+
+    function refreshModeUI() {
+      const mode = getAppMode();
+      const pairBtn = document.getElementById("modePairBtn");
+      const adminBtn = document.getElementById("modeAdminBtn");
+      const hintEl = document.getElementById("appModeHint");
+      if (pairBtn) pairBtn.classList.toggle("red", mode === "pair");
+      if (adminBtn) adminBtn.classList.toggle("red", mode === "admin");
+      if (hintEl) {
+        hintEl.textContent = mode === "admin"
+          ? `Активен тест администратора (комната ${getActiveRoomCode()}): изменения можно проверять отдельно от реальной связки.`
+          : `Активен режим пары: данные синхронизируются по комнате ${getActiveRoomCode()}.`;
+      }
+    }
+
     function getOrCreateMyPairCode() {
       let code = localStorage.getItem("lovely_my_pair_code");
       if (!code) {
@@ -1023,12 +1061,18 @@
     }
 
     function getActiveRoomCode() {
+      const mode = getAppMode();
+      if (mode === "admin") {
+        return `ADMIN_TEST__${myPairCode}`;
+      }
       const linked = (localStorage.getItem("lovely_linked_partner_code") || "").trim().toUpperCase();
       if (linked) {
         return [myPairCode, linked].sort().join("__");
       }
       return myPairCode;
     }
+
+    refreshModeUI();
 
     function setSyncStatus(msg) {
       const el = document.getElementById("cloudSyncStatusText");
@@ -1044,6 +1088,8 @@
         mood: localStorage.getItem("lovely_today_mood") || "",
         lastNudgeTitle: document.getElementById("nudgeTitle").textContent || "",
         lastNudgeSub: document.getElementById("nudgeSub").textContent || "",
+        lastNudgeAt: Number(localStorage.getItem("lovely_last_nudge_at") || 0),
+        lastNudgeBy: localStorage.getItem("lovely_last_nudge_by") || "",
         isTogether: localStorage.getItem("lovely_is_together") === "1",
         togetherSince: Number(localStorage.getItem("lovely_together_since") || 0),
         myCity: localStorage.getItem("lovely_my_city") || "",
@@ -1055,6 +1101,7 @@
     }
 
     let lastAppliedCloudTs = 0;
+    let lastNotifiedNudgeAt = Number(localStorage.getItem("lovely_last_nudge_at") || 0);
 
     function applyRemoteRoomData(remote) {
       if (!remote || typeof remote !== "object") return;
@@ -1086,6 +1133,12 @@
       }
       if (remote.lastNudgeSub) {
         document.getElementById("nudgeSub").textContent = remote.lastNudgeSub;
+      }
+      if (remote.lastNudgeAt && remote.lastNudgeAt > lastNotifiedNudgeAt) {
+        lastNotifiedNudgeAt = remote.lastNudgeAt;
+        localStorage.setItem("lovely_last_nudge_at", String(lastNotifiedNudgeAt));
+        const who = remote.lastNudgeBy || "Партнёр";
+        showNotificationToast(`💗 ${who}: ${remote.lastNudgeTitle || "Скучаю по тебе"}`);
       }
       if (typeof remote.isTogether === "boolean") {
         localStorage.setItem("lovely_is_together", remote.isTogether ? "1" : "0");
@@ -1166,7 +1219,7 @@
     }
 
     pullRoomStateFromSupabase();
-    setInterval(pullRoomStateFromSupabase, 6000);
+    setInterval(pullRoomStateFromSupabase, 4000);
 
     function copyPairCode() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1179,6 +1232,7 @@
       const code = partnerCodeInput.value.trim().toUpperCase();
       if (!code) return;
       localStorage.setItem("lovely_linked_partner_code", code);
+      setAppMode("pair");
       document.getElementById("pairLinkStatusText").textContent = `Статус пары: связана с кодом ${code}`;
       emitToBot({ type: "pair_link", myCode: myPairCode, partnerCode: code });
       pushRoomStateToSupabase();
@@ -1199,9 +1253,6 @@
       } catch (e) {}
     }
 
-    const DEFAULT_START_DATE = "2025-01-02";
-    const DEFAULT_MET_DATE = "2024-06-15";
-
     function getStartDate() {
       const saved = localStorage.getItem("lovely_start_date") || DEFAULT_START_DATE;
       return new Date(saved + "T00:00:00");
@@ -1219,6 +1270,16 @@
     document.getElementById("settingsDateInput").value = localStorage.getItem("lovely_start_date") || DEFAULT_START_DATE;
     document.getElementById("settingsMetDateInput").value = localStorage.getItem("lovely_met_date") || DEFAULT_MET_DATE;
     document.getElementById("partnerNameInput").value = localStorage.getItem("lovely_partner_label") || "";
+
+    function syncDatesImmediately() {
+      const d = document.getElementById("settingsDateInput").value;
+      const m = document.getElementById("settingsMetDateInput").value;
+      if (d) localStorage.setItem("lovely_start_date", d);
+      if (m) localStorage.setItem("lovely_met_date", m);
+      updateWheel();
+      pushRoomStateToSupabase();
+      showNotificationToast("Дата обновлена и отправлена в облако");
+    }
 
     function saveSettings() {
       const d = document.getElementById("settingsDateInput").value;
@@ -1713,25 +1774,31 @@
       document.getElementById("nudgeCard").style.display = "none";
     });
 
+    function recordNudgeEvent(titleText, subText, rawText) {
+      const nowTs = Date.now();
+      const senderName = accountNameInput.value.trim() || defaultAccountName;
+      localStorage.setItem("lovely_last_nudge_at", String(nowTs));
+      localStorage.setItem("lovely_last_nudge_by", senderName);
+      lastNotifiedNudgeAt = nowTs;
+      document.getElementById("nudgeTitle").textContent = titleText;
+      document.getElementById("nudgeSub").textContent = subText;
+      emitToBot({ type: "notification", text: rawText, count: seriesCount, sentAt: nowTs });
+      pushRoomStateToSupabase();
+      showNotificationToast(`Уведомление отправлено: ${rawText}`);
+    }
+
     document.getElementById("bigHeartBtn").addEventListener("click", (e) => {
       seriesCount += 1;
       addCoins(1);
       popHeart(e.clientX, e.clientY, "❤️");
       document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`;
-      document.getElementById("nudgeTitle").textContent = `Скучаю ×${seriesCount}`;
-      emitToBot({ type: "notification", text: "Скучаю по тебе", count: seriesCount });
-      pushRoomStateToSupabase();
-      showNotificationToast("Уведомление: Скучаю по тебе");
+      recordNudgeEvent(`Скучаю ×${seriesCount}`, "Уведомление: Скучаю по тебе", "Скучаю по тебе");
     });
 
     function sendReaction(exactText, icon) {
       seriesCount += 1;
       refreshHUD();
-      document.getElementById("nudgeTitle").textContent = `${icon} ${exactText}`;
-      document.getElementById("nudgeSub").textContent = `Уведомление: ${exactText}`;
-      emitToBot({ type: "notification", text: exactText });
-      pushRoomStateToSupabase();
-      showNotificationToast(`Уведомление: ${exactText}`);
+      recordNudgeEvent(`${icon} ${exactText}`, `Уведомление: ${exactText}`, exactText);
       closeModal("missModal");
     }
 
@@ -1741,11 +1808,7 @@
       const cleanWish = wish.trim();
       seriesCount += 1;
       refreshHUD();
-      document.getElementById("nudgeTitle").textContent = `✨ ${cleanWish}`;
-      document.getElementById("nudgeSub").textContent = `Уведомление: ${cleanWish}`;
-      emitToBot({ type: "notification", text: cleanWish });
-      pushRoomStateToSupabase();
-      showNotificationToast(`Уведомление: ${cleanWish}`);
+      recordNudgeEvent(`✨ ${cleanWish}`, `Уведомление: ${cleanWish}`, cleanWish);
       closeModal("missModal");
     }
 
