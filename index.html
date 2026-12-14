@@ -7,11 +7,14 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f7ecec;
-      --card: #ffffff;
-      --card-pink: #f4d9d9;
+      --bg1: #fbf0f0;
+      --bg2: #f5e1e3;
+      --bg3: #f9ecee;
+      --card: rgba(255, 255, 255, 0.94);
+      --card-pink: #f3d7d8;
       --red: #d9363e;
-      --red-soft: #ecc9c9;
+      --red-deep: #b8252d;
+      --red-soft: #e8b8bc;
       --text: #272122;
       --muted: #6f5f61;
     }
@@ -29,12 +32,66 @@
 
     body {
       min-height: 100vh;
-      background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
-      padding: 12px 14px 108px;
+      padding: 12px 14px 112px;
       overflow-x: hidden;
       user-select: none;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3), var(--bg2));
+      background-size: 320% 320%;
+      animation: bgFlow 14s ease-in-out infinite;
+      position: relative;
+    }
+
+    body.party-hearts .ambient-bg {
+      filter: saturate(1.45) brightness(1.03);
+    }
+
+    @keyframes bgFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Анимированный фон с сердечками и искорками */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: filter 0.3s ease;
+    }
+
+    .bg-heart {
+      position: absolute;
+      color: rgba(217, 54, 62, 0.16);
+      animation: floatHeart linear infinite;
+      will-change: transform, opacity;
+    }
+
+    .bg-heart.lit {
+      color: rgba(217, 54, 62, 0.72) !important;
+      transform: scale(1.35);
+      text-shadow: 0 0 12px rgba(217, 54, 62, 0.45);
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(105vh) rotate(-12deg) scale(0.85);
+        opacity: 0;
+      }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% {
+        transform: translateY(-12vh) rotate(16deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 2;
     }
 
     .toast-banner {
@@ -48,7 +105,7 @@
       border-radius: 18px;
       font-size: 13px;
       font-weight: 700;
-      z-index: 2500;
+      z-index: 2600;
       opacity: 0;
       transform: translateY(-16px);
       pointer-events: none;
@@ -65,13 +122,13 @@
     .splash-screen {
       position: fixed;
       inset: 0;
-      background: var(--bg);
-      z-index: 2000;
+      background: var(--bg1);
+      z-index: 2500;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 16px;
       cursor: pointer;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
@@ -83,10 +140,9 @@
     }
 
     .splash-cat {
-      width: 240px;
-      height: 240px;
+      width: 210px;
+      height: 210px;
       object-fit: contain;
-      background: transparent;
       animation: catBounce 1.8s ease-in-out infinite;
     }
 
@@ -102,12 +158,13 @@
       letter-spacing: -0.4px;
     }
 
+    /* Пиксельный котик в очках */
     .pet-widget {
       position: fixed;
-      top: 4px;
+      top: 2px;
       right: 6px;
-      width: 108px;
-      height: 108px;
+      width: 102px;
+      height: 102px;
       z-index: 1400;
       touch-action: none;
       cursor: grab;
@@ -115,8 +172,6 @@
       align-items: center;
       justify-content: center;
       background: transparent !important;
-      border: none;
-      box-shadow: none;
     }
 
     .pet-widget:active {
@@ -127,81 +182,97 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      image-rendering: pixelated;
       pointer-events: none;
-      background: transparent !important;
-      mix-blend-mode: normal !important;
-      filter: none !important;
     }
 
     .pet-widget.state-sleep img {
-      animation: sleepBreathing 2.8s ease-in-out infinite;
+      animation: sleepBreathing 2.6s ease-in-out infinite;
     }
 
     .pet-widget.state-love img {
-      animation: pawsWiggle 0.55s ease-in-out infinite;
+      animation: pawsWiggle 0.45s ease-in-out infinite;
     }
 
     .pet-widget.state-wow img {
-      transform: scale(1.08);
+      transform: scale(1.1) rotate(-4deg);
     }
 
     @keyframes sleepBreathing {
       0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.03) translateY(2px); }
+      50% { transform: scale(1.04) translateY(2px); }
     }
 
     @keyframes pawsWiggle {
-      0%, 100% { transform: rotate(-4deg) translateY(0); }
-      50% { transform: rotate(4deg) translateY(-4px); }
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      50% { transform: rotate(5deg) translateY(-4px); }
     }
 
     .sleep-z {
       position: absolute;
-      top: 4px;
-      right: 14px;
-      font-size: 14px;
+      top: 2px;
+      right: 12px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--red);
       pointer-events: none;
-      opacity: 0;
       animation: zFloat 2.2s ease-out infinite;
     }
 
-    .sleep-z.z2 {
-      top: -2px;
-      right: 6px;
-      font-size: 17px;
-      animation-delay: 0.75s;
-    }
-
-    .sleep-z.z3 {
-      top: -9px;
-      right: -1px;
-      font-size: 19px;
-      animation-delay: 1.5s;
-    }
-
-    .pet-widget:not(.state-sleep) .sleep-z {
-      display: none;
-    }
+    .sleep-z.z2 { top: -4px; right: 5px; font-size: 16px; animation-delay: 0.75s; }
+    .sleep-z.z3 { top: -10px; right: -2px; font-size: 18px; animation-delay: 1.5s; }
+    .pet-widget:not(.state-sleep) .sleep-z { display: none; }
 
     @keyframes zFloat {
-      0% { opacity: 0; transform: translate(0, 4px) scale(0.8) rotate(-8deg); }
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
       30% { opacity: 0.95; }
-      100% { opacity: 0; transform: translate(10px, -22px) scale(1.2) rotate(10deg); }
+      100% { opacity: 0; transform: translate(10px, -20px) scale(1.2); }
     }
 
     .pet-heart-pop {
       position: fixed;
-      font-size: 22px;
+      font-size: 24px;
       pointer-events: none;
-      z-index: 1800;
+      z-index: 2200;
       animation: floatUp 1s ease-out forwards;
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.85); }
-      100% { opacity: 0; transform: translateY(-46px) scale(1.25); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1.3); }
+    }
+
+    /* Мини-аватары пары сверху */
+    .pair-avatars-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-right: 40px;
+    }
+
+    .mini-ava {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #fff;
+      border: 2px solid var(--red-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 3px 10px rgba(217, 54, 62, 0.14);
+      animation: gentleFloat 3s ease-in-out infinite;
+    }
+
+    .mini-ava:nth-child(2) {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
 
     .top-bar {
@@ -209,7 +280,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 14px;
-      padding-right: 104px;
+      padding-right: 98px;
     }
 
     .pill-days {
@@ -220,7 +291,7 @@
       align-items: center;
       gap: 7px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       box-shadow: 0 4px 14px rgba(90, 45, 50, 0.06);
       white-space: nowrap;
       cursor: pointer;
@@ -256,14 +327,15 @@
     }
 
     .day-pill {
-      background: rgba(255, 255, 255, 0.9);
-      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 38px;
       padding: 13px 6px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: 112px;
+      min-height: 118px;
+      box-shadow: 0 4px 14px rgba(90, 45, 50, 0.04);
     }
 
     .day-pill.today {
@@ -272,8 +344,8 @@
 
     .day-name {
       font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+      font-weight: 800;
+      color: var(--red);
       text-transform: uppercase;
     }
 
@@ -293,15 +365,21 @@
     }
 
     .day-dot {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       background: transparent;
     }
 
     .day-pill.today .day-dot {
       background: var(--red);
-      box-shadow: 0 4px 12px rgba(217, 54, 62, 0.3);
+      box-shadow: 0 4px 12px rgba(217, 54, 62, 0.35);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
     .nudge-card {
@@ -312,6 +390,7 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(180, 70, 80, 0.08);
     }
 
     .nudge-cat {
@@ -327,7 +406,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      background: transparent;
+      image-rendering: pixelated;
     }
 
     .nudge-text {
@@ -371,7 +450,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(217, 54, 62, 0.28);
+      box-shadow: 0 6px 16px rgba(217, 54, 62, 0.3);
       transition: transform 0.12s ease;
     }
 
@@ -379,26 +458,48 @@
       transform: scale(0.9);
     }
 
+    /* Круговой счётчик с возможностью крутить пальцем */
     .wheel-card {
       background: var(--card);
       border-radius: 28px;
-      padding: 20px 14px 18px;
-      box-shadow: 0 8px 26px rgba(90, 45, 50, 0.06);
+      padding: 20px 14px 14px;
+      box-shadow: 0 8px 26px rgba(90, 45, 50, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
     .wheel-wrap {
-      width: 286px;
-      height: 286px;
+      width: 294px;
+      height: 294px;
       position: relative;
+      touch-action: none;
+      cursor: grab;
     }
 
-    .wheel-wrap svg {
+    .wheel-wrap:active {
+      cursor: grabbing;
+    }
+
+    .wheel-rotator {
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    .wheel-rotator svg {
       width: 100%;
       height: 100%;
       overflow: visible;
+    }
+
+    .wheel-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.85;
     }
 
     .seg-val {
@@ -417,7 +518,7 @@
       font-weight: 700;
       fill: var(--red);
       text-anchor: middle;
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     .seg-lbl.light {
@@ -427,8 +528,8 @@
     .footer-caption {
       text-align: center;
       margin-top: 14px;
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       color: var(--text);
     }
 
@@ -492,6 +593,64 @@
       font-size: 23px;
     }
 
+    /* Карточки статуса пары и настроения */
+    .duo-status-card {
+      margin-top: 14px;
+      background: var(--card-pink);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(180, 70, 80, 0.07);
+    }
+
+    .duo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .duo-slot {
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 18px;
+      padding: 12px 8px;
+      cursor: pointer;
+    }
+
+    .duo-heart-slot {
+      font-size: 32px;
+      margin-bottom: 4px;
+    }
+
+    /* Адвент-карточка (без ёлки) */
+    .advent-card {
+      margin-top: 14px;
+      border-radius: 26px;
+      padding: 18px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #1f5e3b 0%, #2d7a4e 55%, #8f2d38 100%);
+      box-shadow: 0 10px 24px rgba(31, 94, 59, 0.22);
+    }
+
+    .advent-pill-bonus {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .advent-done-btn {
+      background: #ffffff;
+      color: #1f5e3b;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .moment-card {
       margin-top: 14px;
       border-radius: 24px;
@@ -526,11 +685,12 @@
       outline: none;
     }
 
+    /* Модалка «Я скучаю» с крутящимся сердечком */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(30, 15, 18, 0.42);
-      z-index: 1600;
+      background: rgba(30, 15, 18, 0.45);
+      z-index: 1700;
       display: none;
       align-items: flex-end;
     }
@@ -541,12 +701,19 @@
 
     .modal-sheet {
       width: 100%;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
       background: #f8e8e8;
       border-radius: 28px 28px 0 0;
       padding: 18px 16px 32px;
       animation: slideUp 0.25s ease-out;
+      position: relative;
+    }
+
+    .miss-sheet-bg {
+      background-color: #f7e4e6;
+      background-image: radial-gradient(rgba(217, 54, 62, 0.14) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
     }
 
     @keyframes slideUp {
@@ -579,6 +746,31 @@
       flex-shrink: 0;
     }
 
+    .heart-stage {
+      position: relative;
+      width: 170px;
+      height: 150px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .halo-heart {
+      position: absolute;
+      font-size: 20px;
+      opacity: 0.25;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+      pointer-events: none;
+    }
+
+    .halo-heart.lit {
+      opacity: 1;
+      transform: scale(1.35);
+      filter: drop-shadow(0 0 8px rgba(217, 54, 62, 0.65));
+    }
+
     .big-heart-btn {
       width: 112px;
       height: 112px;
@@ -586,13 +778,53 @@
       border: none;
       background: var(--red);
       color: #fff;
-      font-size: 46px;
-      margin: 6px auto 12px;
+      font-size: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(217, 54, 62, 0.32);
+      box-shadow: 0 10px 26px rgba(217, 54, 62, 0.35);
+      position: relative;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    .big-heart-btn.spin-fast {
+      animation: heartSpinBurst 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes heartSpinBurst {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(1.22) rotate(190deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    .today-counters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .today-counter-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 12px 10px;
+      box-shadow: 0 4px 12px rgba(90, 45, 50, 0.05);
+    }
+
+    .today-counter-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--red);
+      line-height: 1.1;
+    }
+
+    .today-counter-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .chip-row {
@@ -612,6 +844,7 @@
       background: #fff;
       color: var(--text);
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(90, 45, 50, 0.06);
     }
 
     .chip-btn.red {
@@ -669,7 +902,7 @@
     }
 
     .code-box {
-      background: var(--bg);
+      background: var(--bg1);
       border-radius: 14px;
       padding: 10px 12px;
       font-family: monospace;
@@ -683,17 +916,17 @@
 
     .bottom-nav {
       position: fixed;
-      left: 12px;
-      right: 12px;
+      left: 14px;
+      right: 14px;
       bottom: 14px;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.96);
       border-radius: 32px;
       padding: 8px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      box-shadow: 0 10px 30px rgba(70, 30, 35, 0.12);
-      z-index: 900;
+      box-shadow: 0 10px 30px rgba(70, 30, 35, 0.14);
+      z-index: 1200;
     }
 
     .nav-btn {
@@ -701,7 +934,7 @@
       background: transparent;
       border-radius: 24px;
       height: 48px;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -715,6 +948,7 @@
 </head>
 <body>
 
+  <div class="ambient-bg" id="ambientBg"></div>
   <div class="toast-banner" id="toastBanner"></div>
 
   <div class="splash-screen" id="splashScreen" onclick="hideSplash()">
@@ -729,221 +963,285 @@
     <img id="petCatImg" src="./cat-sleep.png.png" alt="" />
   </div>
 
-  <div class="top-bar">
-    <div class="pill-days" onclick="switchTab('tab-settings')">
-      <span>💗</span>
-      <span id="topDaysText">0 дней вместе</span>
-      <span style="opacity:0.45;font-size:11px;">⌄</span>
+  <div class="app-layer">
+    <div class="pair-avatars-bar">
+      <div class="mini-ava" title="Ты">🩷</div>
+      <div class="mini-ava" id="partnerMiniAva" title="Партнёр">🐸</div>
     </div>
-    <div class="pill-coins">
-      <span>🪙</span>
-      <span id="coinsCount">21</span>
+
+    <div class="top-bar">
+      <div class="pill-days" onclick="switchTab('tab-settings')">
+        <span>💗</span>
+        <span id="topDaysText">0 дней вместе</span>
+        <span style="opacity:0.45;font-size:11px;">⌄</span>
+      </div>
+      <div class="pill-coins">
+        <span>🪙</span>
+        <span id="coinsCount">21</span>
+      </div>
+      <div class="pill-streak" id="streakBadge">0/0</div>
     </div>
-    <div class="pill-streak" id="streakBadge">0/0</div>
+
+    <div class="tab-view active" id="tab-home">
+      <div class="week-strip" id="weekStrip"></div>
+
+      <div class="nudge-card" id="nudgeCard">
+        <div class="nudge-cat">
+          <img id="nudgeCatImg" src="./cat-start.png.png" alt="" />
+        </div>
+        <div class="nudge-text">
+          <div class="nudge-title" id="nudgeTitle">скучаю по тебе</div>
+          <div class="nudge-sub" id="nudgeSub">Напомни о себе — хватит одного сердечка</div>
+          <button class="nudge-later" id="laterBtn">Позже</button>
+        </div>
+        <button class="nudge-heart-btn" id="openMissSheetBtn" aria-label="Я скучаю">💗</button>
+      </div>
+
+      <div class="wheel-card">
+        <div class="wheel-wrap" id="wheelWrap" title="Покрути круг пальцем">
+          <div class="wheel-rotator" id="wheelRotator">
+            <svg viewBox="0 0 300 300" id="timeWheel">
+              <circle cx="150" cy="150" r="142" fill="#efd3d3" />
+              <g id="wheelSectors"></g>
+              <line x1="150" y1="8" x2="150" y2="292" stroke="#ffffff" stroke-width="5" />
+              <line x1="27" y1="79" x2="273" y2="221" stroke="#ffffff" stroke-width="5" />
+              <line x1="273" y1="79" x2="27" y2="221" stroke="#ffffff" stroke-width="5" />
+              <circle cx="150" cy="150" r="34" fill="#ffffff" />
+              <g id="wheelLabels"></g>
+            </svg>
+          </div>
+        </div>
+        <div class="wheel-hint">↻ Круг можно покрутить пальцем</div>
+      </div>
+
+      <div class="footer-caption" id="footerCaption">0 дней вместе ❤️</div>
+      <div class="met-subcaption" id="metSinceCaption">С момента знакомства: —</div>
+
+      <div class="milestone-box">
+        <div style="font-size:14px;font-weight:800;" id="nextAnniversaryText">До годовщины осталось дней</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="anniversaryBar" style="width: 50%;"></div>
+        </div>
+      </div>
+
+      <div class="quick-actions-3">
+        <button class="quick-pill" onclick="openFeatureModal('mood')"><span>☀️</span><span>Настроение</span></button>
+        <button class="quick-pill" onclick="openFeatureModal('date')"><span>🥂</span><span>Свидание</span></button>
+        <button class="quick-pill" onclick="openFeatureModal('nearby')"><span>📍</span><span>Рядом?</span></button>
+      </div>
+
+      <div class="duo-status-card">
+        <div class="duo-grid">
+          <div class="duo-slot" onclick="openFeatureModal('mood')">
+            <div class="duo-heart-slot">🤍</div>
+            <div style="font-size:13px;font-weight:800;" id="myDuoName">Ты</div>
+            <div style="font-size:12px;color:var(--muted);" id="myMoodLabel">Настроение не отмечено</div>
+          </div>
+          <div class="duo-slot" onclick="openFeatureModal('mood')">
+            <div class="duo-heart-slot">🤍</div>
+            <div style="font-size:13px;font-weight:800;" id="partnerDuoName">партнёр</div>
+            <div style="font-size:12px;color:var(--muted);" id="partnerMoodLabel">Настроение не отмечено</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="advent-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;opacity:0.92;">
+          <span>✨ Совместное задание дня</span>
+          <span>+10 🪙</span>
+        </div>
+        <div style="font-size:17px;font-weight:900;margin-top:8px;line-height:1.25;" id="adventTaskTitle">
+          Напишите три вещи, которым научились друг у друга
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;">
+          <div class="advent-pill-bonus">Сделайте вдвоём — бонус +5</div>
+          <button class="advent-done-btn" id="adventDoneBtn" onclick="completeAdventTask()">Отметить</button>
+        </div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-top">
+          <span style="font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;" id="momentDayBadge">✨ Момент дня</span>
+          <button class="nudge-later" onclick="cycleMomentPreview()">Следующий вариант →</button>
+        </div>
+        <div style="font-size:16px;font-weight:800;margin-top:6px;" id="momentTitleText"></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:4px;" id="momentPromptText"></p>
+        <input class="answer-input" id="momentAnswerInput" placeholder="Запиши сюда ответ..." />
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button class="pill-btn" onclick="saveMomentToVault()">В копилку</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">💬 Вопрос дня</span>
+          <button class="nudge-later" onclick="openVaultModal()">Открыть копилку →</button>
+        </div>
+        <div style="font-size:16px;font-weight:800;margin-top:4px;" id="dailyQuestionText">Какая твоя любимая наша фотография?</div>
+        <input class="answer-input" id="dailyAnswerInput" placeholder="Твой ответ..." />
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button class="pill-btn" onclick="saveDailyAnswerToVault()">Сохранить в копилку</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-vault">
+      <div class="pink-card">
+        <div class="vault-header-row">
+          <div style="font-size:18px;font-weight:900;">💌 Копилка</div>
+          <button class="close-btn" id="unlockVaultBtn" onclick="toggleVaultLock()">Открыть</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+          Здесь хранятся ответы на «Вопрос дня» и «Моменты дня», чтобы перечитать их вместе позже.
+        </p>
+        <div id="vaultList"></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-distance">
+      <div class="frame-card">
+        <div style="font-size:17px;font-weight:900;margin-bottom:6px;" id="meetStatusHeading">Мы обязательно встретимся</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;" id="meetStatusSubtext">
+          Сейчас мы на расстоянии. Когда встретимся — нажми кнопку ниже, чтобы пошёл отсчёт встречи.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="chip-btn red" id="toggleMetBtn" onclick="toggleTogetherStatus()">Мы встретились</button>
+          <button class="chip-btn" onclick="detectMyGeo()">Определить геолокацию</button>
+        </div>
+        <div id="togetherTimerBox" style="margin-top:12px;font-size:14px;font-weight:800;color:var(--red);"></div>
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:16px;font-weight:900;margin-bottom:8px;">📍 Локации и расстояние</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="distanceSummaryText"></p>
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:8px;">Моя локация / город:</label>
+        <input class="answer-input" id="myCityInput" placeholder="Например: Кишинёв" />
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Локация / город партнёра:</label>
+        <input class="answer-input" id="partnerCityInput" placeholder="Например: Пермь" />
+        <div style="margin-top:12px;">
+          <button class="pill-btn" onclick="saveLocations()">Сохранить локации</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">🧪 Режим работы (Админ-тест / Пара)</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="appModeHint">
+          В тестовом режиме удобно проверять функции на себе без смешивания с комнатой пары.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="chip-btn" id="modePairBtn" onclick="setAppMode('pair')">Режим пары</button>
+          <button class="chip-btn" id="modeAdminBtn" onclick="setAppMode('admin')">Тест администратора</button>
+        </div>
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">👤 Аккаунт Telegram и синхронизация пары</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="tgAccountInfo">
+          Вход через Telegram: определяется автоматически при запуске из бота.
+        </p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="cloudSyncStatusText">
+          Облако Supabase: готово к синхронизации
+        </p>
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Имя / ник в аккаунте:</label>
+        <input class="answer-input" id="accountNameInput" placeholder="Твоё имя" />
+
+        <div style="font-size:12px;font-weight:700;margin-top:12px;">Ваш код для связки пары:</div>
+        <div class="code-box">
+          <span id="myPairCodeText">LV-0000</span>
+          <button class="close-btn" onclick="copyPairCode()">Скопировать</button>
+        </div>
+
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Подключиться по коду партнёра:</label>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input class="answer-input" style="margin-top:0;" id="partnerCodeInput" placeholder="Например: LV-7392" />
+          <button class="chip-btn red" onclick="linkPartnerByCode()">Связать</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px;" id="pairLinkStatusText">Статус пары: не связана</p>
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">📍 Статус: мы рядом или на расстоянии</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Можно переключить, когда встретились или когда снова уехала домой.
+        </p>
+        <div style="margin-top:10px;">
+          <button class="chip-btn red" onclick="toggleTogetherStatus()">Переключить статус «Встретились / На расстоянии»</button>
+        </div>
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">💗 Дата начала отношений (основной круг)</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">От неё считается основной круг лет, месяцев, дней, часов, минут и секунд.</p>
+        <input type="date" class="answer-input" id="settingsDateInput" onchange="syncDatesImmediately()" />
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">✨ Дата начала знакомства</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">Отображается небольшой подписью под основным кругом на главном экране.</p>
+        <input type="date" class="answer-input" id="settingsMetDateInput" onchange="syncDatesImmediately()" />
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">🥂 Как подписывать партнёра</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">Используется в приглашении на свидание и в карточках приложения.</p>
+        <input class="answer-input" id="partnerNameInput" placeholder="Имя партнёра" oninput="syncDuoNames()" />
+      </div>
+
+      <div class="frame-card">
+        <div style="font-size:15px;font-weight:800;">🐱 Котик</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Тап: 1-й раз — вопросик, дальше — сердечки. Перетаскивание — удивление, отпустила — сон. Через 20 сек возвращается в сон.
+        </p>
+        <div style="margin-top:10px;">
+          <button class="chip-btn" onclick="resetPetPosition()">Вернуть котика в угол</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;text-align:center;">
+        <button class="pill-btn" onclick="saveSettings()">Сохранить все настройки</button>
+      </div>
+    </div>
   </div>
 
-  <div class="tab-view active" id="tab-home">
-    <div class="week-strip" id="weekStrip"></div>
-
-    <div class="nudge-card" id="nudgeCard">
-      <div class="nudge-cat">
-        <img id="nudgeCatImg" src="./cat-start.png.png" alt="" />
-      </div>
-      <div class="nudge-text">
-        <div class="nudge-title" id="nudgeTitle">скучаю по тебе</div>
-        <div class="nudge-sub" id="nudgeSub">Напомни о себе — хватит одного сердечка</div>
-        <button class="nudge-later" id="laterBtn">Позже</button>
-      </div>
-      <button class="nudge-heart-btn" id="openMissSheetBtn" aria-label="Я скучаю">💗</button>
-    </div>
-
-    <div class="wheel-card">
-      <div class="wheel-wrap">
-        <svg viewBox="0 0 300 300" id="timeWheel">
-          <circle cx="150" cy="150" r="142" fill="#efd3d3" />
-          <g id="wheelSectors"></g>
-          <line x1="150" y1="8" x2="150" y2="292" stroke="#ffffff" stroke-width="5" />
-          <line x1="27" y1="79" x2="273" y2="221" stroke="#ffffff" stroke-width="5" />
-          <line x1="273" y1="79" x2="27" y2="221" stroke="#ffffff" stroke-width="5" />
-          <circle cx="150" cy="150" r="34" fill="#ffffff" />
-          <g id="wheelLabels"></g>
-        </svg>
-      </div>
-    </div>
-
-    <div class="footer-caption" id="footerCaption">0 дней вместе ❤️</div>
-    <div class="met-subcaption" id="metSinceCaption">С момента знакомства: —</div>
-
-    <div class="milestone-box">
-      <div style="font-size:14px;font-weight:800;" id="nextAnniversaryText">До годовщины осталось дней</div>
-      <div class="progress-track">
-        <div class="progress-fill" id="anniversaryBar" style="width: 50%;"></div>
-      </div>
-    </div>
-
-    <div class="quick-actions-3">
-      <button class="quick-pill" onclick="openFeatureModal('mood')"><span>☀️</span><span>Настроение</span></button>
-      <button class="quick-pill" onclick="openFeatureModal('date')"><span>🥂</span><span>Свидание</span></button>
-      <button class="quick-pill" onclick="openFeatureModal('nearby')"><span>📍</span><span>Рядом?</span></button>
-    </div>
-
-    <div class="moment-card">
-      <div class="moment-top">
-        <span style="font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;" id="momentDayBadge">✨ Момент дня</span>
-        <button class="nudge-later" onclick="cycleMomentPreview()">Следующий вариант →</button>
-      </div>
-      <div style="font-size:16px;font-weight:800;margin-top:6px;" id="momentTitleText"></div>
-      <p style="font-size:13px;color:var(--muted);margin-top:4px;" id="momentPromptText"></p>
-      <input class="answer-input" id="momentAnswerInput" placeholder="Запиши сюда ответ..." />
-      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-        <button class="pill-btn" onclick="saveMomentToVault()">В копилку</button>
-      </div>
-    </div>
-
-    <div class="question-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">💬 Вопрос дня</span>
-        <button class="nudge-later" onclick="openVaultModal()">Открыть копилку →</button>
-      </div>
-      <div style="font-size:16px;font-weight:800;margin-top:4px;" id="dailyQuestionText">Какая твоя любимая наша фотография?</div>
-      <input class="answer-input" id="dailyAnswerInput" placeholder="Напиши свой ответ..." />
-      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-        <button class="pill-btn" onclick="saveDailyAnswerToVault()">Сохранить в копилку</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-view" id="tab-vault">
-    <div class="pink-card">
-      <div class="vault-header-row">
-        <div style="font-size:18px;font-weight:900;">💌 Копилка</div>
-        <button class="close-btn" id="unlockVaultBtn" onclick="toggleVaultLock()">Открыть</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-        Здесь хранятся ответы на «Вопрос дня» и «Моменты дня», чтобы перечитать их вместе позже.
-      </p>
-      <div id="vaultList"></div>
-    </div>
-  </div>
-
-  <div class="tab-view" id="tab-distance">
-    <div class="frame-card">
-      <div style="font-size:17px;font-weight:900;margin-bottom:6px;" id="meetStatusHeading">Мы обязательно встретимся</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;" id="meetStatusSubtext">
-        Сейчас мы на расстоянии. Когда встретимся — нажми кнопку ниже, чтобы пошёл отсчёт встречи.
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="chip-btn red" id="toggleMetBtn" onclick="toggleTogetherStatus()">Мы встретились</button>
-        <button class="chip-btn" onclick="detectMyGeo()">Определить геолокацию</button>
-      </div>
-      <div id="togetherTimerBox" style="margin-top:12px;font-size:14px;font-weight:800;color:var(--red);"></div>
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:16px;font-weight:900;margin-bottom:8px;">📍 Локации и расстояние</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="distanceSummaryText"></p>
-      <label style="font-size:12px;font-weight:700;display:block;margin-top:8px;">Моя локация / город:</label>
-      <input class="answer-input" id="myCityInput" placeholder="Например: Кишинёв" />
-      <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Локация / город партнёра:</label>
-      <input class="answer-input" id="partnerCityInput" placeholder="Например: Пермь" />
-      <div style="margin-top:12px;">
-        <button class="pill-btn" onclick="saveLocations()">Сохранить локации</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-view" id="tab-settings">
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">🧪 Режим работы (Админ-тест / Пара)</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="appModeHint">
-        В тестовом режиме удобно проверять функции на себе без смешивания с комнатой пары.
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button class="chip-btn" id="modePairBtn" onclick="setAppMode('pair')">Режим пары</button>
-        <button class="chip-btn" id="modeAdminBtn" onclick="setAppMode('admin')">Тест администратора</button>
-      </div>
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">👤 Аккаунт Telegram и синхронизация пары</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="tgAccountInfo">
-        Вход через Telegram: определяется автоматически при запуске из бота.
-      </p>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;" id="cloudSyncStatusText">
-        Облако Supabase: готово к синхронизации
-      </p>
-      <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Имя / ник в аккаунте:</label>
-      <input class="answer-input" id="accountNameInput" placeholder="Твоё имя" />
-
-      <div style="font-size:12px;font-weight:700;margin-top:12px;">Ваш код для связки пары:</div>
-      <div class="code-box">
-        <span id="myPairCodeText">LV-0000</span>
-        <button class="close-btn" onclick="copyPairCode()">Скопировать</button>
-      </div>
-
-      <label style="font-size:12px;font-weight:700;display:block;margin-top:10px;">Подключиться по коду партнёра:</label>
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <input class="answer-input" style="margin-top:0;" id="partnerCodeInput" placeholder="Например: LV-7392" />
-        <button class="chip-btn red" onclick="linkPartnerByCode()">Связать</button>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin-top:8px;" id="pairLinkStatusText">Статус пары: не связана</p>
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">📍 Статус: мы рядом или на расстоянии</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;">
-        Можно переключить, когда встретились или когда снова уехала домой.
-      </p>
-      <div style="margin-top:10px;">
-        <button class="chip-btn red" onclick="toggleTogetherStatus()">Переключить статус «Встретились / На расстоянии»</button>
-      </div>
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">💗 Дата начала отношений (основной круг)</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:2px;">От неё считается основной круг лет, месяцев, дней, часов, минут и секунд.</p>
-      <input type="date" class="answer-input" id="settingsDateInput" onchange="syncDatesImmediately()" />
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">✨ Дата начала знакомства</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:2px;">Отображается небольшой подписью под основным кругом на главном экране.</p>
-      <input type="date" class="answer-input" id="settingsMetDateInput" onchange="syncDatesImmediately()" />
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">🥂 Как подписывать партнёра</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:2px;">Используется в приглашении на свидание и в карточках приложения.</p>
-      <input class="answer-input" id="partnerNameInput" placeholder="Имя партнёра" />
-    </div>
-
-    <div class="frame-card">
-      <div style="font-size:15px;font-weight:800;">🐱 Котик</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;">
-        Тап: 1-й раз — вопросик, дальше — сердечки. Перетаскивание — удивление, отпустила — сон. Через 20 сек возвращается в сон.
-      </p>
-      <div style="margin-top:10px;">
-        <button class="chip-btn" onclick="resetPetPosition()">Вернуть котика в угол</button>
-      </div>
-    </div>
-
-    <div style="margin-top:8px;text-align:center;">
-      <button class="pill-btn" onclick="saveSettings()">Сохранить все настройки</button>
-    </div>
-  </div>
-
+  <!-- Модалка «Я скучаю» -->
   <div class="modal-overlay" id="missModal" onclick="closeModal('missModal', event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()" style="text-align:center;">
+    <div class="modal-sheet miss-sheet-bg" onclick="event.stopPropagation()" style="text-align:center;">
       <div class="sheet-header">
         <span class="sheet-title">Я скучаю</span>
         <button class="close-btn" onclick="closeModal('missModal')">Закрыть</button>
       </div>
-      <button class="big-heart-btn" id="bigHeartBtn">♥</button>
-      <div style="font-size:13px;color:var(--muted);" id="missSeriesText">Нажимай сколько хочешь — одно сердечко на серию</div>
+
+      <div class="heart-stage" id="heartStage">
+        <span class="halo-heart" style="top:4px;left:22px;">💗</span>
+        <span class="halo-heart" style="top:2px;right:22px;">💕</span>
+        <span class="halo-heart" style="top:58px;left:4px;">❤️</span>
+        <span class="halo-heart" style="top:58px;right:4px;">💖</span>
+        <span class="halo-heart" style="bottom:4px;left:28px;">💓</span>
+        <span class="halo-heart" style="bottom:4px;right:28px;">💘</span>
+        <button class="big-heart-btn" id="bigHeartBtn">♥</button>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;color:var(--muted);" id="missSeriesText">
+        Нажимай сколько хочешь — партнёр получит одно сообщение на всю серию
+      </div>
+
       <div class="chip-row">
-        <button class="chip-btn" onclick="sendReaction('Думаю о тебе', '💭')">💭 Думаю о тебе</button>
-        <button class="chip-btn" onclick="sendReaction('Хочу обнять', '🫂')">🫂 Хочу обнять</button>
+        <button class="chip-btn" id="chipThinkBtn" onclick="sendReaction('Думаю о тебе', '☁️', 'chipThinkBtn')">☁️ Думаю о тебе <b id="countThink">0</b></button>
+        <button class="chip-btn" id="chipHugBtn" onclick="sendReaction('Хочу обнять', '☁️', 'chipHugBtn')">☁️ Хочу обнять <b id="countHug">0</b></button>
         <button class="chip-btn red" onclick="sendCustomWish()">✏️ Своё желание...</button>
+      </div>
+
+      <div class="today-counters-grid">
+        <div class="today-counter-box">
+          <div class="today-counter-num" id="myTodayMissCount">0</div>
+          <div class="today-counter-lbl">ты сегодня</div>
+        </div>
+        <div class="today-counter-box">
+          <div class="today-counter-num" id="partnerTodayMissCount">0</div>
+          <div class="today-counter-lbl" id="partnerTodayLabel">партнёр сегодня</div>
+        </div>
       </div>
     </div>
   </div>
@@ -971,6 +1269,39 @@
     const DEFAULT_START_DATE = "2025-01-02";
     const DEFAULT_MET_DATE = "2024-06-15";
 
+    /* Анимированный фон с сердечками */
+    function initAmbientHearts() {
+      const wrap = document.getElementById("ambientBg");
+      if (!wrap) return;
+      const glyphs = ["💗", "💕", "♥", "✨", "💖"];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("div");
+        el.className = "bg-heart";
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = (4 + ((i * 6.3) % 92)) + "%";
+        el.style.fontSize = (14 + (i % 4) * 5) + "px";
+        el.style.animationDuration = (11 + (i % 6) * 2.5) + "s";
+        el.style.animationDelay = (-((i * 1.9) % 12)) + "s";
+        wrap.appendChild(el);
+      }
+    }
+    initAmbientHearts();
+
+    function lightUpBackgroundHearts() {
+      document.body.classList.add("party-hearts");
+      const hearts = document.querySelectorAll(".bg-heart");
+      const halos = document.querySelectorAll(".halo-heart");
+      hearts.forEach((h, idx) => {
+        setTimeout(() => h.classList.add("lit"), idx * 35);
+        setTimeout(() => h.classList.remove("lit"), 1300 + idx * 35);
+      });
+      halos.forEach((h, idx) => {
+        setTimeout(() => h.classList.add("lit"), idx * 50);
+        setTimeout(() => h.classList.remove("lit"), 1100 + idx * 50);
+      });
+      setTimeout(() => document.body.classList.remove("party-hearts"), 1600);
+    }
+
     let toastTimer = null;
     function showNotificationToast(text) {
       const el = document.getElementById("toastBanner");
@@ -985,8 +1316,8 @@
       const sp = document.getElementById("splashScreen");
       if (sp) sp.classList.add("hide");
     }
-    setTimeout(hideSplash, 1100);
-    window.addEventListener("load", () => setTimeout(hideSplash, 900));
+    setTimeout(hideSplash, 1050);
+    window.addEventListener("load", () => setTimeout(hideSplash, 850));
 
     let tgApp = null;
     let tgUser = null;
@@ -1074,6 +1405,38 @@
 
     refreshModeUI();
 
+    function getPartnerLabel() {
+      return (localStorage.getItem("lovely_partner_label") || "").trim() || "партнёр";
+    }
+
+    function syncDuoNames() {
+      const pName = getPartnerLabel();
+      const pSlot = document.getElementById("partnerDuoName");
+      const pTodayLbl = document.getElementById("partnerTodayLabel");
+      if (pSlot) pSlot.textContent = pName;
+      if (pTodayLbl) pTodayLbl.textContent = `${pName} сегодня`;
+    }
+
+    let myTodayMiss = Number(localStorage.getItem("lovely_my_today_miss") || 0);
+    let partnerTodayMiss = Number(localStorage.getItem("lovely_partner_today_miss") || 0);
+    let thinkCount = Number(localStorage.getItem("lovely_think_count") || 0);
+    let hugCount = Number(localStorage.getItem("lovely_hug_count") || 0);
+
+    function refreshMissCountersUI() {
+      document.getElementById("myTodayMissCount").textContent = myTodayMiss;
+      document.getElementById("partnerTodayMissCount").textContent = partnerTodayMiss;
+      document.getElementById("countThink").textContent = thinkCount;
+      document.getElementById("countHug").textContent = hugCount;
+      syncDuoNames();
+    }
+
+    function refreshMoodUI() {
+      const myM = localStorage.getItem("lovely_today_mood") || "";
+      const pM = localStorage.getItem("lovely_partner_mood") || "";
+      document.getElementById("myMoodLabel").textContent = myM || "Настроение не отмечено";
+      document.getElementById("partnerMoodLabel").textContent = pM || "Настроение ещё не отмечено";
+    }
+
     function setSyncStatus(msg) {
       const el = document.getElementById("cloudSyncStatusText");
       if (el) el.textContent = msg;
@@ -1090,6 +1453,10 @@
         lastNudgeSub: document.getElementById("nudgeSub").textContent || "",
         lastNudgeAt: Number(localStorage.getItem("lovely_last_nudge_at") || 0),
         lastNudgeBy: localStorage.getItem("lovely_last_nudge_by") || "",
+        missTotalFromSender: myTodayMiss,
+        thinkCount,
+        hugCount,
+        adventDone: localStorage.getItem("lovely_advent_done") === "1",
         isTogether: localStorage.getItem("lovely_is_together") === "1",
         togetherSince: Number(localStorage.getItem("lovely_together_since") || 0),
         myCity: localStorage.getItem("lovely_my_city") || "",
@@ -1116,7 +1483,7 @@
         localStorage.setItem("lovely_met_date", remote.metDate);
         document.getElementById("settingsMetDateInput").value = remote.metDate;
       }
-      if (typeof remote.partnerLabel === "string") {
+      if (typeof remote.partnerLabel === "string" && remote.partnerLabel) {
         localStorage.setItem("lovely_partner_label", remote.partnerLabel);
         document.getElementById("partnerNameInput").value = remote.partnerLabel;
       }
@@ -1125,8 +1492,24 @@
         localStorage.setItem("lovely_coins", String(coins));
         refreshHUD();
       }
-      if (remote.mood) {
-        localStorage.setItem("lovely_today_mood", remote.mood);
+      if (remote.updatedBy && remote.updatedBy !== (accountNameInput.value.trim() || defaultAccountName)) {
+        if (remote.mood) {
+          localStorage.setItem("lovely_partner_mood", remote.mood);
+          refreshMoodUI();
+        }
+        if (typeof remote.missTotalFromSender === "number") {
+          partnerTodayMiss = remote.missTotalFromSender;
+          localStorage.setItem("lovely_partner_today_miss", String(partnerTodayMiss));
+          refreshMissCountersUI();
+        }
+      }
+      if (typeof remote.thinkCount === "number") {
+        thinkCount = remote.thinkCount;
+        localStorage.setItem("lovely_think_count", String(thinkCount));
+      }
+      if (typeof remote.hugCount === "number") {
+        hugCount = remote.hugCount;
+        localStorage.setItem("lovely_hug_count", String(hugCount));
       }
       if (remote.lastNudgeTitle) {
         document.getElementById("nudgeTitle").textContent = remote.lastNudgeTitle;
@@ -1137,8 +1520,9 @@
       if (remote.lastNudgeAt && remote.lastNudgeAt > lastNotifiedNudgeAt) {
         lastNotifiedNudgeAt = remote.lastNudgeAt;
         localStorage.setItem("lovely_last_nudge_at", String(lastNotifiedNudgeAt));
-        const who = remote.lastNudgeBy || "Партнёр";
-        showNotificationToast(`💗 ${who}: ${remote.lastNudgeTitle || "Скучаю по тебе"}`);
+        const who = remote.lastNudgeBy || "Пара";
+        lightUpBackgroundHearts();
+        showNotificationToast(`💗 ${who}: ${remote.lastNudgeTitle || "Твоя пара скучает по тебе"}`);
       }
       if (typeof remote.isTogether === "boolean") {
         localStorage.setItem("lovely_is_together", remote.isTogether ? "1" : "0");
@@ -1156,6 +1540,7 @@
         renderVault();
       }
 
+      refreshMissCountersUI();
       updateWheel();
       updateTogetherUI();
       updateDistanceText();
@@ -1263,13 +1648,11 @@
       return new Date(saved + "T00:00:00");
     }
 
-    function getPartnerLabel() {
-      return localStorage.getItem("lovely_partner_label") || "партнёр";
-    }
-
     document.getElementById("settingsDateInput").value = localStorage.getItem("lovely_start_date") || DEFAULT_START_DATE;
     document.getElementById("settingsMetDateInput").value = localStorage.getItem("lovely_met_date") || DEFAULT_MET_DATE;
     document.getElementById("partnerNameInput").value = localStorage.getItem("lovely_partner_label") || "";
+    refreshMissCountersUI();
+    refreshMoodUI();
 
     function syncDatesImmediately() {
       const d = document.getElementById("settingsDateInput").value;
@@ -1290,6 +1673,7 @@
       if (m) localStorage.setItem("lovely_met_date", m);
       localStorage.setItem("lovely_partner_label", p);
       if (acc) localStorage.setItem("lovely_account_name", acc);
+      syncDuoNames();
       updateWheel();
       updateTogetherUI();
       pushRoomStateToSupabase();
@@ -1297,35 +1681,31 @@
       showNotificationToast("Настройки сохранены");
     }
 
-    const dailyMomentsPool = [
-      {
-        title: "Три вещи, которые нравятся друг в друге",
-        prompt: "Напиши три качества, привычки или мелочи, за которые ценишь партнёра."
-      },
-      {
-        title: "Маленький план на следующую встречу",
-        prompt: "Какое одно простое дело хочется сделать вместе первым делом при встрече?"
-      },
-      {
-        title: "Тёплое воспоминание из прошлого",
-        prompt: "Вспомни один момент между вами, от которого на душе сразу становится теплее."
-      },
-      {
-        title: "Песня, фильм или место под наш вайб",
-        prompt: "Что сейчас ассоциируется с нами и хочется разделить вместе?"
-      },
-      {
-        title: "Поддержка на сегодня",
-        prompt: "Какие слова поддержки сейчас важнее всего сказать друг другу?"
-      },
-      {
-        title: "Смешная мелочь или внутренний прикол",
-        prompt: "Запиши шутку, фразу или смешной случай, который понимаете только вы."
-      },
-      {
-        title: "Чего хочется прямо сейчас",
-        prompt: "Опиши одно простое желание — обняться, поболтать, посмотреть кино или прогуляться."
+    function completeAdventTask() {
+      const btn = document.getElementById("adventDoneBtn");
+      if (localStorage.getItem("lovely_advent_done") === "1") {
+        showNotificationToast("Задание уже отмечено сегодня");
+        return;
       }
+      localStorage.setItem("lovely_advent_done", "1");
+      addCoins(10);
+      btn.textContent = "Выполнено ✓";
+      popHeart(window.innerWidth / 2, window.innerHeight / 2, "✨");
+      pushRoomStateToSupabase();
+      showNotificationToast("Задание выполнено! +10 монет");
+    }
+    if (localStorage.getItem("lovely_advent_done") === "1") {
+      document.getElementById("adventDoneBtn").textContent = "Выполнено ✓";
+    }
+
+    const dailyMomentsPool = [
+      { title: "Три вещи, которые нравятся друг в друге", prompt: "Напиши три качества, привычки или мелочи, за которые ценишь партнёра." },
+      { title: "Маленький план на следующую встречу", prompt: "Какое одно простое дело хочется сделать вместе первым делом при встрече?" },
+      { title: "Тёплое воспоминание из прошлого", prompt: "Вспомни один момент между вами, от которого на душе сразу становится теплее." },
+      { title: "Песня, фильм или место под наш вайб", prompt: "Что сейчас ассоциируется с нами и хочется разделить вместе?" },
+      { title: "Поддержка на сегодня", prompt: "Какие слова поддержки сейчас важнее всего сказать друг другу?" },
+      { title: "Смешная мелочь или внутренний прикол", prompt: "Запиши шутку, фразу или смешной случай, который понимаете только вы." },
+      { title: "Чего хочется прямо сейчас", prompt: "Опиши одно простое желание — обняться, поболтать, посмотреть кино или прогуляться." }
     ];
 
     const dayNumberSinceEpoch = Math.floor(Date.now() / 86400000);
@@ -1348,7 +1728,6 @@
       momentOffset += 1;
       renderMomentOfDay();
     }
-
     renderMomentOfDay();
 
     const dailyQuestions = [
@@ -1360,8 +1739,7 @@
       "Какое место хочется посетить вместе первым делом?",
       "За что ты больше всего благодарен(на) в наших отношениях?"
     ];
-    const qIdx = dayNumberSinceEpoch % dailyQuestions.length;
-    const currentDailyQuestion = dailyQuestions[qIdx];
+    const currentDailyQuestion = dailyQuestions[dayNumberSinceEpoch % dailyQuestions.length];
     document.getElementById("dailyQuestionText").textContent = currentDailyQuestion;
 
     let vaultItems = JSON.parse(localStorage.getItem("lovely_vault") || "[]");
@@ -1742,7 +2120,7 @@
       localStorage.removeItem("lovely_pet_pos");
       petWidget.style.left = "auto";
       petWidget.style.right = "6px";
-      petWidget.style.top = "4px";
+      petWidget.style.top = "2px";
       showCatSleep();
     }
 
@@ -1769,37 +2147,73 @@
 
     document.getElementById("openMissSheetBtn").addEventListener("click", () => {
       document.getElementById("missModal").classList.add("open");
+      lightUpBackgroundHearts();
     });
     document.getElementById("laterBtn").addEventListener("click", () => {
       document.getElementById("nudgeCard").style.display = "none";
     });
 
+    function spinBigHeartEffect() {
+      const btn = document.getElementById("bigHeartBtn");
+      btn.classList.remove("spin-fast");
+      void btn.offsetWidth;
+      btn.classList.add("spin-fast");
+      lightUpBackgroundHearts();
+    }
+
     function recordNudgeEvent(titleText, subText, rawText) {
       const nowTs = Date.now();
       const senderName = accountNameInput.value.trim() || defaultAccountName;
+      myTodayMiss += 1;
+      localStorage.setItem("lovely_my_today_miss", String(myTodayMiss));
       localStorage.setItem("lovely_last_nudge_at", String(nowTs));
       localStorage.setItem("lovely_last_nudge_by", senderName);
       lastNotifiedNudgeAt = nowTs;
+
       document.getElementById("nudgeTitle").textContent = titleText;
       document.getElementById("nudgeSub").textContent = subText;
-      emitToBot({ type: "notification", text: rawText, count: seriesCount, sentAt: nowTs });
+      refreshMissCountersUI();
+      emitToBot({
+        type: "notification",
+        text: rawText,
+        count: seriesCount,
+        todayCount: myTodayMiss,
+        sentAt: nowTs
+      });
       pushRoomStateToSupabase();
-      showNotificationToast(`Уведомление отправлено: ${rawText}`);
+      showNotificationToast(`☁️ ${rawText} ×${seriesCount}`);
     }
 
     document.getElementById("bigHeartBtn").addEventListener("click", (e) => {
       seriesCount += 1;
       addCoins(1);
+      spinBigHeartEffect();
       popHeart(e.clientX, e.clientY, "❤️");
-      document.getElementById("missSeriesText").textContent = `В этой серии: ${seriesCount} ❤️`;
-      recordNudgeEvent(`Скучаю ×${seriesCount}`, "Уведомление: Скучаю по тебе", "Скучаю по тебе");
+      setTimeout(() => popHeart(e.clientX - 24, e.clientY - 12, "💗"), 110);
+      setTimeout(() => popHeart(e.clientX + 24, e.clientY - 14, "💕"), 210);
+      document.getElementById("missSeriesText").textContent = `В этой серии: ×${seriesCount} — одно сообщение на серию`;
+      recordNudgeEvent(`Скучаю по тебе ×${seriesCount}`, `Уведомление: Твоя пара скучает по тебе ×${seriesCount}`, "Твоя пара скучает по тебе");
     });
 
-    function sendReaction(exactText, icon) {
+    function sendReaction(exactText, icon, chipId) {
       seriesCount += 1;
+      if (exactText === "Думаю о тебе") {
+        thinkCount += 1;
+        localStorage.setItem("lovely_think_count", String(thinkCount));
+      } else if (exactText === "Хочу обнять") {
+        hugCount += 1;
+        localStorage.setItem("lovely_hug_count", String(hugCount));
+      }
       refreshHUD();
+      spinBigHeartEffect();
+      if (chipId) {
+        const chip = document.getElementById(chipId);
+        if (chip) {
+          chip.style.transform = "scale(1.12)";
+          setTimeout(() => { chip.style.transform = ""; }, 220);
+        }
+      }
       recordNudgeEvent(`${icon} ${exactText}`, `Уведомление: ${exactText}`, exactText);
-      closeModal("missModal");
     }
 
     function sendCustomWish() {
@@ -1808,6 +2222,7 @@
       const cleanWish = wish.trim();
       seriesCount += 1;
       refreshHUD();
+      spinBigHeartEffect();
       recordNudgeEvent(`✨ ${cleanWish}`, `Уведомление: ${cleanWish}`, cleanWish);
       closeModal("missModal");
     }
@@ -1850,7 +2265,7 @@
           <div class="frame-card" style="text-align:center;margin-bottom:0;">
             <div style="font-size:16px;font-weight:800;margin-bottom:6px;">Приглашение на свидание</div>
             <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-              ${partner ? `Когда встретимся, ${partner} точно пойдёт на свидание.` : "Когда встретимся, пойдём на свидание."}
+              Когда встретимся, ${partner} точно пойдёт на свидание.
             </p>
             <button class="chip-btn red" onclick="sendReaction('Приглашение на свидание', '🥂');closeModal('featureModal')">
               Позвать на свидание
@@ -1883,9 +2298,10 @@
     function pickTodayMood(m) {
       localStorage.setItem("lovely_today_mood", m);
       document.getElementById("nudgeSub").textContent = "Настроение сегодня: " + m;
+      refreshMoodUI();
       emitToBot({ type: "mood", mood: m });
       pushRoomStateToSupabase();
-      showNotificationToast("Настроение: " + m);
+      showNotificationToast("💗 Настроение обновлено: " + m);
       closeModal("featureModal");
     }
 
@@ -1910,6 +2326,50 @@
       }
     }
     renderWeek();
+
+    /* Вращение кругового счётчика пальцем */
+    const wheelWrap = document.getElementById("wheelWrap");
+    const wheelRotator = document.getElementById("wheelRotator");
+    let wheelAngle = 0;
+    let wheelDragging = false;
+    let wheelLastAngle = 0;
+
+    function getPointerAngleDeg(clientX, clientY) {
+      const r = wheelWrap.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    }
+
+    function applyWheelRotation() {
+      wheelRotator.style.transform = `rotate(${wheelAngle}deg)`;
+    }
+
+    wheelWrap.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      wheelDragging = true;
+      wheelLastAngle = getPointerAngleDeg(e.clientX, e.clientY);
+      wheelWrap.setPointerCapture(e.pointerId);
+    });
+
+    wheelWrap.addEventListener("pointermove", (e) => {
+      if (!wheelDragging) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const curAngle = getPointerAngleDeg(e.clientX, e.clientY);
+      let delta = curAngle - wheelLastAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      wheelAngle += delta;
+      wheelLastAngle = curAngle;
+      applyWheelRotation();
+    });
+
+    wheelWrap.addEventListener("pointerup", (e) => {
+      if (!wheelDragging) return;
+      e.stopPropagation();
+      wheelDragging = false;
+    });
 
     function polar(cx, cy, r, deg) {
       const rad = ((deg - 90) * Math.PI) / 180;
