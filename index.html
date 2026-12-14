@@ -8,20 +8,17 @@
   <style>
     :root {
       --bg: #110d15;
-      --bg-grad: #25142b;
-      --surface: rgba(34, 22, 43, 0.9);
-      --surface-2: #2b1c38;
-      --surface-3: #362246;
-      --border: rgba(255, 143, 171, 0.2);
+      --bg-grad: #25132c;
+      --card: #1d1326;
+      --card-2: #281935;
+      --card-pink: #341838;
+      --border: rgba(255, 92, 138, 0.26);
       --accent: #ff5c8a;
-      --accent-2: #ff8fab;
-      --accent-glow: rgba(255, 92, 138, 0.32);
+      --accent-soft: #ff8fab;
       --violet: #b565ff;
-      --text: #fff6fa;
-      --muted: #bfa8bc;
-      --radius-lg: 24px;
-      --radius-md: 16px;
-      --radius-sm: 12px;
+      --glow: rgba(255, 92, 138, 0.34);
+      --text: #fff5f9;
+      --muted: #bfa7bc;
     }
 
     * {
@@ -34,363 +31,323 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100%;
+      min-height: 100vh;
       background: radial-gradient(circle at 50% 0%, var(--bg-grad), var(--bg) 72%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
-    /* ================= ПЛАВНАЯ ЗАСТАВКА ================= */
+    /* Тост-уведомление сверху */
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 2500;
+      background: linear-gradient(135deg, #3a1945, #23132e);
+      border: 1px solid rgba(255, 143, 171, 0.45);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--glow);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Заставка */
     .splash-screen {
       position: fixed;
       inset: 0;
-      z-index: 1200;
+      z-index: 2000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: radial-gradient(circle at 50% 35%, #321836 0%, #110d15 80%);
-      clip-path: circle(150% at 50% 50%);
-      opacity: 1;
-      transition:
-        clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, #34163d, var(--bg) 78%);
+      cursor: pointer;
+      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
     }
 
-    .splash-screen.is-leaving {
-      clip-path: path("M 50% 80% C 24% 61%, 15% 39%, 29% 26% C 38% 18%, 46% 24%, 50% 31% C 54% 24%, 62% 18%, 71% 26% C 85% 39%, 76% 61%, 50% 80% Z");
+    .splash-screen.hide {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
+      transform: scale(1.04);
     }
 
-    .splash-logo {
-      font-size: 24px;
+    .splash-cat {
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 22px var(--glow));
+      animation: catBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes catBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.03); }
+    }
+
+    .splash-title {
+      font-size: 40px;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--text);
-      text-shadow: 0 0 22px var(--accent-glow);
+      letter-spacing: -0.4px;
+      color: var(--accent-soft);
+      text-shadow: 0 0 24px var(--glow);
     }
 
-    .splash-hint {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* ================= КОТИК: АКТИВНЫЙ, ПЕРЕТАСКИВАЕМЫЙ И СПЯЩИЙ ================= */
-    .cat-box {
-      position: relative;
-      display: grid;
-      place-items: center;
-      cursor: grab;
+    /* Свободно перетаскиваемый кот по всему экрану */
+    .pet-widget {
+      position: fixed;
+      right: 14px;
+      bottom: 84px;
+      width: 104px;
+      height: 104px;
+      z-index: 1400;
       touch-action: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .cat-box:active {
+    .pet-widget.active {
       cursor: grabbing;
     }
 
-    .cat-box--splash {
-      width: 196px;
-      height: 196px;
-    }
-
-    .cat-box--sleeper {
-      width: 152px;
-      height: 132px;
-      margin: 8px auto 4px;
-    }
-
-    .cat-box--pet {
-      width: 164px;
-      height: 156px;
-      margin: 6px auto;
-    }
-
-    .cat-glow {
-      position: absolute;
-      width: 132px;
-      height: 132px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.25), rgba(181, 101, 255, 0.08) 55%, transparent 75%);
-      pointer-events: none;
-      transition: transform 0.6s ease, opacity 0.6s ease;
-    }
-
-    .cat-img {
-      position: relative;
-      z-index: 2;
+    .pet-widget img {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      transform-origin: 50% 88%;
-      animation: catAwakeIdle 3.2s ease-in-out infinite;
-      transition: filter 0.5s ease;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 16px rgba(255, 92, 138, 0.35));
+      transition: transform 0.2s ease;
     }
 
-    /* Когда котика не трогают — лежит и спит */
-    .cat-box.is-sleeping .cat-img {
-      animation: catSleepBreath 4.2s ease-in-out infinite;
-      filter: brightness(0.9) saturate(0.92);
+    .pet-widget.state-sleep img {
+      animation: sleepBreathing 3.2s ease-in-out infinite;
     }
 
-    .cat-box.is-sleeping .cat-glow {
-      transform: scale(0.86);
-      opacity: 0.55;
+    .pet-widget.state-love img {
+      animation: pawsWiggle 0.65s ease-in-out infinite;
     }
 
-    .cat-box.is-bouncing .cat-img {
-      animation: catTapHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .pet-widget.state-wow img {
+      transform: scale(1.08);
     }
 
-    .zzz-badge {
+    @keyframes sleepBreathing {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03, 0.96) translateY(3px); }
+    }
+
+    @keyframes pawsWiggle {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-5px); }
+    }
+
+    .sleep-z {
       position: absolute;
-      top: 6px;
-      right: 12px;
-      z-index: 4;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-2);
+      font-weight: 900;
+      color: var(--accent-soft);
+      text-shadow: 0 0 10px var(--glow);
+      pointer-events: none;
       opacity: 0;
+      display: none;
+    }
+
+    .pet-widget.state-sleep .sleep-z {
+      display: block;
+    }
+
+    .sleep-z.z1 { top: 2px; right: 12px; font-size: 13px; animation: zFloat 2.2s ease-out infinite; }
+    .sleep-z.z2 { top: -6px; right: 2px; font-size: 16px; animation: zFloat 2.2s ease-out 0.7s infinite; }
+    .sleep-z.z3 { top: -15px; right: -8px; font-size: 18px; animation: zFloat 2.2s ease-out 1.4s infinite; }
+
+    @keyframes zFloat {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+      35% { opacity: 1; }
+      100% { opacity: 0; transform: translate(8px, -14px) scale(1.1); }
+    }
+
+    .pet-heart-pop {
+      position: fixed;
+      font-size: 22px;
       pointer-events: none;
-      transition: opacity 0.45s ease;
-    }
-
-    .cat-box.is-sleeping .zzz-badge {
-      opacity: 1;
-      animation: zzzFloat 2.4s ease-in-out infinite;
-    }
-
-    @keyframes catAwakeIdle {
-      0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
-      50%      { transform: translateY(-5px) rotate(1.2deg) scale(1.02); }
-    }
-
-    @keyframes catSleepBreath {
-      0%, 100% { transform: translateY(4px) scale(1, 0.96) rotate(-2deg); }
-      50%      { transform: translateY(6px) scale(1.03, 0.93) rotate(-1deg); }
-    }
-
-    @keyframes catTapHop {
-      0%   { transform: scale(1, 1) translateY(0); }
-      25%  { transform: scale(1.12, 0.88) translateY(4px); }
-      55%  { transform: scale(0.95, 1.08) translateY(-10px) rotate(3deg); }
-      80%  { transform: scale(1.02, 0.98) translateY(0) rotate(-1deg); }
-      100% { transform: scale(1, 1) translateY(0) rotate(0deg); }
-    }
-
-    @keyframes zzzFloat {
-      0%, 100% { transform: translateY(2px); opacity: 0.55; }
-      50%      { transform: translateY(-6px); opacity: 1; }
-    }
-
-    .pop-heart {
-      position: absolute;
-      z-index: 6;
-      font-size: 19px;
+      z-index: 1800;
       color: var(--accent);
-      pointer-events: none;
-      text-shadow: 0 4px 12px var(--accent-glow);
-      animation: popHeartAnim 0.85s ease-out forwards;
+      text-shadow: 0 0 12px var(--glow);
+      animation: floatUp 0.9s ease-out forwards;
     }
 
-    @keyframes popHeartAnim {
-      0%   { opacity: 0; transform: translate(0, 6px) scale(0.6); }
-      25%  { opacity: 1; transform: translate(0, -8px) scale(1.15); }
-      100% { opacity: 0; transform: translate(0, -42px) scale(0.9); }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-44px) scale(1.2); }
     }
 
-    /* ================= ОСНОВНОЙ КАРКАС ================= */
-    .app-wrap {
+    /* Контейнер приложения */
+    .app-container {
       max-width: 440px;
       margin: 0 auto;
-      padding: 12px 14px 96px;
+      padding: 12px 12px 92px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 92px;
+    }
+
+    .pill-days {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .pill-days:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
     }
 
     .days-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 8px;
     }
 
-    .day-pill {
+    .day-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px;
       text-align: center;
-      padding: 6px 4px;
-      border-radius: 12px;
       font-size: 12px;
       color: var(--muted);
     }
 
-    .day-pill strong {
+    .day-cell strong {
       display: block;
-      font-size: 15px;
+      margin-top: 4px;
+      font-size: 16px;
       color: var(--text);
-      margin-top: 2px;
     }
 
-    .day-pill.is-today {
-      background: linear-gradient(135deg, rgba(255, 92, 138, 0.28), rgba(181, 101, 255, 0.2));
-      border: 1px solid rgba(255, 143, 171, 0.45);
+    .day-cell.today {
+      background: linear-gradient(145deg, var(--accent), var(--violet));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px var(--glow);
+    }
+
+    .day-cell.today strong {
+      color: #fff;
     }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
     }
 
-    .card-row {
+    .card--pink {
+      background: linear-gradient(160deg, var(--card-pink), var(--card));
+    }
+
+    .row-between {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 750;
-    }
-
-    .card-sub {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .tab-pane {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      animation: paneIn 0.26s ease;
-    }
-
-    .tab-pane.is-active {
-      display: flex;
-    }
-
-    @keyframes paneIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= КНОПКИ ================= */
     .btn {
       appearance: none;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--card-2);
       color: var(--text);
-      border-radius: var(--radius-md);
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 10px 14px;
       font-size: 13px;
-      font-weight: 650;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, filter 0.14s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .btn--primary {
-      background: linear-gradient(135deg, var(--accent), #ff759c);
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn--accent {
+      background: linear-gradient(135deg, var(--accent), #ff7eb3);
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 8px 20px var(--accent-glow);
+      box-shadow: 0 6px 18px var(--glow);
     }
 
-    .btn--sm {
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 12px;
-    }
-
-    .btn:active,
-    .btn.is-pressed {
-      transform: scale(0.95);
-      filter: brightness(0.92);
-    }
-
-    .btn.is-selected {
-      border-color: var(--accent);
-      background: rgba(255, 92, 138, 0.22);
-    }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .quick-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .btn--soft {
+      background: rgba(181, 101, 255, 0.16);
+      border-color: rgba(181, 101, 255, 0.35);
       color: var(--text);
-      border-radius: 16px;
-      padding: 10px 6px;
-      font-size: 11px;
-      font-weight: 650;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.18s ease;
     }
 
-    .quick-btn:active,
-    .quick-btn.is-pressed {
-      transform: scale(0.94);
-      border-color: var(--accent);
-    }
-
-    /* ================= КРУГОВОЙ ТАЙМЕР / СЧЁТЧИК (ЦИФРЫ ВСЕГДА РОВНО) ================= */
-    .ring-stage {
+    /* Круговой счётчик с цифрами, которые всегда стоят вертикально */
+    .wheel-wrap {
       position: relative;
-      width: 244px;
-      height: 244px;
-      margin: 10px auto;
+      width: 248px;
+      height: 248px;
+      margin: 12px auto 6px;
       display: grid;
       place-items: center;
       touch-action: none;
     }
 
-    .ring-wheel {
+    .wheel-disc {
       position: relative;
-      width: 224px;
-      height: 224px;
+      width: 228px;
+      height: 228px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.14) 0%, rgba(28, 17, 36, 0.96) 72%);
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.18), rgba(29, 19, 38, 0.96) 72%);
       border: 2px solid rgba(255, 92, 138, 0.42);
-      box-shadow: 0 0 26px rgba(255, 92, 138, 0.18), inset 0 0 22px rgba(181, 101, 255, 0.14);
-      transform: rotate(0deg);
+      box-shadow: 0 0 26px var(--glow), inset 0 0 20px rgba(181, 101, 255, 0.16);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .ring-wheel.is-dragging {
+    .wheel-disc.dragging {
       transition: none;
     }
 
-    .ring-center {
+    .wheel-hub {
       position: absolute;
       z-index: 4;
-      width: 96px;
-      height: 96px;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
-      background: var(--surface-3);
-      border: 1px solid rgba(255, 143, 171, 0.32);
+      background: var(--card-2);
+      border: 1px solid rgba(255, 143, 171, 0.38);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -399,218 +356,206 @@
       pointer-events: none;
     }
 
-    .ring-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--accent-2);
+    .wheel-hub strong {
+      font-size: 16px;
+      color: var(--accent-soft);
     }
 
-    .ring-sub {
+    .wheel-hub span {
       font-size: 11px;
       color: var(--muted);
     }
 
-    .ring-node {
+    .wheel-cell {
       position: absolute;
       top: 50%;
       left: 50%;
-      min-width: 44px;
+      min-width: 48px;
       height: 36px;
       padding: 0 6px;
       border-radius: 12px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
     }
 
-    .ring-wheel.is-dragging .ring-node {
+    .wheel-disc.dragging .wheel-cell {
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .ring-node.is-active {
+    .wheel-cell.active {
       background: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px var(--accent-glow);
+      box-shadow: 0 4px 12px var(--glow);
     }
 
-    /* ================= ЁЛКА И СПИСКИ ================= */
-    .tree-box {
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
       margin-top: 10px;
-      padding: 14px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(181, 101, 255, 0.1), rgba(255, 92, 138, 0.08));
+    }
+
+    .progress-fill {
+      width: 58%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--violet));
+    }
+
+    .action-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .action-tile {
+      background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
       text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
-    .tree-art {
-      font-size: 20px;
-      line-height: 1.25;
-      letter-spacing: 2px;
-      margin: 6px 0;
+    .action-tile:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
     }
 
-    .ornament-row {
+    .input-field {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    .pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pane.active {
       display: flex;
-      flex-wrap: wrap;
+    }
+
+    /* Модалка «Я скучаю» */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      display: none;
+      align-items: flex-end;
       justify-content: center;
+      padding: 14px;
+      background: rgba(7, 4, 11, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: #21132e;
+      border: 1px solid rgba(255, 143, 171, 0.38);
+      border-radius: 26px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 24px var(--glow);
+    }
+
+    .miss-heart-btn {
+      width: 96px;
+      height: 96px;
+      margin: 12px auto;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle, #ff7eb3, var(--accent));
+      color: #fff;
+      font-size: 36px;
+      cursor: pointer;
+      box-shadow: 0 0 28px var(--glow);
+      transition: transform 0.14s ease;
+    }
+
+    .miss-heart-btn:active {
+      transform: scale(0.92);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
     }
 
-    .orn-btn {
-      appearance: none;
+    .mini-box {
+      background: var(--card-2);
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 7px 10px;
-      font-size: 16px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.18s ease;
+      border-radius: 14px;
+      padding: 10px;
     }
 
-    .orn-btn:active,
-    .orn-btn.is-pressed {
-      transform: scale(0.92);
-      border-color: var(--accent);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .stat-box {
-      padding: 12px;
-      border-radius: 16px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .stat-num {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--accent-2);
-    }
-
-    .setting-row {
+    .setting-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 12px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .setting-row:last-child {
+    .setting-item:last-child {
       border-bottom: none;
     }
 
-    .input-dark {
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
     }
 
-    .input-dark:focus {
-      border-color: var(--accent);
-    }
-
-    /* ================= МОДАЛЬНОЕ ОКНО «Я СКУЧАЮ» ================= */
-    .miss-sheet {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      background: rgba(8, 5, 12, 0.72);
-      backdrop-filter: blur(8px);
-      padding: 14px;
-    }
-
-    .miss-sheet.is-open {
-      display: flex;
-      animation: paneIn 0.22s ease;
-    }
-
-    .miss-card {
-      width: 100%;
-      max-width: 430px;
-      background: #20132b;
-      border: 1px solid rgba(255, 143, 171, 0.35);
-      border-radius: 26px;
-      padding: 20px 18px;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-    }
-
-    .miss-orb {
-      width: 96px;
-      height: 96px;
-      margin: 8px auto 12px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ff759c, var(--accent));
-      box-shadow: 0 0 28px var(--accent-glow);
-      display: grid;
-      place-items: center;
-      font-size: 36px;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .miss-orb:active,
-    .miss-orb.is-pressed {
-      transform: scale(0.92);
-    }
-
-    .score-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .score-box {
-      padding: 10px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    /* ================= НИЖНЕЕ МЕНЮ ================= */
-    .bottom-bar {
+    .bottom-nav {
       position: fixed;
       left: 50%;
       bottom: 12px;
       transform: translateX(-50%);
       width: calc(100% - 24px);
       max-width: 416px;
-      z-index: 800;
+      z-index: 1500;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 6px;
       border-radius: 20px;
-      background: rgba(23, 15, 31, 0.94);
+      background: rgba(24, 14, 33, 0.94);
       border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
     }
 
-    .tab-btn {
+    .nav-item {
       appearance: none;
       border: none;
       background: transparent;
@@ -619,284 +564,251 @@
       padding: 8px 4px;
       font-size: 11px;
       font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
       cursor: pointer;
       transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
     }
 
-    .tab-btn:active,
-    .tab-btn.is-pressed {
+    .nav-item:active {
       transform: scale(0.94);
     }
 
-    .tab-btn.is-active {
-      background: rgba(255, 92, 138, 0.22);
+    .nav-item.active {
+      background: rgba(255, 92, 138, 0.24);
       color: var(--text);
-    }
-
-    .banner-msg {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 92, 138, 0.14);
-      border: 1px solid rgba(255, 143, 171, 0.28);
-      font-size: 12px;
-      text-align: center;
+      box-shadow: 0 0 12px rgba(255, 92, 138, 0.22);
     }
   </style>
 </head>
 <body>
 
-  <!-- ПЛАВНАЯ ЗАСТАВКА -->
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <!-- ЗАСТАВКА -->
   <div id="splashScreen" class="splash-screen">
-    <div id="splashCat" class="cat-box cat-box--splash">
-      <div class="cat-glow"></div>
-      <span class="zzz-badge">zZz</span>
-      <img src="./splash-cat.gif.gif" alt="Lovely котик" class="cat-img" />
-    </div>
-    <div class="splash-logo">Lovely</div>
-    <div class="splash-hint">Нажми на котика или подожди…</div>
+    <img src="./cat-start.png.png" alt="Lovely" class="splash-cat" />
+    <div class="splash-title">Lovely</div>
   </div>
 
-  <div class="app-wrap">
-    <!-- ПОЛОСА ДНЕЙ НАВЕРХУ -->
-    <div class="days-strip">
-      <div class="day-pill">ЧТ<strong>10</strong></div>
-      <div class="day-pill">ПТ<strong>11</strong></div>
-      <div class="day-pill">СБ<strong>12</strong></div>
-      <div class="day-pill is-today">ВС<strong>13</strong></div>
+  <!-- СВОБОДНО ПЕРЕТАСКИВАЕМЫЙ КОТ ПО ВСЕМУ ЭКРАНУ -->
+  <div id="petWidget" class="pet-widget state-sleep" aria-label="Котёнок">
+    <span class="sleep-z z1">z</span>
+    <span class="sleep-z z2">z</span>
+    <span class="sleep-z z3">z</span>
+    <img id="petWidgetImg" src="./cat-sleep.png.png" alt="Кот" />
+  </div>
+
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="pill-days" id="pillDays">♥ 214 дней вместе</button>
+      <div class="pill-days" id="pillStreak">✨ 356</div>
+      <div class="pill-days" id="pillDone">6/5</div>
     </div>
 
-    <!-- ВКЛАДКА 1: ГЛАВНАЯ ("МЫ") -->
-    <section id="pane-home" class="tab-pane is-active">
-      <div class="card">
-        <div class="card-row">
+    <div class="days-strip">
+      <div class="day-cell">ПТ<strong>11</strong></div>
+      <div class="day-cell">СБ<strong>12</strong></div>
+      <div class="day-cell">ВС<strong>13</strong></div>
+      <div class="day-cell today">ПН<strong>14</strong></div>
+    </div>
+
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+    <section id="pane-home" class="pane active">
+      <div class="card card--pink">
+        <div class="row-between">
           <div>
-            <h2 class="card-title">Напомни о себе</h2>
-            <p class="card-sub">Хватит одного сердечка для тёплого сигнала</p>
+            <div style="font-weight: 800; font-size: 16px;">скучаю по тебе</div>
+            <div class="muted">Напомни о себе — хватит одного сердечка</div>
           </div>
-          <button class="btn btn--primary btn--sm" data-action="open-miss">Я скучаю ♥</button>
+          <button class="btn btn--accent" id="openMissBtn">♥</button>
         </div>
-        <div id="homeBanner" class="banner-msg">711 дней вместе • 1 год уже ♥</div>
+        <div style="margin-top: 8px;">
+          <button class="btn btn--soft" id="laterBtn" style="padding: 6px 12px; font-size: 12px;">Позже</button>
+        </div>
       </div>
 
-      <!-- КРУГОВОЙ ТАЙМЕР / СЧЁТЧИК -->
       <div class="card" style="text-align: center;">
-        <h3 class="card-title">Наш счётчик</h3>
-        <p class="card-sub">Крути круг пальцем — цифры всегда вертикально</p>
+        <div style="font-weight: 800; font-size: 15px;">Отсчёт вместе</div>
+        <div class="muted">Покрути круг пальцем — цифры остаются вертикально</div>
 
-        <div id="homeRingStage" class="ring-stage">
-          <div id="homeRingWheel" class="ring-wheel"></div>
-          <div class="ring-center">
-            <span id="homeRingVal" class="ring-val">711 дн</span>
-            <span id="homeRingSub" class="ring-sub">1 год 11 мес</span>
+        <div id="wheelWrap" class="wheel-wrap">
+          <div id="wheelDisc" class="wheel-disc"></div>
+          <div class="wheel-hub">
+            <strong id="wheelMain">14 Сек</strong>
+            <span id="wheelSub">0 Лет • 7 Мес</span>
           </div>
         </div>
 
-        <div class="card-row" style="justify-content: center; gap: 8px; margin-top: 6px;">
-          <button class="btn btn--sm" data-action="ring-prev">← Назад</button>
-          <button class="btn btn--sm" data-action="ring-next">Вперёд →</button>
+        <div style="font-weight: 800; font-size: 15px; margin-top: 6px;">214 дней вместе • 0 г. уже ♥</div>
+        <div class="muted">Знакомы: 0 г. 10 мес. 13 дн. (317 дн.)</div>
+
+        <div class="progress-track">
+          <div class="progress-fill"></div>
         </div>
+        <div class="muted" style="margin-top: 6px;">До годовщины — через 151 дн.</div>
       </div>
 
-      <!-- БЫСТРЫЕ КНОПКИ -->
-      <div class="quick-grid">
-        <button class="quick-btn" data-action="go-tab" data-target="calendar"><span>🌙</span><span>Настроение</span></button>
-        <button class="quick-btn" data-action="send-gift"><span>🎁</span><span>Подарок</span></button>
-        <button class="quick-btn" data-action="send-date"><span>🥂</span><span>Свидание</span></button>
-        <button class="quick-btn" data-action="send-near"><span>📍</span><span>Рядом?</span></button>
+      <div class="action-row-3">
+        <button class="action-tile" id="tileMood">☀️<br>Настроение</button>
+        <button class="action-tile" id="tileDate">🥂<br>Свидание</button>
+        <button class="action-tile" id="tileNear">📍<br>Рядом?</button>
       </div>
 
-      <!-- СПЯЩИЙ / ОТДЫХАЮЩИЙ КОТИК -->
-      <div class="card" style="text-align: center;">
-        <h3 class="card-title">Котёнок рядом</h3>
-        <p id="sleeperHint" class="card-sub">Если не трогать, он дремлет — потяни или нажми</p>
-
-        <div id="sleeperCat" class="cat-box cat-box--sleeper is-sleeping">
-          <div class="cat-glow"></div>
-          <span class="zzz-badge">zZz</span>
-          <img src="./splash-cat.gif.gif" alt="Котёнок" class="cat-img" />
-        </div>
-      </div>
-
-      <!-- НАША ЁЛКА -->
       <div class="card">
-        <h3 class="card-title">Наша ёлка</h3>
-        <p id="treeCounter" class="card-sub">Игрушек на ёлке: 3 • выбери украшение</p>
-        <div class="tree-box">
-          <div id="treeVisual" class="tree-art">★<br>🎄✨<br>🎀🎄🔔<br>🎁🎄❄️</div>
-          <div class="ornament-row">
-            <button class="orn-btn" data-orn="🎀">🎀</button>
-            <button class="orn-btn" data-orn="🔔">🔔</button>
-            <button class="orn-btn" data-orn="❄️">❄️</button>
-            <button class="orn-btn" data-orn="✨">✨</button>
-            <button class="orn-btn" data-orn="🍓">🍓</button>
-          </div>
+        <div class="row-between">
+          <span class="muted" style="color: var(--accent-soft); font-weight: 700;">✦ МОМЕНТ ДНЯ · 14 ДЕК.</span>
+          <button class="btn" id="nextPromptBtn" style="padding: 6px 10px; font-size: 11px;">Следующий вариант →</button>
+        </div>
+        <div style="font-weight: 800; font-size: 16px; margin-top: 8px;">Поддержка на сегодня</div>
+        <div id="momentPromptText" class="muted" style="margin-top: 4px;">Какие слова поддержки сейчас важнее всего сказать друг другу?</div>
+        <input id="momentInput" class="input-field" type="text" placeholder="Запиши сюда ответ..." />
+        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+          <button class="btn btn--accent" id="saveMomentBtn">В копилку</button>
         </div>
       </div>
 
-      <!-- ВОПРОС ДНЯ -->
       <div class="card">
-        <h3 class="card-title">Вопрос дня</h3>
-        <p class="card-sub">Какая твоя любимая наша фотография?</p>
-        <input id="questionInput" class="input-dark" type="text" placeholder="Напиши свой ответ..." />
-        <button class="btn btn--primary btn--sm" style="margin-top: 10px; width: 100%;" data-action="save-answer">Ответить</button>
-        <div id="answerPreview" class="card-sub" style="margin-top: 8px;">Ответ ещё не сохранён</div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА 2: МОМЕНТЫ -->
-    <section id="pane-moments" class="tab-pane">
-      <div class="card">
-        <div class="card-row">
-          <div>
-            <h2 class="card-title">Моменты</h2>
-            <p class="card-sub">Лента тёплых воспоминаний вдвоём</p>
-          </div>
-          <button class="btn btn--primary btn--sm" data-action="add-moment">+ Момент</button>
+        <div class="row-between">
+          <span class="muted" style="color: var(--violet); font-weight: 700;">○ вопрос дня</span>
+          <button class="btn" id="openVaultLink" style="padding: 6px 10px; font-size: 11px;">Открыть копилку →</button>
         </div>
-        <div id="momentsList" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
-          <div class="stat-box"><strong>12 декабря 2026</strong><div class="card-sub">Вечер вместе и тёплые сигналы</div></div>
-          <div class="stat-box"><strong>12 ноября 2025</strong><div class="card-sub">Любимый кадр из архива</div></div>
+        <div style="font-weight: 800; font-size: 15px; margin-top: 8px;">Какой фильм или сериал посмотрим следующим?</div>
+        <input id="questionInput" class="input-field" type="text" placeholder="Напиши свой ответ..." />
+        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+          <button class="btn btn--accent" id="saveQuestionBtn">Сохранить в копилку</button>
         </div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: КАЛЕНДАРЬ И ОТНОШЕНИЯ -->
-    <section id="pane-calendar" class="tab-pane">
+    <!-- ВКЛАДКА 2: КОПИЛКА -->
+    <section id="pane-vault" class="pane">
       <div class="card">
-        <h2 class="card-title">Мы в цифрах</h2>
-        <p class="card-sub">19 дней до события: 2 года вместе</p>
-        <div class="stats-grid">
-          <div class="stat-box"><div id="statMissCount" class="stat-num">295</div><div class="card-sub">«скучаю»</div></div>
-          <div class="stat-box"><div class="stat-num">711</div><div class="card-sub">дней вместе</div></div>
-          <div class="stat-box"><div class="stat-num">13/38</div><div class="card-sub">достижения</div></div>
-          <div class="stat-box"><div id="statMoodVal" class="stat-num">Нежно</div><div class="card-sub">настроение</div></div>
+        <div class="row-between">
+          <div>
+            <div style="font-weight: 800; font-size: 17px;">♥ Копилка</div>
+            <div class="muted">Здесь хранятся ответы на «Вопрос дня» и «Моменты дня»</div>
+          </div>
+          <button class="btn btn--accent" id="toggleVaultBtn">Открыть</button>
         </div>
-      </div>
 
-      <div class="card">
-        <h3 class="card-title">Календарь настроений</h3>
-        <p class="card-sub">Отметь текущее настроение</p>
-        <div class="stats-grid">
-          <button class="btn btn--sm" data-action="set-mood" data-m="Люблю ♥">Люблю ♥</button>
-          <button class="btn btn--sm" data-action="set-mood" data-m="Отлично ✨">Отлично ✨</button>
-          <button class="btn btn--sm" data-action="set-mood" data-m="Спокойно 🌙">Спокойно 🌙</button>
-          <button class="btn btn--sm" data-action="set-mood" data-m="Скучаю 🥺">Скучаю 🥺</button>
+        <div class="mini-box" style="margin-top: 12px;">
+          <div id="vaultCountLabel" style="font-weight: 700;">🔒 В копилке записей: 3</div>
+          <div class="muted">Нажми «Открыть», чтобы прочитать ответы вместе.</div>
         </div>
-      </div>
 
-      <div class="card">
-        <h3 class="card-title">Отношения, даты и списки</h3>
-        <p class="card-sub">Вместе с 1 января 2025 • Знакомство • Капсулы времени • Квизы • Банка тёплых слов</p>
-        <button class="btn btn--sm" style="margin-top: 10px;" data-action="draw-note">Достать записку из банки ♥</button>
-        <div id="noteBanner" class="banner-msg">Нажми, чтобы вытянуть тёплую записку</div>
+        <div id="vaultEntries" style="display: none; margin-top: 12px; flex-direction: column; gap: 8px;"></div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: КИСЯ И НАСТРОЙКИ -->
-    <section id="pane-pet" class="tab-pane">
-      <div class="card" style="text-align: center;">
-        <h2 class="card-title">Кися • малыш</h2>
-        <p class="card-sub">Погладь или подвинь котика — он согреет</p>
-
-        <div id="petCat" class="cat-box cat-box--pet">
-          <div class="cat-glow"></div>
-          <span class="zzz-badge">zZz</span>
-          <img src="./splash-cat.gif.gif" alt="Кися" class="cat-img" />
+    <!-- ВКЛАДКА 3: РЯДОМ? / ЛОКАЦИЯ -->
+    <section id="pane-near" class="pane">
+      <div class="card">
+        <div id="nearStatusTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
+        <div id="nearStatusDesc" class="muted" style="margin-top: 4px;">Расстояние до Перми: примерно 2200 км.</div>
+        <div class="grid-2">
+          <button class="btn btn--accent" id="metToggleBtn">Мы встретились</button>
+          <button class="btn" id="geoBtn">Определить геолокацию</button>
         </div>
-
-        <div class="card-row" style="justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
-          <button class="btn btn--sm is-selected" data-action="wear-item" data-item="Очки ✨">Очки ✨</button>
-          <button class="btn btn--sm" data-action="wear-item" data-item="Бантик 🎀">Бантик 🎀</button>
-          <button class="btn btn--sm" data-action="wear-item" data-item="Корона 👑">Корона 👑</button>
-          <button class="btn btn--sm" data-action="wear-item" data-item="Шарф 🧣">Шарф 🧣</button>
-        </div>
-        <div id="petOutfitStatus" class="banner-msg">Надето: Очки ✨</div>
       </div>
 
-      <!-- ВОЗВРАЩЁННЫЙ РАЗДЕЛ НАСТРОЕК ПАРЫ -->
       <div class="card">
-        <h3 class="card-title">Настройки пары</h3>
-        <p class="card-sub">Параметры приложения и уведомлений</p>
+        <div style="font-weight: 800; font-size: 16px;">📍 Локации и расстояние</div>
+        <div class="muted" style="margin-top: 4px;">Моя локация / город:</div>
+        <input id="myLocInput" class="input-field" type="text" value="Координаты 47.90, 28.81" />
+        <div class="muted" style="margin-top: 10px;">Локация / город партнёра:</div>
+        <input id="partnerLocInput" class="input-field" type="text" value="Пермь" />
+        <button class="btn btn--accent" id="saveLocBtn" style="width: 100%; margin-top: 12px;">Сохранить локации</button>
+      </div>
+    </section>
 
-        <div class="setting-row">
+    <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+    <section id="pane-settings" class="pane">
+      <div class="card">
+        <div style="font-weight: 800; font-size: 16px;">🔗 Аккаунт Telegram и синхронизация пары</div>
+        <div class="muted" style="margin-top: 4px;">Код связки пары: <strong>LV-2688</strong></div>
+        <div class="grid-2">
+          <button class="btn" id="copyCodeBtn">Скопировать</button>
+          <button class="btn btn--accent" id="linkCodeBtn">Связать</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight: 800; font-size: 16px;">Настройки пары</div>
+
+        <div class="setting-item">
           <div>
-            <strong>Как подписана пара</strong>
-            <div id="partnerLabelVal" class="card-sub">гришка</div>
+            <strong>Статус встречи</strong>
+            <div id="settingMeetSub" class="muted">На расстоянии</div>
           </div>
-          <button class="btn btn--sm" data-action="cycle-partner">Изменить</button>
+          <button class="btn" id="switchMeetBtn">Переключить статус</button>
         </div>
 
-        <div class="setting-row">
+        <div class="setting-item">
           <div>
-            <strong>Начало отношений</strong>
-            <div class="card-sub">1 января 2025</div>
+            <strong>Дата начала отношений</strong>
+            <div class="muted">14 мая 2026 г.</div>
           </div>
-          <button class="btn btn--sm" data-action="toast-date">Проверено</button>
+          <span class="muted">Основной круг</span>
         </div>
 
-        <div class="setting-row">
+        <div class="setting-item">
           <div>
-            <strong>Снег и снежки</strong>
-            <div id="snowStateVal" class="card-sub">включено</div>
+            <strong>Как подписывать партнёра</strong>
+            <input id="partnerNickInput" class="input-field" type="text" value="Вовк" style="margin-top: 6px;" />
           </div>
-          <button class="btn btn--sm" data-action="toggle-snow">Переключить</button>
         </div>
 
-        <div class="setting-row">
+        <div class="setting-item">
           <div>
-            <strong>Уведомления от бота</strong>
-            <div id="notifStateVal" class="card-sub">включены</div>
+            <strong>🐱 Котик</strong>
+            <div class="muted">Тап — сердечки и фразы, перетаскивание — удивление, бездействие — сон</div>
           </div>
-          <button class="btn btn--sm" data-action="toggle-notif">Переключить</button>
+          <button class="btn" id="returnCatBtn">Вернуть котика в угол</button>
         </div>
 
-        <div class="setting-row">
-          <div>
-            <strong>Сбросить локальные данные</strong>
-            <div class="card-sub">Очистит счётчики на устройстве</div>
-          </div>
-          <button class="btn btn--sm" data-action="reset-data">Сбросить</button>
-        </div>
+        <button class="btn btn--accent" id="saveSettingsBtn" style="width: 100%; margin-top: 12px;">Сохранить все настройки</button>
       </div>
     </section>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО «Я СКУЧАЮ» -->
-  <div id="missSheet" class="miss-sheet" role="dialog" aria-modal="true">
-    <div class="miss-card">
-      <div class="card-row">
-        <h3 class="card-title">Я скучаю</h3>
-        <button class="btn btn--sm" data-action="close-miss">Закрыть</button>
+  <div id="missModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <strong style="font-size: 17px;">Я скучаю</strong>
+        <button class="btn" id="closeMissBtn" style="padding: 6px 12px;">Закрыть</button>
       </div>
-      <p class="card-sub">Нажимай сколько хочешь — пара получит сигнал за всю серию</p>
+      <div class="muted" style="margin-top: 4px;">Нажимай сколько хочешь — одно сердечко на серию</div>
 
-      <div id="missOrb" class="miss-orb" data-action="pulse-miss">♥</div>
-      <div id="missBatchText" class="banner-msg">Серия нажатий: 0</div>
+      <button id="missHeartBtn" class="miss-heart-btn">♥</button>
+      <div id="missSeriesLabel" style="font-weight: 800; color: var(--accent-soft);">В этой серии: 0 ♥</div>
 
-      <div class="score-pair">
-        <div class="score-box">
-          <div id="todayMeVal" class="stat-num">1</div>
-          <div class="card-sub">ты сегодня</div>
+      <div class="grid-2">
+        <button class="btn" id="thinkOfYouBtn">💭 Думаю о тебе</button>
+        <button class="btn" id="wantHugBtn">🫂 Хочу обнять</button>
+      </div>
+
+      <input id="wishInput" class="input-field" type="text" placeholder="Своё желание..." />
+      <button class="btn btn--accent" id="sendWishBtn" style="width: 100%; margin-top: 8px;">Отправить желание</button>
+
+      <div class="grid-2">
+        <div class="mini-box">
+          <strong id="todayYouNum">1</strong>
+          <div class="muted">ты сегодня</div>
         </div>
-        <div class="score-box">
-          <div id="todayPartnerVal" class="stat-num">0</div>
-          <div class="card-sub">пара сегодня</div>
+        <div class="mini-box">
+          <strong id="todayPairNum">0</strong>
+          <div class="muted">пара сегодня</div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <nav class="bottom-bar">
-    <button class="tab-btn is-active" data-tab="home"><span>♥</span><span>Мы</span></button>
-    <button class="tab-btn" data-tab="moments"><span>📷</span><span>Моменты</span></button>
-    <button class="tab-btn" data-tab="calendar"><span>📅</span><span>Календарь</span></button>
-    <button class="tab-btn" data-tab="pet"><span>🐱</span><span>Настройки</span></button>
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-pane="home">♥<br>Мы</button>
+    <button class="nav-item" data-pane="vault">✉<br>Копилка</button>
+    <button class="nav-item" data-pane="near">📍<br>Рядом</button>
+    <button class="nav-item" data-pane="settings">⚙<br>Настройки</button>
   </nav>
 
   <script>
@@ -904,447 +816,417 @@
     tg?.ready?.();
     tg?.expand?.();
 
-    function haptic(type = "light") {
-      try {
-        tg?.HapticFeedback?.impactOccurred?.(type);
-      } catch (_) {}
+    const ASSETS = {
+      start: "./cat-start.png.png",
+      sleep: "./cat-sleep.png.png",
+      love: "./cat-love.png.png",
+      wow: "./cat-wow.png.png",
+      q: "./cat-q.png.png"
+    };
+
+    const toastBanner = document.getElementById("toastBanner");
+    let toastTimer = null;
+
+    function showToast(text) {
+      toastBanner.textContent = text;
+      toastBanner.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.remove("show"), 2400);
+      try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
     }
 
-    /* 1. ПЛАВНАЯ ЗАСТАВКА */
+    /* Заставка */
     const splashScreen = document.getElementById("splashScreen");
-    setTimeout(() => {
-      splashScreen.classList.add("is-leaving");
-    }, 1850);
+    function hideSplash() {
+      splashScreen.classList.add("hide");
+    }
+    splashScreen.addEventListener("click", hideSplash);
+    setTimeout(hideSplash, 1400);
 
-    /* 2. КОТИК: ТАП, ПЕРЕТАСКИВАНИЕ И СОН БЕЗ КАСАНИЙ */
-    function setupCatBox(boxEl, { canDrag = true, sleepAfterMs = 4500, onWake } = {}) {
-      if (!boxEl) return;
-      let sleepTimer = null;
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let curX = 0;
-      let curY = 0;
-      let moved = false;
+    /* Свободно перетаскиваемый кот по всему экрану + сон при бездействии */
+    const petWidget = document.getElementById("petWidget");
+    const petWidgetImg = document.getElementById("petWidgetImg");
 
-      function goSleep() {
-        boxEl.classList.add("is-sleeping");
-      }
+    let petState = "sleep";
+    let sleepTimeout = null;
+    let loveTimeout = null;
+    let draggingPet = false;
+    let movedPet = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    let petX = null;
+    let petY = null;
 
-      function wakeUp() {
-        boxEl.classList.remove("is-sleeping");
-        clearTimeout(sleepTimer);
-        if (sleepAfterMs > 0) {
-          sleepTimer = setTimeout(goSleep, sleepAfterMs);
-        }
-      }
+    function setPetVisual(mode, lockMs = 0) {
+      petState = mode;
+      petWidget.classList.remove("state-sleep", "state-love", "state-wow");
+      petWidget.classList.add(`state-${mode}`);
 
-      function triggerHop() {
-        wakeUp();
-        haptic("medium");
-        boxEl.classList.remove("is-bouncing");
-        void boxEl.offsetWidth;
-        boxEl.classList.add("is-bouncing");
+      if (mode === "sleep") petWidgetImg.src = ASSETS.sleep;
+      else if (mode === "love") petWidgetImg.src = ASSETS.love;
+      else if (mode === "wow") petWidgetImg.src = ASSETS.wow;
+      else if (mode === "q") petWidgetImg.src = ASSETS.q;
 
-        const h = document.createElement("span");
-        h.className = "pop-heart";
-        h.textContent = "♥";
-        h.style.left = "50%";
-        h.style.top = "18px";
-        boxEl.appendChild(h);
-        h.addEventListener("animationend", () => h.remove(), { once: true });
+      clearTimeout(sleepTimeout);
+      clearTimeout(loveTimeout);
 
-        if (typeof onWake === "function") onWake();
-      }
-
-      if (sleepAfterMs > 0) {
-        sleepTimer = setTimeout(goSleep, sleepAfterMs);
-      }
-
-      boxEl.addEventListener("pointerdown", (e) => {
-        wakeUp();
-        if (!canDrag) return;
-        dragging = true;
-        moved = false;
-        startX = e.clientX - curX;
-        startY = e.clientY - curY;
-        boxEl.setPointerCapture?.(e.pointerId);
-      });
-
-      boxEl.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const nx = e.clientX - startX;
-        const ny = e.clientY - startY;
-        if (Math.hypot(nx - curX, ny - curY) > 4) moved = true;
-        curX = Math.max(-65, Math.min(65, nx));
-        curY = Math.max(-45, Math.min(45, ny));
-        boxEl.style.transform = `translate(${curX}px, ${curY}px)`;
-      });
-
-      function endPointer() {
-        if (!dragging) return;
-        dragging = false;
-        if (!moved) {
-          triggerHop();
-        }
-        setTimeout(() => {
-          curX = 0;
-          curY = 0;
-          boxEl.style.transform = "translate(0px, 0px)";
-          boxEl.style.transition = "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
-          setTimeout(() => { boxEl.style.transition = ""; }, 360);
-        }, 120);
-      }
-
-      boxEl.addEventListener("pointerup", endPointer);
-      boxEl.addEventListener("pointercancel", endPointer);
-      if (!canDrag) {
-        boxEl.addEventListener("click", triggerHop);
+      if (lockMs > 0) {
+        loveTimeout = setTimeout(() => {
+          setPetVisual("sleep");
+        }, lockMs);
+      } else if (mode !== "sleep") {
+        sleepTimeout = setTimeout(() => {
+          setPetVisual("sleep");
+        }, 4500);
       }
     }
 
-    setupCatBox(document.getElementById("splashCat"), {
-      canDrag: false,
-      sleepAfterMs: 0,
-      onWake: () => setTimeout(() => splashScreen.classList.add("is-leaving"), 350)
-    });
-
-    const sleeperHint = document.getElementById("sleeperHint");
-    setupCatBox(document.getElementById("sleeperCat"), {
-      canDrag: true,
-      sleepAfterMs: 4000,
-      onWake: () => {
-        sleeperHint.textContent = "Проснулся и мурлычет ♥";
-      }
-    });
-
-    setupCatBox(document.getElementById("petCat"), {
-      canDrag: true,
-      sleepAfterMs: 5000
-    });
-
-    /* 3. КРУГОВОЙ СЧЁТЧИК / ТАЙМЕР (ЦИФРЫ ВСЕГДА ВЕРТИКАЛЬНО) */
-    const homeRingStage = document.getElementById("homeRingStage");
-    const homeRingWheel = document.getElementById("homeRingWheel");
-    const homeRingVal = document.getElementById("homeRingVal");
-    const homeRingSub = document.getElementById("homeRingSub");
-
-    const ringSlices = [
-      { short: "711д", val: "711 дн", sub: "1 год 11 мес" },
-      { short: "1г",   val: "1 Лет",  sub: "вместе" },
-      { short: "11м",  val: "11 Мес", sub: "вместе" },
-      { short: "12д",  val: "12 Дн",  sub: "вместе" },
-      { short: "14ч",  val: "14 Час", sub: "онлайн" },
-      { short: "52м",  val: "52 Мин", sub: "сегодня" }
-    ];
-    const ringRadius = 84;
-    const sliceStep = 360 / ringSlices.length;
-    let ringIdx = 0;
-    let ringDeg = 0;
-
-    const ringNodes = ringSlices.map((item, idx) => {
+    function spawnHeartAt(x, y, symbol = "♥") {
       const el = document.createElement("div");
-      el.className = "ring-node";
-      el.textContent = item.short;
-      homeRingWheel.appendChild(el);
-      return el;
+      el.className = "pet-heart-pop";
+      el.textContent = symbol;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove(), { once: true });
+    }
+
+    function returnPetToCorner() {
+      petX = Math.max(12, window.innerWidth - 116);
+      petY = Math.max(12, window.innerHeight - 188);
+      petWidget.style.left = `${petX}px`;
+      petWidget.style.top = `${petY}px`;
+      petWidget.style.right = "auto";
+      petWidget.style.bottom = "auto";
+      setPetVisual("sleep");
+    }
+
+    petWidget.addEventListener("pointerdown", (e) => {
+      draggingPet = true;
+      movedPet = false;
+      petWidget.classList.add("active");
+      const rect = petWidget.getBoundingClientRect();
+      if (petX === null || petY === null) {
+        petX = rect.left;
+        petY = rect.top;
+      }
+      offsetX = e.clientX - petX;
+      offsetY = e.clientY - petY;
+      setPetVisual("wow");
+      petWidget.setPointerCapture?.(e.pointerId);
     });
 
-    function setRingAngle(deg) {
-      ringDeg = deg;
-      homeRingWheel.style.transform = `rotate(${ringDeg}deg)`;
+    petWidget.addEventListener("pointermove", (e) => {
+      if (!draggingPet) return;
+      const nextX = e.clientX - offsetX;
+      const nextY = e.clientY - offsetY;
+      if (Math.hypot(nextX - petX, nextY - petY) > 5) movedPet = true;
+      petX = Math.max(6, Math.min(window.innerWidth - 110, nextX));
+      petY = Math.max(6, Math.min(window.innerHeight - 110, nextY));
+      petWidget.style.left = `${petX}px`;
+      petWidget.style.top = `${petY}px`;
+      petWidget.style.right = "auto";
+      petWidget.style.bottom = "auto";
+    });
 
-      const norm = (((-ringDeg) % 360) + 360) % 360;
-      ringIdx = Math.round(norm / sliceStep) % ringSlices.length;
-      homeRingVal.textContent = ringSlices[ringIdx].val;
-      homeRingSub.textContent = ringSlices[ringIdx].sub;
+    function finishPetPointer(e) {
+      if (!draggingPet) return;
+      draggingPet = false;
+      petWidget.classList.remove("active");
+      if (!movedPet) {
+        const rect = petWidget.getBoundingClientRect();
+        spawnHeartAt(rect.left + rect.width / 2, rect.top + 10, "♥");
+        const nextMode = Math.random() > 0.35 ? "love" : "q";
+        setPetVisual(nextMode, 2500);
+        showToast(nextMode === "q" ? "Котёнок задаёт вопрос дня ✨" : "Котёнок мурлычет ♥");
+      } else {
+        setPetVisual("sleep");
+      }
+    }
 
-      ringNodes.forEach((node, idx) => {
-        const slot = idx * sliceStep;
-        const counter = -(slot + ringDeg);
-        node.style.transform = `
+    petWidget.addEventListener("pointerup", finishPetPointer);
+    petWidget.addEventListener("pointercancel", finishPetPointer);
+    setPetVisual("sleep");
+
+    /* Круговой счётчик: цифры всегда стоят вертикально */
+    const wheelWrap = document.getElementById("wheelWrap");
+    const wheelDisc = document.getElementById("wheelDisc");
+    const wheelMain = document.getElementById("wheelMain");
+    const wheelSub = document.getElementById("wheelSub");
+
+    const wheelItems = [
+      { label: "14 Сек", sub: "0 Лет • 7 Мес" },
+      { label: "25 Мин", sub: "онлайн вместе" },
+      { label: "6 Час",  sub: "сегодня" },
+      { label: "0 Дн",   sub: "на расстоянии" },
+      { label: "7 Мес",  sub: "214 дней" },
+      { label: "0 Лет",  sub: "с 14 мая 2026" }
+    ];
+
+    const stepDeg = 360 / wheelItems.length;
+    const wheelRadius = 88;
+    let wheelAngle = 0;
+    let wheelIndex = 0;
+
+    const wheelCells = wheelItems.map((it) => {
+      const div = document.createElement("div");
+      div.className = "wheel-cell";
+      div.textContent = it.label;
+      wheelDisc.appendChild(div);
+      return div;
+    });
+
+    function renderWheel(deg) {
+      wheelAngle = deg;
+      wheelDisc.style.transform = `rotate(${wheelAngle}deg)`;
+
+      const norm = (((-wheelAngle) % 360) + 360) % 360;
+      wheelIndex = Math.round(norm / stepDeg) % wheelItems.length;
+      wheelMain.textContent = wheelItems[wheelIndex].label;
+      wheelSub.textContent = wheelItems[wheelIndex].sub;
+
+      wheelCells.forEach((cell, idx) => {
+        const slot = idx * stepDeg;
+        const counter = -(slot + wheelAngle);
+        cell.style.transform = `
           translate(-50%, -50%)
           rotate(${slot}deg)
-          translateY(-${ringRadius}px)
+          translateY(-${wheelRadius}px)
           rotate(${counter}deg)
         `;
-        node.classList.toggle("is-active", idx === ringIdx);
+        cell.classList.toggle("active", idx === wheelIndex);
       });
     }
 
-    setRingAngle(0);
+    renderWheel(0);
 
-    let ringDrag = false;
-    let ringStartPtr = 0;
-    let ringStartDeg = 0;
+    let draggingWheel = false;
+    let wheelStartPtr = 0;
+    let wheelStartDeg = 0;
 
-    function ptrDeg(x, y) {
-      const r = homeRingWheel.getBoundingClientRect();
+    function pointerAngle(x, y) {
+      const r = wheelDisc.getBoundingClientRect();
       return (Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180) / Math.PI;
     }
 
-    homeRingStage.addEventListener("pointerdown", (e) => {
-      ringDrag = true;
-      ringStartPtr = ptrDeg(e.clientX, e.clientY);
-      ringStartDeg = ringDeg;
-      homeRingWheel.classList.add("is-dragging");
-      homeRingStage.setPointerCapture?.(e.pointerId);
+    wheelWrap.addEventListener("pointerdown", (e) => {
+      draggingWheel = true;
+      wheelStartPtr = pointerAngle(e.clientX, e.clientY);
+      wheelStartDeg = wheelAngle;
+      wheelDisc.classList.add("dragging");
+      wheelWrap.setPointerCapture?.(e.pointerId);
     });
 
-    homeRingStage.addEventListener("pointermove", (e) => {
-      if (!ringDrag) return;
-      let d = ptrDeg(e.clientX, e.clientY) - ringStartPtr;
-      if (d > 180) d -= 360;
-      if (d < -180) d += 360;
-      setRingAngle(ringStartDeg + d);
+    wheelWrap.addEventListener("pointermove", (e) => {
+      if (!draggingWheel) return;
+      let diff = pointerAngle(e.clientX, e.clientY) - wheelStartPtr;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      renderWheel(wheelStartDeg + diff);
     });
 
-    function stopRingDrag() {
-      if (!ringDrag) return;
-      ringDrag = false;
-      homeRingWheel.classList.remove("is-dragging");
-      const target = -ringIdx * sliceStep;
-      const diff = (((target - ringDeg + 180) % 360) + 360) % 360 - 180;
-      setRingAngle(ringDeg + diff);
-      haptic("light");
+    function endWheelDrag() {
+      if (!draggingWheel) return;
+      draggingWheel = false;
+      wheelDisc.classList.remove("dragging");
+      const target = -wheelIndex * stepDeg;
+      const diff = (((target - wheelAngle + 180) % 360) + 360) % 360 - 180;
+      renderWheel(wheelAngle + diff);
     }
 
-    homeRingStage.addEventListener("pointerup", stopRingDrag);
-    homeRingStage.addEventListener("pointercancel", stopRingDrag);
+    wheelWrap.addEventListener("pointerup", endWheelDrag);
+    wheelWrap.addEventListener("pointercancel", endWheelDrag);
 
-    /* 4. СОСТОЯНИЕ, КНОПКИ, ЁЛКА И НАСТРОЙКИ */
-    const STORE_KEY = "lovely_full_state_v1";
-    const defaultState = {
-      missTotal: 295,
-      todayMe: 1,
-      todayPartner: 0,
-      batchCount: 0,
-      ornaments: ["🎀", "🔔", "❄️"],
-      partnerName: "гришка",
-      snowOn: true,
-      notifOn: true,
-      mood: "Нежно ♥",
-      answer: ""
-    };
+    /* Навигация по вкладкам */
+    const navItems = document.querySelectorAll(".nav-item[data-pane]");
+    const panes = document.querySelectorAll(".pane");
 
-    function loadState() {
-      try {
-        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") };
-      } catch (_) {
-        return { ...defaultState };
+    function openPane(name) {
+      navItems.forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
+      panes.forEach((p) => p.classList.toggle("active", p.id === `pane-${name}`));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    navItems.forEach((b) => b.addEventListener("click", () => openPane(b.dataset.pane)));
+
+    /* Копилка, моменты и вопросы дня */
+    const vaultEntriesEl = document.getElementById("vaultEntries");
+    const vaultCountLabel = document.getElementById("vaultCountLabel");
+    let vaultOpen = false;
+    let vaultEntries = [
+      { title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: "бебе" },
+      { title: "Вопрос дня · 13 дек. 2026 г. — Какая мелочь в партнёре сильнее всего греет душу?", body: "улыбка" },
+      { title: "Три вещи друг в друге · 13 декабря 2026 г.", body: "улыбка · забота · чувство юмора" }
+    ];
+
+    function renderVault() {
+      vaultCountLabel.textContent = `${vaultOpen ? "📂" : "🔒"} В копилке записей: ${vaultEntries.length}`;
+      vaultEntriesEl.innerHTML = vaultEntries
+        .map((item) => `<div class="mini-box"><strong>${item.title}</strong><div class="muted" style="margin-top:4px;color:var(--text);">${item.body}</div></div>`)
+        .join("");
+    }
+    renderVault();
+
+    document.getElementById("toggleVaultBtn").addEventListener("click", () => {
+      vaultOpen = !vaultOpen;
+      document.getElementById("toggleVaultBtn").textContent = vaultOpen ? "Скрыть" : "Открыть";
+      vaultEntriesEl.style.display = vaultOpen ? "flex" : "none";
+      renderVault();
+    });
+
+    document.getElementById("openVaultLink").addEventListener("click", () => {
+      vaultOpen = true;
+      document.getElementById("toggleVaultBtn").textContent = "Скрыть";
+      vaultEntriesEl.style.display = "flex";
+      renderVault();
+      openPane("vault");
+    });
+
+    const prompts = [
+      "Какие слова поддержки сейчас важнее всего сказать друг другу?",
+      "Какой тёплый момент за неделю запомнился сильнее всего?",
+      "Что сделает сегодняшний вечер уютнее?"
+    ];
+    let promptIdx = 0;
+
+    document.getElementById("nextPromptBtn").addEventListener("click", () => {
+      promptIdx = (promptIdx + 1) % prompts.length;
+      document.getElementById("momentPromptText").textContent = prompts[promptIdx];
+      showToast("Новый вариант вопроса");
+    });
+
+    document.getElementById("saveMomentBtn").addEventListener("click", () => {
+      const inp = document.getElementById("momentInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      vaultEntries.unshift({ title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: val });
+      inp.value = "";
+      renderVault();
+      showToast("Момент дня сохранён в копилку");
+    });
+
+    document.getElementById("saveQuestionBtn").addEventListener("click", () => {
+      const inp = document.getElementById("questionInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      vaultEntries.unshift({ title: "Вопрос дня · 14 дек. 2026 г.", body: val });
+      inp.value = "";
+      renderVault();
+      showToast("Ответ сохранён в копилку");
+    });
+
+    /* Окно «Я скучаю» */
+    const missModal = document.getElementById("missModal");
+    const missSeriesLabel = document.getElementById("missSeriesLabel");
+    const todayYouNum = document.getElementById("todayYouNum");
+    let seriesCount = 0;
+    let todayYou = 1;
+
+    document.getElementById("openMissBtn").addEventListener("click", () => {
+      seriesCount = 0;
+      missSeriesLabel.textContent = "В этой серии: 0 ♥";
+      missModal.classList.add("open");
+    });
+
+    document.getElementById("laterBtn").addEventListener("click", () => {
+      showToast("Напоминание отложено");
+    });
+
+    document.getElementById("missHeartBtn").addEventListener("click", (e) => {
+      seriesCount += 1;
+      todayYou += 1;
+      missSeriesLabel.textContent = `В этой серии: ${seriesCount} ♥`;
+      todayYouNum.textContent = String(todayYou);
+      spawnHeartAt(e.clientX, e.clientY, "♥");
+      setPetVisual("love", 2200);
+    });
+
+    document.getElementById("closeMissBtn").addEventListener("click", () => {
+      missModal.classList.remove("open");
+      if (seriesCount > 0) {
+        showToast(`Скучаю x${seriesCount}`);
       }
-    }
-
-    let state = loadState();
-    function saveState() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch (_) {}
-    }
-
-    const homeBanner = document.getElementById("homeBanner");
-    const treeVisual = document.getElementById("treeVisual");
-    const treeCounter = document.getElementById("treeCounter");
-    const missBatchText = document.getElementById("missBatchText");
-    const todayMeVal = document.getElementById("todayMeVal");
-    const todayPartnerVal = document.getElementById("todayPartnerVal");
-    const statMissCount = document.getElementById("statMissCount");
-    const statMoodVal = document.getElementById("statMoodVal");
-    const partnerLabelVal = document.getElementById("partnerLabelVal");
-    const snowStateVal = document.getElementById("snowStateVal");
-    const notifStateVal = document.getElementById("notifStateVal");
-    const answerPreview = document.getElementById("answerPreview");
-
-    function renderTree() {
-      const list = state.ornaments;
-      const o1 = list[list.length - 1] || "🎀";
-      const o2 = list[list.length - 2] || "🔔";
-      const o3 = list[list.length - 3] || "❄️";
-      treeVisual.innerHTML = `★<br>🎄${o1}<br>${o2}🎄${o3}<br>🎁🎄✨`;
-      treeCounter.textContent = `Игрушек на ёлке: ${list.length} • выбери украшение`;
-    }
-
-    function syncUI() {
-      missBatchText.textContent = `Серия нажатий: ${state.batchCount}`;
-      todayMeVal.textContent = String(state.todayMe);
-      todayPartnerVal.textContent = String(state.todayPartner);
-      statMissCount.textContent = String(state.missTotal);
-      statMoodVal.textContent = state.mood;
-      partnerLabelVal.textContent = state.partnerName;
-      snowStateVal.textContent = state.snowOn ? "включено" : "выключено";
-      notifStateVal.textContent = state.notifOn ? "включены" : "выключены";
-      answerPreview.textContent = state.answer ? `Твой ответ: «${state.answer}»` : "Ответ ещё не сохранён";
-      renderTree();
-    }
-
-    syncUI();
-
-    document.querySelectorAll("button").forEach((b) => {
-      b.addEventListener("pointerdown", () => b.classList.add("is-pressed"));
-      const clear = () => b.classList.remove("is-pressed");
-      b.addEventListener("pointerup", clear);
-      b.addEventListener("pointerleave", clear);
-      b.addEventListener("pointercancel", clear);
     });
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".tab-pane").forEach((pane) => {
-        pane.classList.toggle("is-active", pane.id === `pane-${tabName}`);
-      });
+    document.getElementById("thinkOfYouBtn").addEventListener("click", () => {
+      missModal.classList.remove("open");
+      showToast("Уведомление: Думаю о тебе ♥");
+    });
+
+    document.getElementById("wantHugBtn").addEventListener("click", () => {
+      missModal.classList.remove("open");
+      showToast("Уведомление: Хочу обнять 🫂");
+    });
+
+    document.getElementById("sendWishBtn").addEventListener("click", () => {
+      const w = document.getElementById("wishInput").value.trim() || "Тёплое желание";
+      document.getElementById("wishInput").value = "";
+      missModal.classList.remove("open");
+      showToast(`Уведомление: ${w}`);
+    });
+
+    /* Быстрые плитки и вкладка «Рядом» */
+    document.getElementById("tileMood").addEventListener("click", () => showToast("Настроение сегодня: Радостно ✨"));
+    document.getElementById("tileDate").addEventListener("click", () => showToast("Уведомление: Приглашение на свидание 🥂"));
+    document.getElementById("tileNear").addEventListener("click", () => openPane("near"));
+
+    let togetherMode = false;
+    function syncMeetStatus() {
+      document.getElementById("nearStatusTitle").textContent = togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
+      document.getElementById("nearStatusDesc").textContent = togetherMode
+        ? "Сейчас рядом. Нажми «Снова на расстоянии», если разъехались."
+        : `Расстояние до ${document.getElementById("partnerLocInput").value || "партнёра"}: примерно 2200 км.`;
+      document.getElementById("settingMeetSub").textContent = togetherMode ? "Встретились" : "На расстоянии";
     }
 
-    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        haptic("light");
-        switchTab(btn.dataset.tab);
-      });
+    document.getElementById("metToggleBtn").addEventListener("click", () => {
+      togetherMode = !togetherMode;
+      syncMeetStatus();
+      showToast(togetherMode ? "Отчёт встречи запущен" : "Снова режим расстояния");
     });
 
-    document.querySelectorAll(".orn-btn[data-orn]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        haptic("light");
-        state.ornaments.push(btn.dataset.orn);
-        if (state.ornaments.length > 12) state.ornaments.shift();
-        saveState();
-        renderTree();
-        homeBanner.textContent = `Повесила ${btn.dataset.orn} на ёлку`;
-      });
+    document.getElementById("switchMeetBtn").addEventListener("click", () => {
+      togetherMode = !togetherMode;
+      syncMeetStatus();
+      showToast(togetherMode ? "Встретились" : "На расстоянии");
     });
 
-    const missSheet = document.getElementById("missSheet");
-    const partnerNames = ["гришка", "любимый", "солнце", "котик"];
-
-    const actions = {
-      "open-miss": () => {
-        haptic("medium");
-        state.batchCount = 0;
-        syncUI();
-        missSheet.classList.add("is-open");
-      },
-      "close-miss": () => {
-        haptic("light");
-        if (state.batchCount > 0) {
-          homeBanner.textContent = `Отправлена серия «Я скучаю» ×${state.batchCount}`;
-          state.batchCount = 0;
-          saveState();
-          syncUI();
-        }
-        missSheet.classList.remove("is-open");
-      },
-      "pulse-miss": () => {
-        haptic("heavy");
-        state.batchCount += 1;
-        state.todayMe += 1;
-        state.missTotal += 1;
-        saveState();
-        syncUI();
-      },
-      "ring-prev": () => {
-        haptic("light");
-        setRingAngle(ringDeg + sliceStep);
-      },
-      "ring-next": () => {
-        haptic("light");
-        setRingAngle(ringDeg - sliceStep);
-      },
-      "go-tab": (btn) => {
-        haptic("light");
-        switchTab(btn.dataset.target);
-      },
-      "send-gift": () => {
-        haptic("medium");
-        homeBanner.textContent = "Отправлен сигнал «Подарок» 🎁";
-      },
-      "send-date": () => {
-        haptic("medium");
-        homeBanner.textContent = "Приглашение на свидание отправлено 🥂";
-      },
-      "send-near": () => {
-        haptic("light");
-        homeBanner.textContent = "Спросила: «Рядом?» 📍";
-      },
-      "save-answer": () => {
-        haptic("medium");
-        const val = document.getElementById("questionInput").value.trim();
-        if (!val) return;
-        state.answer = val;
-        saveState();
-        syncUI();
-        homeBanner.textContent = "Ответ на вопрос дня сохранён ♥";
-      },
-      "add-moment": () => {
-        haptic("medium");
-        const listEl = document.getElementById("momentsList");
-        const card = document.createElement("div");
-        card.className = "stat-box";
-        card.innerHTML = `<strong>Сегодня</strong><div class="card-sub">Новый тёплый момент добавлен ♥</div>`;
-        listEl.prepend(card);
-      },
-      "set-mood": (btn) => {
-        haptic("medium");
-        state.mood = btn.dataset.m;
-        saveState();
-        syncUI();
-        document.querySelectorAll('[data-action="set-mood"]').forEach((b) => {
-          b.classList.toggle("is-selected", b === btn);
-        });
-      },
-      "draw-note": () => {
-        haptic("light");
-        const notes = [
-          "Спасибо за каждый тёплый вечер рядом ♥",
-          "С тобой даже обычный день становится особенным ✨",
-          "Очень ценю твои заботу и улыбку 🤍"
-        ];
-        document.getElementById("noteBanner").textContent = notes[Math.floor(Math.random() * notes.length)];
-      },
-      "wear-item": (btn) => {
-        haptic("light");
-        document.querySelectorAll('[data-action="wear-item"]').forEach((b) => {
-          b.classList.toggle("is-selected", b === btn);
-        });
-        document.getElementById("petOutfitStatus").textContent = `Надето: ${btn.dataset.item}`;
-      },
-      "cycle-partner": () => {
-        haptic("light");
-        const idx = partnerNames.indexOf(state.partnerName);
-        state.partnerName = partnerNames[(idx + 1) % partnerNames.length];
-        saveState();
-        syncUI();
-      },
-      "toast-date": () => {
-        haptic("light");
-        homeBanner.textContent = "Дата начала отношений: 1 января 2025";
-      },
-      "toggle-snow": () => {
-        haptic("light");
-        state.snowOn = !state.snowOn;
-        saveState();
-        syncUI();
-      },
-      "toggle-notif": () => {
-        haptic("light");
-        state.notifOn = !state.notifOn;
-        saveState();
-        syncUI();
-      },
-      "reset-data": () => {
-        haptic("medium");
-        state = { ...defaultState };
-        saveState();
-        syncUI();
-        homeBanner.textContent = "Локальные данные сброшены";
+    document.getElementById("geoBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Геолокация недоступна на устройстве");
+        return;
       }
-    };
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("myLocInput").value = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+          showToast("Локации сохранены");
+        },
+        () => showToast("Доступ к геолокации не выдан")
+      );
+    });
 
-    document.querySelectorAll("[data-action]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const key = el.dataset.action;
-        if (typeof actions[key] === "function") actions[key](el);
-      });
+    document.getElementById("saveLocBtn").addEventListener("click", () => {
+      syncMeetStatus();
+      showToast("Локации сохранены");
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText?.("LV-2688");
+      showToast("Код LV-2688 скопирован");
+    });
+
+    document.getElementById("linkCodeBtn").addEventListener("click", () => {
+      showToast("Статус пары обновлён");
+    });
+
+    document.getElementById("returnCatBtn").addEventListener("click", () => {
+      returnPetToCorner();
+      showToast("Котёнок вернулся в угол");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      showToast("Настройки сохранены");
+      openPane("home");
     });
   </script>
 </body>
