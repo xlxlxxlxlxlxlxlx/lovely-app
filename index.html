@@ -7,18 +7,20 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #110d15;
-      --bg-grad: #25132c;
-      --card: #1d1326;
-      --card-2: #281935;
-      --card-pink: #341838;
-      --border: rgba(255, 92, 138, 0.26);
+      --bg: #100c14;
+      --bg-grad: #26122e;
+      --card: rgba(29, 18, 40, 0.92);
+      --card-2: #2b193b;
+      --card-pink: #36173c;
+      --border: rgba(255, 92, 138, 0.28);
+      --border-glow: rgba(181, 101, 255, 0.28);
       --accent: #ff5c8a;
       --accent-soft: #ff8fab;
       --violet: #b565ff;
-      --glow: rgba(255, 92, 138, 0.34);
+      --glow: rgba(255, 92, 138, 0.36);
+      --violet-glow: rgba(181, 101, 255, 0.28);
       --text: #fff5f9;
-      --muted: #bfa7bc;
+      --muted: #c2aac0;
     }
 
     * {
@@ -32,21 +34,24 @@
       padding: 0;
       width: 100%;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 0%, var(--bg-grad), var(--bg) 72%);
+      background:
+        radial-gradient(circle at 50% 0%, var(--bg-grad), transparent 62%),
+        radial-gradient(circle at 85% 25%, rgba(181, 101, 255, 0.14), transparent 50%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Тост-уведомление сверху */
+    /* Верхний неоновый тост */
     .toast-banner {
       position: fixed;
       top: 14px;
       left: 14px;
       right: 14px;
-      z-index: 2500;
-      background: linear-gradient(135deg, #3a1945, #23132e);
-      border: 1px solid rgba(255, 143, 171, 0.45);
+      z-index: 2600;
+      background: linear-gradient(135deg, rgba(58, 25, 69, 0.96), rgba(34, 18, 46, 0.96));
+      border: 1px solid rgba(255, 143, 171, 0.48);
       color: var(--text);
       padding: 12px 16px;
       border-radius: 18px;
@@ -54,10 +59,10 @@
       font-weight: 700;
       text-align: center;
       opacity: 0;
-      transform: translateY(-16px);
+      transform: translateY(-18px);
       pointer-events: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--glow);
-      transition: opacity 0.28s ease, transform 0.28s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow);
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .toast-banner.show {
@@ -65,39 +70,42 @@
       transform: translateY(0);
     }
 
-    /* Заставка */
+    /* Плавная заставка */
     .splash-screen {
       position: fixed;
       inset: 0;
-      z-index: 2000;
+      z-index: 2100;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 16px;
-      background: radial-gradient(circle at 50% 35%, #34163d, var(--bg) 78%);
+      background: radial-gradient(circle at 50% 35%, #371642, var(--bg) 78%);
       cursor: pointer;
-      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .splash-screen.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
 
     .splash-cat {
       width: 210px;
       height: 210px;
       object-fit: contain;
-      filter: drop-shadow(0 0 22px var(--glow));
-      animation: catBounce 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px var(--glow));
+      animation: catFloatSoft 2.2s ease-in-out infinite;
     }
 
-    @keyframes catBounce {
+    @keyframes catFloatSoft {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-9px) scale(1.03); }
+      50% { transform: translateY(-8px) scale(1.025); }
     }
 
     .splash-title {
@@ -105,22 +113,23 @@
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--accent-soft);
-      text-shadow: 0 0 24px var(--glow);
+      text-shadow: 0 0 26px var(--glow);
     }
 
-    /* Свободно перетаскиваемый кот по всему экрану */
+    /* Свободно перетаскиваемый кот поверх всего экрана */
     .pet-widget {
       position: fixed;
       right: 14px;
-      bottom: 84px;
-      width: 104px;
-      height: 104px;
-      z-index: 1400;
+      bottom: 86px;
+      width: 106px;
+      height: 106px;
+      z-index: 1450;
       touch-action: none;
       cursor: grab;
       display: flex;
       align-items: center;
       justify-content: center;
+      will-change: transform, left, top;
     }
 
     .pet-widget.active {
@@ -132,20 +141,27 @@
       height: 100%;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 6px 16px rgba(255, 92, 138, 0.35));
-      transition: transform 0.2s ease;
+      filter: drop-shadow(0 6px 18px var(--glow));
+      transition: transform 0.22s ease, filter 0.25s ease;
     }
 
     .pet-widget.state-sleep img {
-      animation: sleepBreathing 3.2s ease-in-out infinite;
+      animation: sleepBreathing 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px var(--violet-glow)) brightness(0.92);
     }
 
     .pet-widget.state-love img {
-      animation: pawsWiggle 0.65s ease-in-out infinite;
+      animation: pawsWiggle 0.68s ease-in-out infinite;
+      filter: drop-shadow(0 8px 22px var(--glow));
     }
 
     .pet-widget.state-wow img {
-      transform: scale(1.08);
+      transform: scale(1.09);
+      filter: drop-shadow(0 8px 24px rgba(255, 143, 171, 0.55));
+    }
+
+    .pet-widget.state-q img {
+      animation: qBob 1.1s ease-in-out infinite;
     }
 
     @keyframes sleepBreathing {
@@ -154,8 +170,13 @@
     }
 
     @keyframes pawsWiggle {
-      0%, 100% { transform: rotate(-3deg) translateY(0); }
-      50% { transform: rotate(3deg) translateY(-5px); }
+      0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+      50% { transform: rotate(3.5deg) translateY(-5px); }
+    }
+
+    @keyframes qBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
     }
 
     .sleep-z {
@@ -172,9 +193,9 @@
       display: block;
     }
 
-    .sleep-z.z1 { top: 2px; right: 12px; font-size: 13px; animation: zFloat 2.2s ease-out infinite; }
-    .sleep-z.z2 { top: -6px; right: 2px; font-size: 16px; animation: zFloat 2.2s ease-out 0.7s infinite; }
-    .sleep-z.z3 { top: -15px; right: -8px; font-size: 18px; animation: zFloat 2.2s ease-out 1.4s infinite; }
+    .sleep-z.z1 { top: 2px; right: 12px; font-size: 13px; animation: zFloat 2.3s ease-out infinite; }
+    .sleep-z.z2 { top: -6px; right: 2px; font-size: 16px; animation: zFloat 2.3s ease-out 0.75s infinite; }
+    .sleep-z.z3 { top: -15px; right: -8px; font-size: 18px; animation: zFloat 2.3s ease-out 1.5s infinite; }
 
     @keyframes zFloat {
       0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
@@ -186,22 +207,22 @@
       position: fixed;
       font-size: 22px;
       pointer-events: none;
-      z-index: 1800;
+      z-index: 1900;
       color: var(--accent);
-      text-shadow: 0 0 12px var(--glow);
+      text-shadow: 0 0 14px var(--glow);
       animation: floatUp 0.9s ease-out forwards;
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.85); }
-      100% { opacity: 0; transform: translateY(-44px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-46px) scale(1.2); }
     }
 
-    /* Контейнер приложения */
+    /* Контейнер экранов */
     .app-container {
       max-width: 440px;
       margin: 0 auto;
-      padding: 12px 12px 92px;
+      padding: 12px 12px 96px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -223,6 +244,7 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 92, 138, 0.12);
       transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
@@ -256,9 +278,9 @@
 
     .day-cell.today {
       background: linear-gradient(145deg, var(--accent), var(--violet));
-      border-color: transparent;
+      border-color: rgba(255, 143, 171, 0.5);
       color: #fff;
-      box-shadow: 0 6px 18px var(--glow);
+      box-shadow: 0 6px 20px var(--glow);
     }
 
     .day-cell.today strong {
@@ -270,11 +292,13 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 15px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), 0 0 18px rgba(181, 101, 255, 0.08);
     }
 
     .card--pink {
-      background: linear-gradient(160deg, var(--card-pink), var(--card));
+      background: linear-gradient(155deg, var(--card-pink), var(--card));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), 0 0 22px rgba(255, 92, 138, 0.16);
     }
 
     .row-between {
@@ -294,7 +318,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn:active {
@@ -305,16 +329,16 @@
       background: linear-gradient(135deg, var(--accent), #ff7eb3);
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 6px 18px var(--glow);
+      box-shadow: 0 6px 20px var(--glow);
     }
 
     .btn--soft {
-      background: rgba(181, 101, 255, 0.16);
-      border-color: rgba(181, 101, 255, 0.35);
+      background: rgba(181, 101, 255, 0.18);
+      border-color: rgba(181, 101, 255, 0.38);
       color: var(--text);
     }
 
-    /* Круговой счётчик с цифрами, которые всегда стоят вертикально */
+    /* Круговой счётчик: цифры всегда стоят вертикально */
     .wheel-wrap {
       position: relative;
       width: 248px;
@@ -330,9 +354,9 @@
       width: 228px;
       height: 228px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.18), rgba(29, 19, 38, 0.96) 72%);
-      border: 2px solid rgba(255, 92, 138, 0.42);
-      box-shadow: 0 0 26px var(--glow), inset 0 0 20px rgba(181, 101, 255, 0.16);
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.2), rgba(29, 19, 38, 0.96) 72%);
+      border: 2px solid rgba(255, 92, 138, 0.45);
+      box-shadow: 0 0 28px var(--glow), inset 0 0 22px var(--violet-glow);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -343,11 +367,12 @@
     .wheel-hub {
       position: absolute;
       z-index: 4;
-      width: 102px;
-      height: 102px;
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
       background: var(--card-2);
-      border: 1px solid rgba(255, 143, 171, 0.38);
+      border: 1px solid rgba(255, 143, 171, 0.42);
+      box-shadow: 0 0 18px rgba(181, 101, 255, 0.2);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -388,9 +413,9 @@
     }
 
     .wheel-cell.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--violet));
       color: #fff;
-      box-shadow: 0 4px 12px var(--glow);
+      box-shadow: 0 4px 14px var(--glow);
     }
 
     .progress-track {
@@ -407,6 +432,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--accent), var(--violet));
+      box-shadow: 0 0 12px var(--glow);
     }
 
     .action-row-3 {
@@ -425,6 +451,7 @@
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(181, 101, 255, 0.08);
       transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
@@ -447,6 +474,7 @@
 
     .input-field:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(255, 92, 138, 0.24);
     }
 
     .pane {
@@ -463,12 +491,12 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 1600;
+      z-index: 1650;
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 14px;
-      background: rgba(7, 4, 11, 0.72);
+      background: rgba(7, 4, 11, 0.74);
       backdrop-filter: blur(8px);
     }
 
@@ -480,11 +508,11 @@
       width: 100%;
       max-width: 430px;
       background: #21132e;
-      border: 1px solid rgba(255, 143, 171, 0.38);
+      border: 1px solid rgba(255, 143, 171, 0.4);
       border-radius: 26px;
       padding: 18px;
       text-align: center;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 24px var(--glow);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62), 0 0 26px var(--glow);
     }
 
     .miss-heart-btn {
@@ -497,7 +525,7 @@
       color: #fff;
       font-size: 36px;
       cursor: pointer;
-      box-shadow: 0 0 28px var(--glow);
+      box-shadow: 0 0 30px var(--glow);
       transition: transform 0.14s ease;
     }
 
@@ -544,14 +572,15 @@
       transform: translateX(-50%);
       width: calc(100% - 24px);
       max-width: 416px;
-      z-index: 1500;
+      z-index: 1550;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 6px;
       border-radius: 20px;
-      background: rgba(24, 14, 33, 0.94);
+      background: rgba(24, 14, 33, 0.95);
       border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(181, 101, 255, 0.14);
       backdrop-filter: blur(14px);
     }
 
@@ -575,7 +604,7 @@
     .nav-item.active {
       background: rgba(255, 92, 138, 0.24);
       color: var(--text);
-      box-shadow: 0 0 12px rgba(255, 92, 138, 0.22);
+      box-shadow: 0 0 14px rgba(255, 92, 138, 0.26);
     }
   </style>
 </head>
@@ -751,7 +780,7 @@
         </div>
 
         <div class="setting-item">
-          <div>
+          <div style="width: 100%;">
             <strong>Как подписывать партнёра</strong>
             <input id="partnerNickInput" class="input-field" type="text" value="Вовк" style="margin-top: 6px;" />
           </div>
@@ -824,6 +853,38 @@
       q: "./cat-q.png.png"
     };
 
+    const STORE_KEY = "lovely_neon_state_v1";
+
+    const defaultSaved = {
+      todayYou: 1,
+      todayPair: 0,
+      togetherMode: false,
+      myLoc: "Координаты 47.90, 28.81",
+      partnerLoc: "Пермь",
+      partnerNick: "Вовк",
+      vaultEntries: [
+        { title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: "бебе" },
+        { title: "Вопрос дня · 13 дек. 2026 г. — Какая мелочь в партнёре сильнее всего греет душу?", body: "улыбка" },
+        { title: "Три вещи друг в друге · 13 декабря 2026 г.", body: "улыбка · забота · чувство юмора" }
+      ]
+    };
+
+    function loadSaved() {
+      try {
+        return { ...defaultSaved, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") };
+      } catch (_) {
+        return { ...defaultSaved };
+      }
+    }
+
+    let saved = loadSaved();
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+      } catch (_) {}
+    }
+
     const toastBanner = document.getElementById("toastBanner");
     let toastTimer = null;
 
@@ -835,19 +896,18 @@
       try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
     }
 
-    /* Заставка */
+    /* Плавная заставка */
     const splashScreen = document.getElementById("splashScreen");
     function hideSplash() {
       splashScreen.classList.add("hide");
     }
     splashScreen.addEventListener("click", hideSplash);
-    setTimeout(hideSplash, 1400);
+    setTimeout(hideSplash, 1750);
 
     /* Свободно перетаскиваемый кот по всему экрану + сон при бездействии */
     const petWidget = document.getElementById("petWidget");
     const petWidgetImg = document.getElementById("petWidgetImg");
 
-    let petState = "sleep";
     let sleepTimeout = null;
     let loveTimeout = null;
     let draggingPet = false;
@@ -858,8 +918,7 @@
     let petY = null;
 
     function setPetVisual(mode, lockMs = 0) {
-      petState = mode;
-      petWidget.classList.remove("state-sleep", "state-love", "state-wow");
+      petWidget.classList.remove("state-sleep", "state-love", "state-wow", "state-q");
       petWidget.classList.add(`state-${mode}`);
 
       if (mode === "sleep") petWidgetImg.src = ASSETS.sleep;
@@ -892,18 +951,21 @@
     }
 
     function returnPetToCorner() {
-      petX = Math.max(12, window.innerWidth - 116);
-      petY = Math.max(12, window.innerHeight - 188);
+      petX = Math.max(12, window.innerWidth - 118);
+      petY = Math.max(12, window.innerHeight - 190);
+      petWidget.style.transition = "left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
       petWidget.style.left = `${petX}px`;
       petWidget.style.top = `${petY}px`;
       petWidget.style.right = "auto";
       petWidget.style.bottom = "auto";
+      setTimeout(() => { petWidget.style.transition = ""; }, 380);
       setPetVisual("sleep");
     }
 
     petWidget.addEventListener("pointerdown", (e) => {
       draggingPet = true;
       movedPet = false;
+      petWidget.style.transition = "";
       petWidget.classList.add("active");
       const rect = petWidget.getBoundingClientRect();
       if (petX === null || petY === null) {
@@ -921,15 +983,15 @@
       const nextX = e.clientX - offsetX;
       const nextY = e.clientY - offsetY;
       if (Math.hypot(nextX - petX, nextY - petY) > 5) movedPet = true;
-      petX = Math.max(6, Math.min(window.innerWidth - 110, nextX));
-      petY = Math.max(6, Math.min(window.innerHeight - 110, nextY));
+      petX = Math.max(6, Math.min(window.innerWidth - 112, nextX));
+      petY = Math.max(6, Math.min(window.innerHeight - 112, nextY));
       petWidget.style.left = `${petX}px`;
       petWidget.style.top = `${petY}px`;
       petWidget.style.right = "auto";
       petWidget.style.bottom = "auto";
     });
 
-    function finishPetPointer(e) {
+    function finishPetPointer() {
       if (!draggingPet) return;
       draggingPet = false;
       petWidget.classList.remove("active");
@@ -940,7 +1002,9 @@
         setPetVisual(nextMode, 2500);
         showToast(nextMode === "q" ? "Котёнок задаёт вопрос дня ✨" : "Котёнок мурлычет ♥");
       } else {
-        setPetVisual("sleep");
+        sleepTimeout = setTimeout(() => {
+          setPetVisual("sleep");
+        }, 2800);
       }
     }
 
@@ -1053,15 +1117,10 @@
     const vaultEntriesEl = document.getElementById("vaultEntries");
     const vaultCountLabel = document.getElementById("vaultCountLabel");
     let vaultOpen = false;
-    let vaultEntries = [
-      { title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: "бебе" },
-      { title: "Вопрос дня · 13 дек. 2026 г. — Какая мелочь в партнёре сильнее всего греет душу?", body: "улыбка" },
-      { title: "Три вещи друг в друге · 13 декабря 2026 г.", body: "улыбка · забота · чувство юмора" }
-    ];
 
     function renderVault() {
-      vaultCountLabel.textContent = `${vaultOpen ? "📂" : "🔒"} В копилке записей: ${vaultEntries.length}`;
-      vaultEntriesEl.innerHTML = vaultEntries
+      vaultCountLabel.textContent = `${vaultOpen ? "📂" : "🔒"} В копилке записей: ${saved.vaultEntries.length}`;
+      vaultEntriesEl.innerHTML = saved.vaultEntries
         .map((item) => `<div class="mini-box"><strong>${item.title}</strong><div class="muted" style="margin-top:4px;color:var(--text);">${item.body}</div></div>`)
         .join("");
     }
@@ -1099,8 +1158,9 @@
       const inp = document.getElementById("momentInput");
       const val = inp.value.trim();
       if (!val) return;
-      vaultEntries.unshift({ title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: val });
+      saved.vaultEntries.unshift({ title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: val });
       inp.value = "";
+      persistSaved();
       renderVault();
       showToast("Момент дня сохранён в копилку");
     });
@@ -1109,8 +1169,9 @@
       const inp = document.getElementById("questionInput");
       const val = inp.value.trim();
       if (!val) return;
-      vaultEntries.unshift({ title: "Вопрос дня · 14 дек. 2026 г.", body: val });
+      saved.vaultEntries.unshift({ title: "Вопрос дня · 14 дек. 2026 г.", body: val });
       inp.value = "";
+      persistSaved();
       renderVault();
       showToast("Ответ сохранён в копилку");
     });
@@ -1119,8 +1180,14 @@
     const missModal = document.getElementById("missModal");
     const missSeriesLabel = document.getElementById("missSeriesLabel");
     const todayYouNum = document.getElementById("todayYouNum");
+    const todayPairNum = document.getElementById("todayPairNum");
     let seriesCount = 0;
-    let todayYou = 1;
+
+    function syncMissCounters() {
+      todayYouNum.textContent = String(saved.todayYou);
+      todayPairNum.textContent = String(saved.todayPair);
+    }
+    syncMissCounters();
 
     document.getElementById("openMissBtn").addEventListener("click", () => {
       seriesCount = 0;
@@ -1134,9 +1201,10 @@
 
     document.getElementById("missHeartBtn").addEventListener("click", (e) => {
       seriesCount += 1;
-      todayYou += 1;
+      saved.todayYou += 1;
+      persistSaved();
       missSeriesLabel.textContent = `В этой серии: ${seriesCount} ♥`;
-      todayYouNum.textContent = String(todayYou);
+      syncMissCounters();
       spawnHeartAt(e.clientX, e.clientY, "♥");
       setPetVisual("love", 2200);
     });
@@ -1165,30 +1233,40 @@
       showToast(`Уведомление: ${w}`);
     });
 
-    /* Быстрые плитки и вкладка «Рядом» */
+    /* Быстрые плитки, локации и настройки */
+    const myLocInput = document.getElementById("myLocInput");
+    const partnerLocInput = document.getElementById("partnerLocInput");
+    const partnerNickInput = document.getElementById("partnerNickInput");
+
+    myLocInput.value = saved.myLoc;
+    partnerLocInput.value = saved.partnerLoc;
+    partnerNickInput.value = saved.partnerNick;
+
+    function syncMeetStatus() {
+      document.getElementById("nearStatusTitle").textContent = saved.togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
+      document.getElementById("nearStatusDesc").textContent = saved.togetherMode
+        ? `Сейчас рядом с ${partnerLocInput.value || "партнёром"}. Нажми «Снова на расстоянии», если разъехались.`
+        : `Расстояние до ${partnerLocInput.value || "партнёра"}: примерно 2200 км.`;
+      document.getElementById("settingMeetSub").textContent = saved.togetherMode ? "Встретились" : "На расстоянии";
+    }
+    syncMeetStatus();
+
     document.getElementById("tileMood").addEventListener("click", () => showToast("Настроение сегодня: Радостно ✨"));
     document.getElementById("tileDate").addEventListener("click", () => showToast("Уведомление: Приглашение на свидание 🥂"));
     document.getElementById("tileNear").addEventListener("click", () => openPane("near"));
 
-    let togetherMode = false;
-    function syncMeetStatus() {
-      document.getElementById("nearStatusTitle").textContent = togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
-      document.getElementById("nearStatusDesc").textContent = togetherMode
-        ? "Сейчас рядом. Нажми «Снова на расстоянии», если разъехались."
-        : `Расстояние до ${document.getElementById("partnerLocInput").value || "партнёра"}: примерно 2200 км.`;
-      document.getElementById("settingMeetSub").textContent = togetherMode ? "Встретились" : "На расстоянии";
-    }
-
     document.getElementById("metToggleBtn").addEventListener("click", () => {
-      togetherMode = !togetherMode;
+      saved.togetherMode = !saved.togetherMode;
+      persistSaved();
       syncMeetStatus();
-      showToast(togetherMode ? "Отчёт встречи запущен" : "Снова режим расстояния");
+      showToast(saved.togetherMode ? "Отчёт встречи запущен" : "Снова режим расстояния");
     });
 
     document.getElementById("switchMeetBtn").addEventListener("click", () => {
-      togetherMode = !togetherMode;
+      saved.togetherMode = !saved.togetherMode;
+      persistSaved();
       syncMeetStatus();
-      showToast(togetherMode ? "Встретились" : "На расстоянии");
+      showToast(saved.togetherMode ? "Встретились" : "На расстоянии");
     });
 
     document.getElementById("geoBtn").addEventListener("click", () => {
@@ -1198,7 +1276,9 @@
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          document.getElementById("myLocInput").value = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+          saved.myLoc = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+          myLocInput.value = saved.myLoc;
+          persistSaved();
           showToast("Локации сохранены");
         },
         () => showToast("Доступ к геолокации не выдан")
@@ -1206,6 +1286,9 @@
     });
 
     document.getElementById("saveLocBtn").addEventListener("click", () => {
+      saved.myLoc = myLocInput.value.trim() || defaultSaved.myLoc;
+      saved.partnerLoc = partnerLocInput.value.trim() || defaultSaved.partnerLoc;
+      persistSaved();
       syncMeetStatus();
       showToast("Локации сохранены");
     });
@@ -1225,6 +1308,11 @@
     });
 
     document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      saved.partnerNick = partnerNickInput.value.trim() || defaultSaved.partnerNick;
+      saved.myLoc = myLocInput.value.trim() || saved.myLoc;
+      saved.partnerLoc = partnerLocInput.value.trim() || saved.partnerLoc;
+      persistSaved();
+      syncMeetStatus();
       showToast("Настройки сохранены");
       openPane("home");
     });
