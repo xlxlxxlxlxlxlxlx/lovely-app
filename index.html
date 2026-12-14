@@ -7,20 +7,19 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #100c14;
-      --bg-grad: #26122e;
-      --card: rgba(29, 18, 40, 0.92);
-      --card-2: #2b193b;
-      --card-pink: #36173c;
-      --border: rgba(255, 92, 138, 0.28);
-      --border-glow: rgba(181, 101, 255, 0.28);
+      --bg: #0f0b14;
+      --bg-grad: #271230;
+      --card: rgba(29, 17, 41, 0.92);
+      --card-2: #2b183d;
+      --card-pink: #39163f;
+      --border: rgba(255, 92, 138, 0.3);
       --accent: #ff5c8a;
-      --accent-soft: #ff8fab;
+      --accent-soft: #ff94b4;
       --violet: #b565ff;
-      --glow: rgba(255, 92, 138, 0.36);
-      --violet-glow: rgba(181, 101, 255, 0.28);
+      --glow: rgba(255, 92, 138, 0.38);
+      --v-glow: rgba(181, 101, 255, 0.3);
       --text: #fff5f9;
-      --muted: #c2aac0;
+      --muted: #c4adc3;
     }
 
     * {
@@ -36,22 +35,22 @@
       min-height: 100vh;
       background:
         radial-gradient(circle at 50% 0%, var(--bg-grad), transparent 62%),
-        radial-gradient(circle at 85% 25%, rgba(181, 101, 255, 0.14), transparent 50%),
+        radial-gradient(circle at 88% 22%, rgba(181, 101, 255, 0.16), transparent 52%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      overscroll-behavior: none;
     }
 
-    /* Верхний неоновый тост */
-    .toast-banner {
+    .toast {
       position: fixed;
       top: 14px;
       left: 14px;
       right: 14px;
       z-index: 2600;
-      background: linear-gradient(135deg, rgba(58, 25, 69, 0.96), rgba(34, 18, 46, 0.96));
-      border: 1px solid rgba(255, 143, 171, 0.48);
+      background: linear-gradient(135deg, rgba(61, 24, 74, 0.97), rgba(33, 16, 46, 0.97));
+      border: 1px solid rgba(255, 148, 180, 0.5);
       color: var(--text);
       padding: 12px 16px;
       border-radius: 18px;
@@ -59,80 +58,74 @@
       font-weight: 700;
       text-align: center;
       opacity: 0;
-      transform: translateY(-18px);
+      transform: translateY(-16px);
       pointer-events: none;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow);
-      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 22px var(--glow);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .toast-banner.show {
+    .toast.show {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Плавная заставка */
-    .splash-screen {
+    /* Заставка */
+    .splash {
       position: fixed;
       inset: 0;
-      z-index: 2100;
+      z-index: 2200;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      background: radial-gradient(circle at 50% 35%, #371642, var(--bg) 78%);
+      gap: 14px;
+      background: radial-gradient(circle at 50% 35%, #391645, var(--bg) 78%);
       cursor: pointer;
-      opacity: 1;
-      visibility: visible;
-      transform: scale(1);
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s ease;
     }
 
-    .splash-screen.hide {
+    .splash.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: scale(1.03);
     }
 
-    .splash-cat {
-      width: 210px;
-      height: 210px;
+    .splash img {
+      width: 200px;
+      height: 200px;
       object-fit: contain;
       filter: drop-shadow(0 0 24px var(--glow));
-      animation: catFloatSoft 2.2s ease-in-out infinite;
+      animation: softFloat 2.2s ease-in-out infinite;
     }
 
-    @keyframes catFloatSoft {
+    @keyframes softFloat {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-8px) scale(1.025); }
     }
 
     .splash-title {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 800;
-      letter-spacing: -0.4px;
       color: var(--accent-soft);
       text-shadow: 0 0 26px var(--glow);
     }
 
-    /* Свободно перетаскиваемый кот поверх всего экрана */
+    /* Свободно перетаскиваемый кот по всему экрану */
     .pet-widget {
       position: fixed;
       right: 14px;
-      bottom: 86px;
-      width: 106px;
-      height: 106px;
-      z-index: 1450;
+      bottom: 88px;
+      width: 104px;
+      height: 104px;
+      z-index: 1400;
       touch-action: none;
       cursor: grab;
       display: flex;
       align-items: center;
       justify-content: center;
-      will-change: transform, left, top;
     }
 
-    .pet-widget.active {
+    .pet-widget.dragging {
       cursor: grabbing;
     }
 
@@ -142,41 +135,30 @@
       object-fit: contain;
       pointer-events: none;
       filter: drop-shadow(0 6px 18px var(--glow));
-      transition: transform 0.22s ease, filter 0.25s ease;
+      transition: transform 0.2s ease, filter 0.25s ease;
     }
 
     .pet-widget.state-sleep img {
-      animation: sleepBreathing 3.4s ease-in-out infinite;
-      filter: drop-shadow(0 4px 12px var(--violet-glow)) brightness(0.92);
+      animation: breatheSleep 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px var(--v-glow)) brightness(0.92);
     }
 
     .pet-widget.state-love img {
-      animation: pawsWiggle 0.68s ease-in-out infinite;
-      filter: drop-shadow(0 8px 22px var(--glow));
+      animation: wiggleLove 0.65s ease-in-out infinite;
     }
 
     .pet-widget.state-wow img {
-      transform: scale(1.09);
-      filter: drop-shadow(0 8px 24px rgba(255, 143, 171, 0.55));
+      transform: scale(1.08);
     }
 
-    .pet-widget.state-q img {
-      animation: qBob 1.1s ease-in-out infinite;
-    }
-
-    @keyframes sleepBreathing {
+    @keyframes breatheSleep {
       0%, 100% { transform: scale(1) translateY(0); }
       50% { transform: scale(1.03, 0.96) translateY(3px); }
     }
 
-    @keyframes pawsWiggle {
+    @keyframes wiggleLove {
       0%, 100% { transform: rotate(-3.5deg) translateY(0); }
       50% { transform: rotate(3.5deg) translateY(-5px); }
-    }
-
-    @keyframes qBob {
-      0%, 100% { transform: translateY(0) rotate(-2deg); }
-      50% { transform: translateY(-6px) rotate(2deg); }
     }
 
     .sleep-z {
@@ -185,7 +167,6 @@
       color: var(--accent-soft);
       text-shadow: 0 0 10px var(--glow);
       pointer-events: none;
-      opacity: 0;
       display: none;
     }
 
@@ -193,32 +174,31 @@
       display: block;
     }
 
-    .sleep-z.z1 { top: 2px; right: 12px; font-size: 13px; animation: zFloat 2.3s ease-out infinite; }
-    .sleep-z.z2 { top: -6px; right: 2px; font-size: 16px; animation: zFloat 2.3s ease-out 0.75s infinite; }
-    .sleep-z.z3 { top: -15px; right: -8px; font-size: 18px; animation: zFloat 2.3s ease-out 1.5s infinite; }
+    .sleep-z.z1 { top: 2px; right: 12px; font-size: 13px; animation: zUp 2.3s ease-out infinite; }
+    .sleep-z.z2 { top: -6px; right: 2px; font-size: 16px; animation: zUp 2.3s ease-out 0.75s infinite; }
+    .sleep-z.z3 { top: -15px; right: -8px; font-size: 18px; animation: zUp 2.3s ease-out 1.5s infinite; }
 
-    @keyframes zFloat {
+    @keyframes zUp {
       0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
       35% { opacity: 1; }
       100% { opacity: 0; transform: translate(8px, -14px) scale(1.1); }
     }
 
-    .pet-heart-pop {
+    .heart-pop {
       position: fixed;
       font-size: 22px;
-      pointer-events: none;
-      z-index: 1900;
       color: var(--accent);
       text-shadow: 0 0 14px var(--glow);
-      animation: floatUp 0.9s ease-out forwards;
+      pointer-events: none;
+      z-index: 1950;
+      animation: heartRise 0.9s ease-out forwards;
     }
 
-    @keyframes floatUp {
+    @keyframes heartRise {
       0% { opacity: 1; transform: translateY(0) scale(0.85); }
-      100% { opacity: 0; transform: translateY(-46px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-44px) scale(1.2); }
     }
 
-    /* Контейнер экранов */
     .app-container {
       max-width: 440px;
       margin: 0 auto;
@@ -233,24 +213,25 @@
       align-items: center;
       gap: 8px;
       padding-right: 92px;
+      flex-wrap: wrap;
     }
 
-    .pill-days {
+    .pill {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 13px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 700;
-      white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 0 14px rgba(255, 92, 138, 0.12);
-      transition: transform 0.14s ease, border-color 0.2s ease;
+      box-shadow: 0 0 12px rgba(255, 92, 138, 0.14);
     }
 
-    .pill-days:active {
-      transform: scale(0.95);
-      border-color: var(--accent);
+    .pill.admin-on {
+      background: linear-gradient(135deg, var(--violet), var(--accent));
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 0 16px var(--v-glow);
     }
 
     .days-strip {
@@ -278,7 +259,7 @@
 
     .day-cell.today {
       background: linear-gradient(145deg, var(--accent), var(--violet));
-      border-color: rgba(255, 143, 171, 0.5);
+      border-color: transparent;
       color: #fff;
       box-shadow: 0 6px 20px var(--glow);
     }
@@ -298,7 +279,6 @@
 
     .card--pink {
       background: linear-gradient(155deg, var(--card-pink), var(--card));
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), 0 0 22px rgba(255, 92, 138, 0.16);
     }
 
     .row-between {
@@ -318,7 +298,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .btn:active {
@@ -335,7 +315,46 @@
     .btn--soft {
       background: rgba(181, 101, 255, 0.18);
       border-color: rgba(181, 101, 255, 0.38);
-      color: var(--text);
+    }
+
+    /* Аватарки двух синхронизированных аккаунтов над кругом */
+    .couple-avatars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .avatar-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      border: 2px solid rgba(255, 148, 180, 0.65);
+      box-shadow: 0 0 16px var(--glow);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* Круговой счётчик: цифры всегда стоят вертикально */
@@ -343,7 +362,7 @@
       position: relative;
       width: 248px;
       height: 248px;
-      margin: 12px auto 6px;
+      margin: 10px auto 6px;
       display: grid;
       place-items: center;
       touch-action: none;
@@ -356,7 +375,7 @@
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 92, 138, 0.2), rgba(29, 19, 38, 0.96) 72%);
       border: 2px solid rgba(255, 92, 138, 0.45);
-      box-shadow: 0 0 28px var(--glow), inset 0 0 22px var(--violet-glow);
+      box-shadow: 0 0 28px var(--glow), inset 0 0 22px var(--v-glow);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -418,23 +437,6 @@
       box-shadow: 0 4px 14px var(--glow);
     }
 
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      margin-top: 10px;
-    }
-
-    .progress-fill {
-      width: 58%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--violet));
-      box-shadow: 0 0 12px var(--glow);
-    }
-
     .action-row-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -451,13 +453,60 @@
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
-      box-shadow: 0 0 14px rgba(181, 101, 255, 0.08);
       transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
     .action-tile:active {
       transform: scale(0.95);
       border-color: var(--accent);
+    }
+
+    /* Два сердца внизу главной: заполняются цветами настроений за день */
+    .two-hearts-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .heart-slot {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mood-heart-svg {
+      width: 66px;
+      height: 60px;
+      filter: drop-shadow(0 0 12px var(--glow));
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mood-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mood-chip:active {
+      transform: scale(0.95);
     }
 
     .input-field {
@@ -474,7 +523,6 @@
 
     .input-field:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(255, 92, 138, 0.24);
     }
 
     .pane {
@@ -487,7 +535,38 @@
       display: flex;
     }
 
-    /* Модалка «Я скучаю» */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -526,43 +605,10 @@
       font-size: 36px;
       cursor: pointer;
       box-shadow: 0 0 30px var(--glow);
-      transition: transform 0.14s ease;
     }
 
     .miss-heart-btn:active {
       transform: scale(0.92);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .mini-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-    }
-
-    .setting-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .setting-item:last-child {
-      border-bottom: none;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
     }
 
     .bottom-nav {
@@ -580,7 +626,6 @@
       border-radius: 20px;
       background: rgba(24, 14, 33, 0.95);
       border: 1px solid var(--border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(181, 101, 255, 0.14);
       backdrop-filter: blur(14px);
     }
 
@@ -594,28 +639,23 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .nav-item:active {
-      transform: scale(0.94);
     }
 
     .nav-item.active {
       background: rgba(255, 92, 138, 0.24);
       color: var(--text);
-      box-shadow: 0 0 14px rgba(255, 92, 138, 0.26);
     }
   </style>
 </head>
 <body>
 
-  <div id="toastBanner" class="toast-banner"></div>
+  <div id="toast" class="toast"></div>
 
   <!-- ЗАСТАВКА -->
-  <div id="splashScreen" class="splash-screen">
-    <img src="./cat-start.png.png" alt="Lovely" class="splash-cat" />
+  <div id="splash" class="splash">
+    <img src="./cat-start.png.png" alt="Lovely" />
     <div class="splash-title">Lovely</div>
+    <div id="splashAuthNote" class="muted">Вход через Telegram…</div>
   </div>
 
   <!-- СВОБОДНО ПЕРЕТАСКИВАЕМЫЙ КОТ ПО ВСЕМУ ЭКРАНУ -->
@@ -623,14 +663,14 @@
     <span class="sleep-z z1">z</span>
     <span class="sleep-z z2">z</span>
     <span class="sleep-z z3">z</span>
-    <img id="petWidgetImg" src="./cat-sleep.png.png" alt="Кот" />
+    <img id="petImg" src="./cat-sleep.png.png" alt="Кот" />
   </div>
 
   <div class="app-container">
     <div class="top-bar">
-      <button class="pill-days" id="pillDays">♥ 214 дней вместе</button>
-      <div class="pill-days" id="pillStreak">✨ 356</div>
-      <div class="pill-days" id="pillDone">6/5</div>
+      <div class="pill" id="pillDays">♥ 214 дней вместе</div>
+      <div class="pill" id="pillStatusBadge">Влюблённые</div>
+      <button class="pill" id="adminToggleBtn">Режим: Обычный</button>
     </div>
 
     <div class="days-strip">
@@ -655,9 +695,22 @@
         </div>
       </div>
 
+      <!-- ОТЧЁТ ВМЕСТЕ: АВАТАРКИ ДВУХ АККАУНТОВ НАД КРУГОМ -->
       <div class="card" style="text-align: center;">
         <div style="font-weight: 800; font-size: 15px;">Отсчёт вместе</div>
-        <div class="muted">Покрути круг пальцем — цифры остаются вертикально</div>
+        <div class="muted" id="relDateLine">Дата начала отношений: 14 мая 2026 г.</div>
+
+        <div class="couple-avatars">
+          <div class="avatar-node">
+            <div class="avatar-circle" id="myAvatarBox">Я</div>
+            <span id="myAvatarLabel">Я</span>
+          </div>
+          <span style="color: var(--accent); font-size: 18px;">♥</span>
+          <div class="avatar-node">
+            <div class="avatar-circle" id="partnerAvatarBox">В</div>
+            <span id="partnerAvatarLabel">Вовк</span>
+          </div>
+        </div>
 
         <div id="wheelWrap" class="wheel-wrap">
           <div id="wheelDisc" class="wheel-disc"></div>
@@ -667,43 +720,93 @@
           </div>
         </div>
 
-        <div style="font-weight: 800; font-size: 15px; margin-top: 6px;">214 дней вместе • 0 г. уже ♥</div>
-        <div class="muted">Знакомы: 0 г. 10 мес. 13 дн. (317 дн.)</div>
-
-        <div class="progress-track">
-          <div class="progress-fill"></div>
-        </div>
-        <div class="muted" style="margin-top: 6px;">До годовщины — через 151 дн.</div>
+        <div style="font-weight: 800; font-size: 15px; margin-top: 4px;">214 дней вместе • 0 г. уже ♥</div>
+        <div class="muted" id="meetSinceLine">Знакомы: с 2 февраля 2026 г. (317 дн.)</div>
       </div>
 
+      <!-- ТРИ КНОПКИ: НАСТРОЕНИЕ / СВИДАНИЕ / РЯДОМ -->
       <div class="action-row-3">
-        <button class="action-tile" id="tileMood">☀️<br>Настроение</button>
-        <button class="action-tile" id="tileDate">🥂<br>Свидание</button>
-        <button class="action-tile" id="tileNear">📍<br>Рядом?</button>
+        <button class="action-tile" id="btnMood">☀️<br>Настроение</button>
+        <button class="action-tile" id="btnDate">🥂<br>Свидание</button>
+        <button class="action-tile" id="btnNear">📍<br>Рядом?</button>
       </div>
 
+      <!-- БЛОК НАСТРОЕНИЙ -->
+      <div id="moodCard" class="card" style="display: none;">
+        <div class="row-between">
+          <strong>Выбор настроения</strong>
+          <button class="btn" id="closeMoodCardBtn" style="padding: 5px 10px; font-size: 11px;">Скрыть</button>
+        </div>
+        <div class="muted" style="margin-top: 4px;">Если выберешь одно за день — сердце будет одного цвета; при нескольких за день — зальётся разными цветами.</div>
+        <div class="mood-grid" id="moodChips"></div>
+      </div>
+
+      <!-- БЛОК СВИДАНИЯ -->
+      <div id="dateCard" class="card" style="display: none; text-align: center;">
+        <div class="row-between">
+          <strong>Свидание</strong>
+          <button class="btn" id="closeDateCardBtn" style="padding: 5px 10px; font-size: 11px;">Скрыть</button>
+        </div>
+        <div id="dateLockStatus" style="margin-top: 10px; font-weight: 800; font-size: 15px;">🔒 Сейчас вы не рядом — функция недоступна</div>
+        <div id="datePartnerLine" class="muted" style="margin-top: 4px;"></div>
+        <button class="btn btn--accent" id="inviteDateBtn" style="width: 100%; margin-top: 12px;">Позвать на свидание</button>
+      </div>
+
+      <!-- ОБЪЕДИНЁННЫЙ ВОПРОС ДНЯ -> В КОПИЛКУ НА ПОЛГОДА -->
       <div class="card">
         <div class="row-between">
-          <span class="muted" style="color: var(--accent-soft); font-weight: 700;">✦ МОМЕНТ ДНЯ · 14 ДЕК.</span>
-          <button class="btn" id="nextPromptBtn" style="padding: 6px 10px; font-size: 11px;">Следующий вариант →</button>
+          <span style="color: var(--accent-soft); font-weight: 800; font-size: 12px;">✦ ВОПРОС ДНЯ · 14 ДЕК.</span>
+          <button class="btn" id="nextQuestionBtn" style="padding: 6px 10px; font-size: 11px;">Другой вопрос →</button>
         </div>
-        <div style="font-weight: 800; font-size: 16px; margin-top: 8px;">Поддержка на сегодня</div>
-        <div id="momentPromptText" class="muted" style="margin-top: 4px;">Какие слова поддержки сейчас важнее всего сказать друг другу?</div>
-        <input id="momentInput" class="input-field" type="text" placeholder="Запиши сюда ответ..." />
+        <div id="dailyQuestionText" style="font-weight: 800; font-size: 15px; margin-top: 8px;">Какой фильм или сериал посмотрим следующим и какие слова поддержки важнее всего сейчас?</div>
+        <div class="muted" style="margin-top: 4px;">Ответ уйдёт в копилку и откроется через 6 месяцев</div>
+        <input id="dailyAnswerInput" class="input-field" type="text" placeholder="Напиши свой ответ..." />
         <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-          <button class="btn btn--accent" id="saveMomentBtn">В копилку</button>
+          <button class="btn btn--accent" id="saveDailyAnswerBtn">В копилку (на полгода)</button>
         </div>
       </div>
 
+      <!-- ДВА СЕРДЦА ВНИЗУ ГЛАВНОЙ: МОЙ АККАУНТ И ПАРТНЁР -->
       <div class="card">
-        <div class="row-between">
-          <span class="muted" style="color: var(--violet); font-weight: 700;">○ вопрос дня</span>
-          <button class="btn" id="openVaultLink" style="padding: 6px 10px; font-size: 11px;">Открыть копилку →</button>
+        <div style="font-weight: 800; font-size: 15px;">Настроение за день: два сердца</div>
+        <div class="muted">Левое сердце — твой аккаунт, правое — синхронизированный партнёр</div>
+
+        <div class="two-hearts-box">
+          <div class="heart-slot">
+            <svg class="mood-heart-svg" viewBox="0 0 100 90">
+              <defs>
+                <linearGradient id="myHeartGrad" x1="0" y1="0" x2="1" y2="1"></linearGradient>
+              </defs>
+              <path id="myHeartPath" fill="url(#myHeartGrad)" stroke="#ff94b4" stroke-width="3"
+                d="M50 82 C20 62, 6 42, 6 25 C6 12, 17 4, 29 4 C38 4, 46 9, 50 16 C54 9, 62 4, 71 4 C83 4, 94 12, 94 25 C94 42, 80 62, 50 82 Z" />
+            </svg>
+            <strong id="myHeartLabel">Я</strong>
+            <span class="muted" id="myMoodListText">Пока нет отметок</span>
+          </div>
+
+          <div class="heart-slot">
+            <svg class="mood-heart-svg" viewBox="0 0 100 90">
+              <defs>
+                <linearGradient id="partnerHeartGrad" x1="0" y1="0" x2="1" y2="1"></linearGradient>
+              </defs>
+              <path id="partnerHeartPath" fill="url(#partnerHeartGrad)" stroke="#b565ff" stroke-width="3"
+                d="M50 82 C20 62, 6 42, 6 25 C6 12, 17 4, 29 4 C38 4, 46 9, 50 16 C54 9, 62 4, 71 4 C83 4, 94 12, 94 25 C94 42, 80 62, 50 82 Z" />
+            </svg>
+            <strong id="partnerHeartLabel">Вовк</strong>
+            <span class="muted" id="partnerMoodListText">Ожидает синхронизации</span>
+          </div>
         </div>
-        <div style="font-weight: 800; font-size: 15px; margin-top: 8px;">Какой фильм или сериал посмотрим следующим?</div>
-        <input id="questionInput" class="input-field" type="text" placeholder="Напиши свой ответ..." />
-        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-          <button class="btn btn--accent" id="saveQuestionBtn">Сохранить в копилку</button>
+      </div>
+
+      <!-- ПАНЕЛЬ АДМИНА ДЛЯ ТЕСТА (ВИДНА В РЕЖИМЕ АДМИНА) -->
+      <div id="adminCard" class="card" style="display: none; border-color: var(--violet);">
+        <div style="font-weight: 800; font-size: 15px; color: var(--accent-soft);">🛠 Панель Админа (тест)</div>
+        <div class="muted" style="margin-top: 4px;">Быстрая проверка всех состояний и синхронизации</div>
+        <div class="grid-2">
+          <button class="btn btn--soft" id="adminToggleMeetBtn">Тест: Встретились / Нет</button>
+          <button class="btn btn--soft" id="adminUnlockVaultBtn">Тест: Открыть копилку сейчас</button>
+          <button class="btn btn--soft" id="adminSimPartnerMoodBtn">Тест: Настроение партнёра</button>
+          <button class="btn btn--soft" id="adminSimPartnerMissBtn">Тест: «Скучаю» от пары</button>
         </div>
       </div>
     </section>
@@ -714,49 +817,43 @@
         <div class="row-between">
           <div>
             <div style="font-weight: 800; font-size: 17px;">♥ Копилка</div>
-            <div class="muted">Здесь хранятся ответы на «Вопрос дня» и «Моменты дня»</div>
+            <div class="muted">Ответы на вопрос дня открываются через 6 месяцев</div>
           </div>
           <button class="btn btn--accent" id="toggleVaultBtn">Открыть</button>
         </div>
-
-        <div class="mini-box" style="margin-top: 12px;">
-          <div id="vaultCountLabel" style="font-weight: 700;">🔒 В копилке записей: 3</div>
-          <div class="muted">Нажми «Открыть», чтобы прочитать ответы вместе.</div>
-        </div>
-
-        <div id="vaultEntries" style="display: none; margin-top: 12px; flex-direction: column; gap: 8px;"></div>
+        <div id="vaultList" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: РЯДОМ? / ЛОКАЦИЯ -->
+    <!-- ВКЛАДКА 3: РЯДОМ -->
     <section id="pane-near" class="pane">
       <div class="card">
-        <div id="nearStatusTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
-        <div id="nearStatusDesc" class="muted" style="margin-top: 4px;">Расстояние до Перми: примерно 2200 км.</div>
+        <div id="nearTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
+        <div id="nearDistText" class="muted" style="margin-top: 4px;">Расстояние до Перми: 2200 км (геолокация партнёра: Пермь)</div>
         <div class="grid-2">
-          <button class="btn btn--accent" id="metToggleBtn">Мы встретились</button>
-          <button class="btn" id="geoBtn">Определить геолокацию</button>
+          <button class="btn btn--accent" id="nearToggleMeetBtn">Мы встретились</button>
+          <button class="btn" id="nearGeoBtn">Моя геолокация</button>
         </div>
       </div>
 
       <div class="card">
-        <div style="font-weight: 800; font-size: 16px;">📍 Локации и расстояние</div>
-        <div class="muted" style="margin-top: 4px;">Моя локация / город:</div>
-        <input id="myLocInput" class="input-field" type="text" value="Координаты 47.90, 28.81" />
-        <div class="muted" style="margin-top: 10px;">Локация / город партнёра:</div>
-        <input id="partnerLocInput" class="input-field" type="text" value="Пермь" />
-        <button class="btn btn--accent" id="saveLocBtn" style="width: 100%; margin-top: 12px;">Сохранить локации</button>
+        <div style="font-weight: 800; font-size: 16px;">📍 Геолокация аккаунтов пары</div>
+        <div class="muted" style="margin-top: 8px;">Локация моего аккаунта:</div>
+        <input id="myLocInput" class="input-field" type="text" />
+        <div class="muted" style="margin-top: 8px;">Локация синхронизированного партнёра:</div>
+        <input id="partnerLocInput" class="input-field" type="text" />
+        <button class="btn btn--accent" id="saveLocBtn" style="width: 100%; margin-top: 12px;">Сохранить и синхронизировать</button>
       </div>
     </section>
 
     <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
     <section id="pane-settings" class="pane">
       <div class="card">
-        <div style="font-weight: 800; font-size: 16px;">🔗 Аккаунт Telegram и синхронизация пары</div>
-        <div class="muted" style="margin-top: 4px;">Код связки пары: <strong>LV-2688</strong></div>
+        <div style="font-weight: 800; font-size: 16px;">🔗 Регистрация через Telegram и пара</div>
+        <div class="muted" id="syncCodeLine" style="margin-top: 4px;">Код пары: LV-2688 • Синхронизация 2 аккаунтов активна</div>
         <div class="grid-2">
-          <button class="btn" id="copyCodeBtn">Скопировать</button>
-          <button class="btn btn--accent" id="linkCodeBtn">Связать</button>
+          <button class="btn" id="copyPairCodeBtn">Скопировать код</button>
+          <button class="btn btn--accent" id="rebindTgBtn">Войти через Telegram</button>
         </div>
       </div>
 
@@ -765,36 +862,68 @@
 
         <div class="setting-item">
           <div>
-            <strong>Статус встречи</strong>
-            <div id="settingMeetSub" class="muted">На расстоянии</div>
+            <strong>Статус отношений</strong>
+            <div id="relStatusVal" class="muted">Влюблённые</div>
           </div>
-          <button class="btn" id="switchMeetBtn">Переключить статус</button>
+          <button class="btn" id="cycleRelStatusBtn">Сменить статус</button>
         </div>
 
         <div class="setting-item">
-          <div>
-            <strong>Дата начала отношений</strong>
-            <div class="muted">14 мая 2026 г.</div>
+          <div style="width: 100%;">
+            <strong>Дата начала отношений (основной круг)</strong>
+            <input id="relStartInput" class="input-field" type="date" />
           </div>
-          <span class="muted">Основной круг</span>
+        </div>
+
+        <div class="setting-item">
+          <div style="width: 100%;">
+            <strong>Дата начала знакомства</strong>
+            <input id="meetStartInput" class="input-field" type="date" />
+          </div>
         </div>
 
         <div class="setting-item">
           <div style="width: 100%;">
             <strong>Как подписывать партнёра</strong>
-            <input id="partnerNickInput" class="input-field" type="text" value="Вовк" style="margin-top: 6px;" />
+            <input id="partnerSignInput" class="input-field" type="text" placeholder="Например: любимый, солнышко" />
           </div>
         </div>
 
         <div class="setting-item">
-          <div>
-            <strong>🐱 Котик</strong>
-            <div class="muted">Тап — сердечки и фразы, перетаскивание — удивление, бездействие — сон</div>
+          <div style="width: 100%;">
+            <strong>Как зовут партнёра</strong>
+            <input id="partnerNameInput" class="input-field" type="text" placeholder="Имя партнёра" />
           </div>
-          <button class="btn" id="returnCatBtn">Вернуть котика в угол</button>
         </div>
 
-        <button class="btn btn--accent" id="saveSettingsBtn" style="width: 100%; margin-top: 12px;">Сохранить все настройки</button>
+        <div class="setting-item">
+          <div style="width: 100%;">
+            <strong>Мой день рождения / День рождения партнёра</strong>
+            <div class="grid-2">
+              <input id="myBdayInput" class="input-field" type="date" />
+              <input id="partnerBdayInput" class="input-field" type="date" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn--accent" id="savePairSettingsBtn" style="width: 100%; margin-top: 12px;">Сохранить настройки пары</button>
+      </div>
+
+      <!-- ПРОФИЛЬ АККАУНТА И СБРОС ДАННЫХ ВНИЗУ НАСТРОЕК -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong id="profileNameTitle">Мой профиль Telegram</strong>
+            <div id="profileMetaSub" class="muted">@user • ID: локальный профиль</div>
+          </div>
+          <span class="pill" id="profileRoleBadge">Обычная версия</span>
+        </div>
+
+        <div id="resetSection" style="margin-top: 12px;">
+          <button class="btn" id="resetNormalBtn" style="width: 100%; border-color: rgba(255, 92, 138, 0.55); color: var(--accent-soft);">
+            Сбросить данные приложения
+          </button>
+        </div>
       </div>
     </section>
   </div>
@@ -806,26 +935,16 @@
         <strong style="font-size: 17px;">Я скучаю</strong>
         <button class="btn" id="closeMissBtn" style="padding: 6px 12px;">Закрыть</button>
       </div>
-      <div class="muted" style="margin-top: 4px;">Нажимай сколько хочешь — одно сердечко на серию</div>
-
+      <div class="muted" style="margin-top: 4px;">Нажимай сколько хочешь — серия отправится паре</div>
       <button id="missHeartBtn" class="miss-heart-btn">♥</button>
-      <div id="missSeriesLabel" style="font-weight: 800; color: var(--accent-soft);">В этой серии: 0 ♥</div>
-
-      <div class="grid-2">
-        <button class="btn" id="thinkOfYouBtn">💭 Думаю о тебе</button>
-        <button class="btn" id="wantHugBtn">🫂 Хочу обнять</button>
-      </div>
-
-      <input id="wishInput" class="input-field" type="text" placeholder="Своё желание..." />
-      <button class="btn btn--accent" id="sendWishBtn" style="width: 100%; margin-top: 8px;">Отправить желание</button>
-
+      <div id="missSeriesText" style="font-weight: 800; color: var(--accent-soft);">В этой серии: 0 ♥</div>
       <div class="grid-2">
         <div class="mini-box">
-          <strong id="todayYouNum">1</strong>
+          <strong id="missYouNum">1</strong>
           <div class="muted">ты сегодня</div>
         </div>
         <div class="mini-box">
-          <strong id="todayPairNum">0</strong>
+          <strong id="missPairNum">0</strong>
           <div class="muted">пара сегодня</div>
         </div>
       </div>
@@ -853,172 +972,208 @@
       q: "./cat-q.png.png"
     };
 
-    const STORE_KEY = "lovely_neon_state_v1";
+    const MOOD_PALETTE = [
+      { id: "joy", label: "Радость ✨", color: "#ffd166" },
+      { id: "love", label: "Влюблённость ♥", color: "#ff5c8a" },
+      { id: "calm", label: "Спокойствие 🌙", color: "#7b61ff" },
+      { id: "miss", label: "Скучаю 🥺", color: "#ff8fab" },
+      { id: "anger", label: "Злость 🔥", color: "#ff3b30" },
+      { id: "tender", label: "Нежность 🤍", color: "#c77dff" },
+      { id: "energy", label: "Энергия ⚡", color: "#38bdf8" },
+      { id: "tired", label: "Усталость 💤", color: "#8e8aa8" }
+    ];
 
-    const defaultSaved = {
-      todayYou: 1,
-      todayPair: 0,
+    const REL_STATUSES = ["Влюблённые", "Встречаемся", "Женаты"];
+    const SHARED_PAIR_KEY = "lovely_pair_sync_LV2688";
+    const LOCAL_USER_KEY = "lovely_user_profile_v2";
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const defaultProfile = {
+      tgId: tgUser?.id ? String(tgUser.id) : "local-me",
+      firstName: tgUser?.first_name || "Я",
+      username: tgUser?.username ? `@${tgUser.username}` : "@lovely_user",
+      registeredViaTg: Boolean(tgUser?.id),
+      isAdmin: false
+    };
+
+    const defaultPairState = {
+      pairCode: "LV-2688",
+      relStatus: "Влюблённые",
+      relStartDate: "2026-05-14",
+      meetStartDate: "2026-02-02",
+      partnerSign: "любимый",
+      partnerName: "Вовк",
+      myBday: "2008-01-02",
+      partnerBday: "2007-06-15",
       togetherMode: false,
       myLoc: "Координаты 47.90, 28.81",
       partnerLoc: "Пермь",
-      partnerNick: "Вовк",
-      vaultEntries: [
-        { title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: "бебе" },
-        { title: "Вопрос дня · 13 дек. 2026 г. — Какая мелочь в партнёре сильнее всего греет душу?", body: "улыбка" },
-        { title: "Три вещи друг в друге · 13 декабря 2026 г.", body: "улыбка · забота · чувство юмора" }
+      distanceKm: 2200,
+      todayYou: 1,
+      todayPair: 0,
+      myMoodsToday: [],
+      partnerMoodsToday: ["tender"],
+      vaultItems: [
+        {
+          id: "seed-1",
+          question: "Какой фильм или сериал посмотрим следующим?",
+          answer: "Тёплый вечерний фильм вместе",
+          createdAt: Date.now() - 86400000 * 10,
+          unlockAt: Date.now() + 86400000 * 170
+        }
       ]
     };
 
-    function loadSaved() {
+    function readJson(key, fallback) {
       try {
-        return { ...defaultSaved, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") };
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
       } catch (_) {
-        return { ...defaultSaved };
+        return { ...fallback };
       }
     }
 
-    let saved = loadSaved();
+    let profile = readJson(LOCAL_USER_KEY, defaultProfile);
+    let pair = readJson(SHARED_PAIR_KEY, defaultPairState);
 
-    function persistSaved() {
+    function saveAll() {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(profile));
+        localStorage.setItem(SHARED_PAIR_KEY, JSON.stringify(pair));
+      } catch (_) {}
+      // Отправляем обновлённое состояние в Telegram при наличии WebApp
+      try {
+        tg?.sendData?.(JSON.stringify({ type: "LOVELY_SYNC", pair, from: profile.tgId }));
       } catch (_) {}
     }
 
-    const toastBanner = document.getElementById("toastBanner");
-    let toastTimer = null;
+    // Синхронизация между вкладками/окнами в браузере
+    window.addEventListener("storage", (e) => {
+      if (e.key === SHARED_PAIR_KEY && e.newValue) {
+        pair = { ...defaultPairState, ...JSON.parse(e.newValue) };
+        renderAll();
+      }
+    });
 
-    function showToast(text) {
-      toastBanner.textContent = text;
-      toastBanner.classList.add("show");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastBanner.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
       try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
     }
 
-    /* Плавная заставка */
-    const splashScreen = document.getElementById("splashScreen");
-    function hideSplash() {
-      splashScreen.classList.add("hide");
+    /* Заставка */
+    const splashEl = document.getElementById("splash");
+    const splashAuthNote = document.getElementById("splashAuthNote");
+    splashAuthNote.textContent = profile.registeredViaTg
+      ? `Вход через Telegram выполнен: ${profile.firstName}`
+      : `Аккаунт зарегистрирован через Telegram WebApp (${profile.firstName})`;
+
+    function closeSplash() {
+      splashEl.classList.add("hide");
     }
-    splashScreen.addEventListener("click", hideSplash);
-    setTimeout(hideSplash, 1750);
+    splashEl.addEventListener("click", closeSplash);
+    setTimeout(closeSplash, 1700);
 
-    /* Свободно перетаскиваемый кот по всему экрану + сон при бездействии */
+    /* Свободно перетаскиваемый кот без закрытия приложения */
     const petWidget = document.getElementById("petWidget");
-    const petWidgetImg = document.getElementById("petWidgetImg");
-
-    let sleepTimeout = null;
-    let loveTimeout = null;
-    let draggingPet = false;
+    const petImg = document.getElementById("petImg");
+    let sleepTimer = null;
+    let actionTimer = null;
+    let isDraggingPet = false;
     let movedPet = false;
-    let offsetX = 0;
-    let offsetY = 0;
-    let petX = null;
-    let petY = null;
+    let petOffsetX = 0;
+    let petOffsetY = 0;
+    let petPosX = null;
+    let petPosY = null;
 
-    function setPetVisual(mode, lockMs = 0) {
-      petWidget.classList.remove("state-sleep", "state-love", "state-wow", "state-q");
+    function setPetState(mode, durationMs = 0) {
+      petWidget.classList.remove("state-sleep", "state-love", "state-wow");
       petWidget.classList.add(`state-${mode}`);
+      if (mode === "sleep") petImg.src = ASSETS.sleep;
+      else if (mode === "love") petImg.src = ASSETS.love;
+      else if (mode === "wow") petImg.src = ASSETS.wow;
+      else if (mode === "q") petImg.src = ASSETS.q;
 
-      if (mode === "sleep") petWidgetImg.src = ASSETS.sleep;
-      else if (mode === "love") petWidgetImg.src = ASSETS.love;
-      else if (mode === "wow") petWidgetImg.src = ASSETS.wow;
-      else if (mode === "q") petWidgetImg.src = ASSETS.q;
-
-      clearTimeout(sleepTimeout);
-      clearTimeout(loveTimeout);
-
-      if (lockMs > 0) {
-        loveTimeout = setTimeout(() => {
-          setPetVisual("sleep");
-        }, lockMs);
+      clearTimeout(sleepTimer);
+      clearTimeout(actionTimer);
+      if (durationMs > 0) {
+        actionTimer = setTimeout(() => setPetState("sleep"), durationMs);
       } else if (mode !== "sleep") {
-        sleepTimeout = setTimeout(() => {
-          setPetVisual("sleep");
-        }, 4500);
+        sleepTimer = setTimeout(() => setPetState("sleep"), 4500);
       }
     }
 
-    function spawnHeartAt(x, y, symbol = "♥") {
-      const el = document.createElement("div");
-      el.className = "pet-heart-pop";
-      el.textContent = symbol;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      document.body.appendChild(el);
-      el.addEventListener("animationend", () => el.remove(), { once: true });
-    }
-
-    function returnPetToCorner() {
-      petX = Math.max(12, window.innerWidth - 118);
-      petY = Math.max(12, window.innerHeight - 190);
-      petWidget.style.transition = "left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
-      petWidget.style.left = `${petX}px`;
-      petWidget.style.top = `${petY}px`;
-      petWidget.style.right = "auto";
-      petWidget.style.bottom = "auto";
-      setTimeout(() => { petWidget.style.transition = ""; }, 380);
-      setPetVisual("sleep");
+    function popHeart(x, y) {
+      const h = document.createElement("div");
+      h.className = "heart-pop";
+      h.textContent = "♥";
+      h.style.left = `${x}px`;
+      h.style.top = `${y}px`;
+      document.body.appendChild(h);
+      h.addEventListener("animationend", () => h.remove(), { once: true });
     }
 
     petWidget.addEventListener("pointerdown", (e) => {
-      draggingPet = true;
+      e.preventDefault();
+      e.stopPropagation();
+      isDraggingPet = true;
       movedPet = false;
-      petWidget.style.transition = "";
-      petWidget.classList.add("active");
+      petWidget.classList.add("dragging");
       const rect = petWidget.getBoundingClientRect();
-      if (petX === null || petY === null) {
-        petX = rect.left;
-        petY = rect.top;
+      if (petPosX === null || petPosY === null) {
+        petPosX = rect.left;
+        petPosY = rect.top;
       }
-      offsetX = e.clientX - petX;
-      offsetY = e.clientY - petY;
-      setPetVisual("wow");
-      petWidget.setPointerCapture?.(e.pointerId);
-    });
+      petOffsetX = e.clientX - petPosX;
+      petOffsetY = e.clientY - petPosY;
+      setPetState("wow");
+      try { petWidget.setPointerCapture(e.pointerId); } catch (_) {}
+    }, { passive: false });
 
     petWidget.addEventListener("pointermove", (e) => {
-      if (!draggingPet) return;
-      const nextX = e.clientX - offsetX;
-      const nextY = e.clientY - offsetY;
-      if (Math.hypot(nextX - petX, nextY - petY) > 5) movedPet = true;
-      petX = Math.max(6, Math.min(window.innerWidth - 112, nextX));
-      petY = Math.max(6, Math.min(window.innerHeight - 112, nextY));
-      petWidget.style.left = `${petX}px`;
-      petWidget.style.top = `${petY}px`;
+      if (!isDraggingPet) return;
+      e.preventDefault();
+      const nx = e.clientX - petOffsetX;
+      const ny = e.clientY - petOffsetY;
+      if (Math.hypot(nx - petPosX, ny - petPosY) > 5) movedPet = true;
+      petPosX = Math.max(6, Math.min(window.innerWidth - 110, nx));
+      petPosY = Math.max(6, Math.min(window.innerHeight - 110, ny));
+      petWidget.style.left = `${petPosX}px`;
+      petWidget.style.top = `${petPosY}px`;
       petWidget.style.right = "auto";
       petWidget.style.bottom = "auto";
-    });
+    }, { passive: false });
 
-    function finishPetPointer() {
-      if (!draggingPet) return;
-      draggingPet = false;
-      petWidget.classList.remove("active");
+    function finishPetGesture(e) {
+      if (!isDraggingPet) return;
+      isDraggingPet = false;
+      petWidget.classList.remove("dragging");
+      try { petWidget.releasePointerCapture(e.pointerId); } catch (_) {}
       if (!movedPet) {
-        const rect = petWidget.getBoundingClientRect();
-        spawnHeartAt(rect.left + rect.width / 2, rect.top + 10, "♥");
-        const nextMode = Math.random() > 0.35 ? "love" : "q";
-        setPetVisual(nextMode, 2500);
-        showToast(nextMode === "q" ? "Котёнок задаёт вопрос дня ✨" : "Котёнок мурлычет ♥");
+        const r = petWidget.getBoundingClientRect();
+        popHeart(r.left + r.width / 2, r.top + 10);
+        setPetState(Math.random() > 0.4 ? "love" : "q", 2400);
+        showToast("Котёнок откликнулся ♥");
       } else {
-        sleepTimeout = setTimeout(() => {
-          setPetVisual("sleep");
-        }, 2800);
+        sleepTimer = setTimeout(() => setPetState("sleep"), 2600);
       }
     }
 
-    petWidget.addEventListener("pointerup", finishPetPointer);
-    petWidget.addEventListener("pointercancel", finishPetPointer);
-    setPetVisual("sleep");
+    petWidget.addEventListener("pointerup", finishPetGesture);
+    petWidget.addEventListener("pointercancel", finishPetGesture);
+    setPetState("sleep");
 
-    /* Круговой счётчик: цифры всегда стоят вертикально */
+    /* Круговой счётчик: цифры всегда стоят вертикально, жест не закрывает окно */
     const wheelWrap = document.getElementById("wheelWrap");
     const wheelDisc = document.getElementById("wheelDisc");
     const wheelMain = document.getElementById("wheelMain");
     const wheelSub = document.getElementById("wheelSub");
 
-    const wheelItems = [
+    const wheelSlices = [
       { label: "14 Сек", sub: "0 Лет • 7 Мес" },
       { label: "25 Мин", sub: "онлайн вместе" },
       { label: "6 Час",  sub: "сегодня" },
@@ -1026,296 +1181,427 @@
       { label: "7 Мес",  sub: "214 дней" },
       { label: "0 Лет",  sub: "с 14 мая 2026" }
     ];
-
-    const stepDeg = 360 / wheelItems.length;
+    const stepDeg = 360 / wheelSlices.length;
     const wheelRadius = 88;
     let wheelAngle = 0;
-    let wheelIndex = 0;
+    let wheelIdx = 0;
 
-    const wheelCells = wheelItems.map((it) => {
-      const div = document.createElement("div");
-      div.className = "wheel-cell";
-      div.textContent = it.label;
-      wheelDisc.appendChild(div);
-      return div;
+    const wheelNodes = wheelSlices.map((s) => {
+      const el = document.createElement("div");
+      el.className = "wheel-cell";
+      el.textContent = s.label;
+      wheelDisc.appendChild(el);
+      return el;
     });
 
-    function renderWheel(deg) {
+    function updateWheel(deg) {
       wheelAngle = deg;
       wheelDisc.style.transform = `rotate(${wheelAngle}deg)`;
-
       const norm = (((-wheelAngle) % 360) + 360) % 360;
-      wheelIndex = Math.round(norm / stepDeg) % wheelItems.length;
-      wheelMain.textContent = wheelItems[wheelIndex].label;
-      wheelSub.textContent = wheelItems[wheelIndex].sub;
+      wheelIdx = Math.round(norm / stepDeg) % wheelSlices.length;
+      wheelMain.textContent = wheelSlices[wheelIdx].label;
+      wheelSub.textContent = wheelSlices[wheelIdx].sub;
 
-      wheelCells.forEach((cell, idx) => {
+      wheelNodes.forEach((node, idx) => {
         const slot = idx * stepDeg;
         const counter = -(slot + wheelAngle);
-        cell.style.transform = `
+        node.style.transform = `
           translate(-50%, -50%)
           rotate(${slot}deg)
           translateY(-${wheelRadius}px)
           rotate(${counter}deg)
         `;
-        cell.classList.toggle("active", idx === wheelIndex);
+        node.classList.toggle("active", idx === wheelIdx);
       });
     }
-
-    renderWheel(0);
+    updateWheel(0);
 
     let draggingWheel = false;
-    let wheelStartPtr = 0;
-    let wheelStartDeg = 0;
+    let wheelPtrStart = 0;
+    let wheelAngleStart = 0;
 
-    function pointerAngle(x, y) {
+    function calcPointerAngle(cx, cy) {
       const r = wheelDisc.getBoundingClientRect();
-      return (Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180) / Math.PI;
+      return (Math.atan2(cy - (r.top + r.height / 2), cx - (r.left + r.width / 2)) * 180) / Math.PI;
     }
 
     wheelWrap.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       draggingWheel = true;
-      wheelStartPtr = pointerAngle(e.clientX, e.clientY);
-      wheelStartDeg = wheelAngle;
+      wheelPtrStart = calcPointerAngle(e.clientX, e.clientY);
+      wheelAngleStart = wheelAngle;
       wheelDisc.classList.add("dragging");
-      wheelWrap.setPointerCapture?.(e.pointerId);
-    });
+      try { wheelWrap.setPointerCapture(e.pointerId); } catch (_) {}
+    }, { passive: false });
 
     wheelWrap.addEventListener("pointermove", (e) => {
       if (!draggingWheel) return;
-      let diff = pointerAngle(e.clientX, e.clientY) - wheelStartPtr;
-      if (diff > 180) diff -= 360;
-      if (diff < -180) diff += 360;
-      renderWheel(wheelStartDeg + diff);
-    });
+      e.preventDefault();
+      let d = calcPointerAngle(e.clientX, e.clientY) - wheelPtrStart;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      updateWheel(wheelAngleStart + d);
+    }, { passive: false });
 
-    function endWheelDrag() {
+    function finishWheelGesture(e) {
       if (!draggingWheel) return;
       draggingWheel = false;
       wheelDisc.classList.remove("dragging");
-      const target = -wheelIndex * stepDeg;
+      try { wheelWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+      const target = -wheelIdx * stepDeg;
       const diff = (((target - wheelAngle + 180) % 360) + 360) % 360 - 180;
-      renderWheel(wheelAngle + diff);
+      updateWheel(wheelAngle + diff);
     }
 
-    wheelWrap.addEventListener("pointerup", endWheelDrag);
-    wheelWrap.addEventListener("pointercancel", endWheelDrag);
+    wheelWrap.addEventListener("pointerup", finishWheelGesture);
+    wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация по вкладкам */
-    const navItems = document.querySelectorAll(".nav-item[data-pane]");
+    /* Навигация */
+    const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
-
-    function openPane(name) {
-      navItems.forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
+    function switchPane(name) {
+      navButtons.forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
       panes.forEach((p) => p.classList.toggle("active", p.id === `pane-${name}`));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    navButtons.forEach((b) => b.addEventListener("click", () => switchPane(b.dataset.pane)));
 
-    navItems.forEach((b) => b.addEventListener("click", () => openPane(b.dataset.pane)));
+    /* Заполнение сердец цветами настроений за день */
+    function fillMoodHeart(gradId, moodIds) {
+      const gradEl = document.getElementById(gradId);
+      if (!gradEl) return;
+      const colors = (moodIds && moodIds.length ? moodIds : ["tender"]).map((id) => {
+        const found = MOOD_PALETTE.find((m) => m.id === id);
+        return found ? found.color : "#ff5c8a";
+      });
 
-    /* Копилка, моменты и вопросы дня */
-    const vaultEntriesEl = document.getElementById("vaultEntries");
-    const vaultCountLabel = document.getElementById("vaultCountLabel");
-    let vaultOpen = false;
+      if (colors.length === 1) {
+        gradEl.innerHTML = `
+          <stop offset="0%" stop-color="${colors[0]}" />
+          <stop offset="100%" stop-color="${colors[0]}" />
+        `;
+      } else {
+        const step = 100 / colors.length;
+        gradEl.innerHTML = colors
+          .map((c, i) => {
+            const a = Math.round(i * step);
+            const b = Math.round((i + 1) * step);
+            return `<stop offset="${a}%" stop-color="${c}" /><stop offset="${b}%" stop-color="${c}" />`;
+          })
+          .join("");
+      }
+    }
 
+    function applyMoodToUser(moodObj, target = "me") {
+      const list = target === "me" ? pair.myMoodsToday : pair.partnerMoodsToday;
+      if (list.length === 1 && list[0] === moodObj.id) {
+        showToast("За весь день сердце остаётся одним цветом выбранного настроения");
+      } else {
+        list.push(moodObj.id);
+        if (list.length > 6) list.shift();
+        showToast(`Настроение «${moodObj.label}» добавлено в сердце`);
+      }
+      saveAll();
+      renderAll();
+    }
+
+    const moodChipsWrap = document.getElementById("moodChips");
+    MOOD_PALETTE.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.className = "mood-chip";
+      btn.textContent = m.label;
+      btn.style.borderColor = m.color;
+      btn.addEventListener("click", () => applyMoodToUser(m, "me"));
+      moodChipsWrap.appendChild(btn);
+    });
+
+    /* Свидание: замок при расстоянии, открыто при встрече */
+    const dateCard = document.getElementById("dateCard");
+    const moodCard = document.getElementById("moodCard");
+
+    function renderDateCard() {
+      const lockEl = document.getElementById("dateLockStatus");
+      const partnerLine = document.getElementById("datePartnerLine");
+      const labelTarget = pair.partnerSign || pair.partnerName || "партнёр";
+      if (!pair.togetherMode) {
+        lockEl.textContent = "🔒 Сейчас вы не рядом — функция недоступна";
+        partnerLine.textContent = `Когда встретитесь и нажмёте «Мы встретились», ${labelTarget} сможет получить приглашение без отказа.`;
+      } else {
+        lockEl.textContent = "🔓 Мы уже рядом — функция свидания открыта";
+        partnerLine.textContent = `${labelTarget} (${pair.partnerName}) рядом и не сможет отказаться от свидания ♥`;
+      }
+    }
+
+    document.getElementById("btnMood").addEventListener("click", () => {
+      moodCard.style.display = moodCard.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("closeMoodCardBtn").addEventListener("click", () => {
+      moodCard.style.display = "none";
+    });
+
+    document.getElementById("btnDate").addEventListener("click", () => {
+      renderDateCard();
+      dateCard.style.display = "block";
+    });
+    document.getElementById("closeDateCardBtn").addEventListener("click", () => {
+      dateCard.style.display = "none";
+    });
+
+    document.getElementById("inviteDateBtn").addEventListener("click", () => {
+      const targetName = pair.partnerSign || pair.partnerName || "партнёр";
+      if (!pair.togetherMode) {
+        showToast(`🔒 Сейчас вы не рядом — функция недоступна. Позвать ${targetName} можно, когда встретитесь`);
+        return;
+      }
+      showToast(`🥂 Приглашение на свидание отправлено: ${targetName} не сможет отказаться ♥`);
+    });
+
+    document.getElementById("btnNear").addEventListener("click", () => switchPane("near"));
+
+    /* Объединённый вопрос дня -> копилка на полгода */
+    const questions = [
+      "Какой фильм или сериал посмотрим следующим и какие слова поддержки важнее всего сейчас?",
+      "Какой самый тёплый момент у нас был за последний месяц?",
+      "Куда бы ты хотел(а) поехать вдвоём в ближайшие выходные?"
+    ];
+    let qIdx = 0;
+
+    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+      qIdx = (qIdx + 1) % questions.length;
+      document.getElementById("dailyQuestionText").textContent = questions[qIdx];
+      showToast("Новый вопрос дня");
+    });
+
+    document.getElementById("saveDailyAnswerBtn").addEventListener("click", () => {
+      const inp = document.getElementById("dailyAnswerInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const now = Date.now();
+      const halfYearMs = 182 * 24 * 60 * 60 * 1000;
+      pair.vaultItems.unshift({
+        id: String(now),
+        question: document.getElementById("dailyQuestionText").textContent,
+        answer: val,
+        createdAt: now,
+        unlockAt: now + halfYearMs
+      });
+      inp.value = "";
+      saveAll();
+      renderVault();
+      showToast("Сохранено в копилку — откроется через полгода");
+    });
+
+    let vaultExpanded = false;
     function renderVault() {
-      vaultCountLabel.textContent = `${vaultOpen ? "📂" : "🔒"} В копилке записей: ${saved.vaultEntries.length}`;
-      vaultEntriesEl.innerHTML = saved.vaultEntries
-        .map((item) => `<div class="mini-box"><strong>${item.title}</strong><div class="muted" style="margin-top:4px;color:var(--text);">${item.body}</div></div>`)
+      const listEl = document.getElementById("vaultList");
+      const now = Date.now();
+      listEl.innerHTML = pair.vaultItems
+        .map((item) => {
+          const unlocked = profile.isAdmin || now >= item.unlockAt;
+          const daysLeft = Math.max(1, Math.ceil((item.unlockAt - now) / (24 * 60 * 60 * 1000)));
+          if (!vaultExpanded) {
+            return `<div class="mini-box"><strong>${item.question}</strong><div class="muted" style="margin-top:4px;">${unlocked ? "Открыто" : `🔒 Закрыто до открытия через ${daysLeft} дн. (полгода)`}</div></div>`;
+          }
+          if (!unlocked) {
+            return `<div class="mini-box"><strong>${item.question}</strong><div class="muted" style="margin-top:4px;">🔒 Запечатано на полгода — откроется через ${daysLeft} дн.</div></div>`;
+          }
+          return `<div class="mini-box"><strong>${item.question}</strong><div style="margin-top:6px;color:var(--accent-soft);font-weight:700;">${item.answer}</div></div>`;
+        })
         .join("");
     }
-    renderVault();
 
     document.getElementById("toggleVaultBtn").addEventListener("click", () => {
-      vaultOpen = !vaultOpen;
-      document.getElementById("toggleVaultBtn").textContent = vaultOpen ? "Скрыть" : "Открыть";
-      vaultEntriesEl.style.display = vaultOpen ? "flex" : "none";
+      vaultExpanded = !vaultExpanded;
+      document.getElementById("toggleVaultBtn").textContent = vaultExpanded ? "Скрыть" : "Открыть";
       renderVault();
     });
 
-    document.getElementById("openVaultLink").addEventListener("click", () => {
-      vaultOpen = true;
-      document.getElementById("toggleVaultBtn").textContent = "Скрыть";
-      vaultEntriesEl.style.display = "flex";
-      renderVault();
-      openPane("vault");
-    });
-
-    const prompts = [
-      "Какие слова поддержки сейчас важнее всего сказать друг другу?",
-      "Какой тёплый момент за неделю запомнился сильнее всего?",
-      "Что сделает сегодняшний вечер уютнее?"
-    ];
-    let promptIdx = 0;
-
-    document.getElementById("nextPromptBtn").addEventListener("click", () => {
-      promptIdx = (promptIdx + 1) % prompts.length;
-      document.getElementById("momentPromptText").textContent = prompts[promptIdx];
-      showToast("Новый вариант вопроса");
-    });
-
-    document.getElementById("saveMomentBtn").addEventListener("click", () => {
-      const inp = document.getElementById("momentInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      saved.vaultEntries.unshift({ title: "Момент дня · 14 дек. 2026 г. — Поддержка на сегодня", body: val });
-      inp.value = "";
-      persistSaved();
-      renderVault();
-      showToast("Момент дня сохранён в копилку");
-    });
-
-    document.getElementById("saveQuestionBtn").addEventListener("click", () => {
-      const inp = document.getElementById("questionInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      saved.vaultEntries.unshift({ title: "Вопрос дня · 14 дек. 2026 г.", body: val });
-      inp.value = "";
-      persistSaved();
-      renderVault();
-      showToast("Ответ сохранён в копилку");
-    });
-
-    /* Окно «Я скучаю» */
+    /* Модалка «Я скучаю» */
     const missModal = document.getElementById("missModal");
-    const missSeriesLabel = document.getElementById("missSeriesLabel");
-    const todayYouNum = document.getElementById("todayYouNum");
-    const todayPairNum = document.getElementById("todayPairNum");
-    let seriesCount = 0;
-
-    function syncMissCounters() {
-      todayYouNum.textContent = String(saved.todayYou);
-      todayPairNum.textContent = String(saved.todayPair);
-    }
-    syncMissCounters();
+    let missBatch = 0;
 
     document.getElementById("openMissBtn").addEventListener("click", () => {
-      seriesCount = 0;
-      missSeriesLabel.textContent = "В этой серии: 0 ♥";
+      missBatch = 0;
+      document.getElementById("missSeriesText").textContent = "В этой серии: 0 ♥";
       missModal.classList.add("open");
     });
 
-    document.getElementById("laterBtn").addEventListener("click", () => {
-      showToast("Напоминание отложено");
-    });
+    document.getElementById("laterBtn").addEventListener("click", () => showToast("Напоминание отложено"));
 
     document.getElementById("missHeartBtn").addEventListener("click", (e) => {
-      seriesCount += 1;
-      saved.todayYou += 1;
-      persistSaved();
-      missSeriesLabel.textContent = `В этой серии: ${seriesCount} ♥`;
-      syncMissCounters();
-      spawnHeartAt(e.clientX, e.clientY, "♥");
-      setPetVisual("love", 2200);
+      missBatch += 1;
+      pair.todayYou += 1;
+      saveAll();
+      document.getElementById("missSeriesText").textContent = `В этой серии: ${missBatch} ♥`;
+      document.getElementById("missYouNum").textContent = String(pair.todayYou);
+      popHeart(e.clientX, e.clientY);
+      setPetState("love", 2200);
     });
 
     document.getElementById("closeMissBtn").addEventListener("click", () => {
       missModal.classList.remove("open");
-      if (seriesCount > 0) {
-        showToast(`Скучаю x${seriesCount}`);
-      }
+      if (missBatch > 0) showToast(`Отправлено паре: Скучаю x${missBatch}`);
     });
 
-    document.getElementById("thinkOfYouBtn").addEventListener("click", () => {
-      missModal.classList.remove("open");
-      showToast("Уведомление: Думаю о тебе ♥");
-    });
-
-    document.getElementById("wantHugBtn").addEventListener("click", () => {
-      missModal.classList.remove("open");
-      showToast("Уведомление: Хочу обнять 🫂");
-    });
-
-    document.getElementById("sendWishBtn").addEventListener("click", () => {
-      const w = document.getElementById("wishInput").value.trim() || "Тёплое желание";
-      document.getElementById("wishInput").value = "";
-      missModal.classList.remove("open");
-      showToast(`Уведомление: ${w}`);
-    });
-
-    /* Быстрые плитки, локации и настройки */
-    const myLocInput = document.getElementById("myLocInput");
-    const partnerLocInput = document.getElementById("partnerLocInput");
-    const partnerNickInput = document.getElementById("partnerNickInput");
-
-    myLocInput.value = saved.myLoc;
-    partnerLocInput.value = saved.partnerLoc;
-    partnerNickInput.value = saved.partnerNick;
-
-    function syncMeetStatus() {
-      document.getElementById("nearStatusTitle").textContent = saved.togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
-      document.getElementById("nearStatusDesc").textContent = saved.togetherMode
-        ? `Сейчас рядом с ${partnerLocInput.value || "партнёром"}. Нажми «Снова на расстоянии», если разъехались.`
-        : `Расстояние до ${partnerLocInput.value || "партнёра"}: примерно 2200 км.`;
-      document.getElementById("settingMeetSub").textContent = saved.togetherMode ? "Встретились" : "На расстоянии";
+    /* Рядом и геолокация */
+    function toggleMeetStatus() {
+      pair.togetherMode = !pair.togetherMode;
+      saveAll();
+      renderAll();
+      showToast(pair.togetherMode ? "Отмечено: Мы встретились" : "Отмечено: Мы на расстоянии");
     }
-    syncMeetStatus();
 
-    document.getElementById("tileMood").addEventListener("click", () => showToast("Настроение сегодня: Радостно ✨"));
-    document.getElementById("tileDate").addEventListener("click", () => showToast("Уведомление: Приглашение на свидание 🥂"));
-    document.getElementById("tileNear").addEventListener("click", () => openPane("near"));
-
-    document.getElementById("metToggleBtn").addEventListener("click", () => {
-      saved.togetherMode = !saved.togetherMode;
-      persistSaved();
-      syncMeetStatus();
-      showToast(saved.togetherMode ? "Отчёт встречи запущен" : "Снова режим расстояния");
-    });
-
-    document.getElementById("switchMeetBtn").addEventListener("click", () => {
-      saved.togetherMode = !saved.togetherMode;
-      persistSaved();
-      syncMeetStatus();
-      showToast(saved.togetherMode ? "Встретились" : "На расстоянии");
-    });
-
-    document.getElementById("geoBtn").addEventListener("click", () => {
+    document.getElementById("nearToggleMeetBtn").addEventListener("click", toggleMeetStatus);
+    document.getElementById("nearGeoBtn").addEventListener("click", () => {
       if (!navigator.geolocation) {
-        showToast("Геолокация недоступна на устройстве");
+        showToast("Геолокация недоступна");
         return;
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          saved.myLoc = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
-          myLocInput.value = saved.myLoc;
-          persistSaved();
-          showToast("Локации сохранены");
+          pair.myLoc = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+          saveAll();
+          renderAll();
+          showToast("Геолокация обновлена");
         },
-        () => showToast("Доступ к геолокации не выдан")
+        () => showToast("Геолокация не разрешена")
       );
     });
 
     document.getElementById("saveLocBtn").addEventListener("click", () => {
-      saved.myLoc = myLocInput.value.trim() || defaultSaved.myLoc;
-      saved.partnerLoc = partnerLocInput.value.trim() || defaultSaved.partnerLoc;
-      persistSaved();
-      syncMeetStatus();
-      showToast("Локации сохранены");
+      pair.myLoc = document.getElementById("myLocInput").value.trim() || pair.myLoc;
+      pair.partnerLoc = document.getElementById("partnerLocInput").value.trim() || pair.partnerLoc;
+      saveAll();
+      renderAll();
+      showToast("Локации обоих аккаунтов синхронизированы");
     });
 
-    document.getElementById("copyCodeBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText?.("LV-2688");
-      showToast("Код LV-2688 скопирован");
+    /* Настройки пары, профиль и сброс */
+    document.getElementById("copyPairCodeBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText?.(pair.pairCode);
+      showToast(`Код ${pair.pairCode} скопирован`);
     });
 
-    document.getElementById("linkCodeBtn").addEventListener("click", () => {
-      showToast("Статус пары обновлён");
+    document.getElementById("rebindTgBtn").addEventListener("click", () => {
+      profile.registeredViaTg = true;
+      if (tgUser?.first_name) profile.firstName = tgUser.first_name;
+      if (tgUser?.username) profile.username = `@${tgUser.username}`;
+      if (tgUser?.id) profile.tgId = String(tgUser.id);
+      saveAll();
+      renderAll();
+      showToast(`Профиль Telegram активен: ${profile.firstName}`);
     });
 
-    document.getElementById("returnCatBtn").addEventListener("click", () => {
-      returnPetToCorner();
-      showToast("Котёнок вернулся в угол");
+    document.getElementById("cycleRelStatusBtn").addEventListener("click", () => {
+      const idx = REL_STATUSES.indexOf(pair.relStatus);
+      pair.relStatus = REL_STATUSES[(idx + 1) % REL_STATUSES.length];
+      saveAll();
+      renderAll();
+      showToast(`Статус отношений: ${pair.relStatus}`);
     });
 
-    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      saved.partnerNick = partnerNickInput.value.trim() || defaultSaved.partnerNick;
-      saved.myLoc = myLocInput.value.trim() || saved.myLoc;
-      saved.partnerLoc = partnerLocInput.value.trim() || saved.partnerLoc;
-      persistSaved();
-      syncMeetStatus();
-      showToast("Настройки сохранены");
-      openPane("home");
+    document.getElementById("savePairSettingsBtn").addEventListener("click", () => {
+      pair.relStartDate = document.getElementById("relStartInput").value || pair.relStartDate;
+      pair.meetStartDate = document.getElementById("meetStartInput").value || pair.meetStartDate;
+      pair.partnerSign = document.getElementById("partnerSignInput").value.trim() || pair.partnerSign;
+      pair.partnerName = document.getElementById("partnerNameInput").value.trim() || pair.partnerName;
+      pair.myBday = document.getElementById("myBdayInput").value || pair.myBday;
+      pair.partnerBday = document.getElementById("partnerBdayInput").value || pair.partnerBday;
+      saveAll();
+      renderAll();
+      showToast("Настройки пары сохранены и синхронизированы");
     });
+
+    document.getElementById("resetNormalBtn").addEventListener("click", () => {
+      pair = { ...defaultPairState, vaultItems: [...defaultPairState.vaultItems], myMoodsToday: [], partnerMoodsToday: [] };
+      saveAll();
+      renderAll();
+      showToast("Данные приложения сброшены");
+    });
+
+    /* Переключение на Админа для теста */
+    const adminBtn = document.getElementById("adminToggleBtn");
+    adminBtn.addEventListener("click", () => {
+      profile.isAdmin = !profile.isAdmin;
+      saveAll();
+      renderAll();
+      showToast(profile.isAdmin ? "Включён режим Админа для теста" : "Возвращён обычный режим");
+    });
+
+    document.getElementById("adminToggleMeetBtn").addEventListener("click", toggleMeetStatus);
+    document.getElementById("adminUnlockVaultBtn").addEventListener("click", () => {
+      vaultExpanded = true;
+      document.getElementById("toggleVaultBtn").textContent = "Скрыть";
+      renderVault();
+      showToast("Админ-тест: копилка открыта");
+    });
+    document.getElementById("adminSimPartnerMoodBtn").addEventListener("click", () => {
+      const randMood = MOOD_PALETTE[Math.floor(Math.random() * MOOD_PALETTE.length)];
+      applyMoodToUser(randMood, "partner");
+    });
+    document.getElementById("adminSimPartnerMissBtn").addEventListener("click", () => {
+      pair.todayPair += 1;
+      saveAll();
+      renderAll();
+      showToast(`Админ-тест: ${pair.partnerName} отправил «Скучаю» ♥`);
+    });
+
+    function renderAll() {
+      document.getElementById("pillStatusBadge").textContent = pair.relStatus;
+      document.getElementById("relStatusVal").textContent = pair.relStatus;
+      document.getElementById("relDateLine").textContent = `Дата начала отношений: ${pair.relStartDate}`;
+      document.getElementById("meetSinceLine").textContent = `Знакомы с: ${pair.meetStartDate}`;
+
+      const myInitial = (profile.firstName || "Я").slice(0, 1).toUpperCase();
+      const partnerInitial = (pair.partnerName || "П").slice(0, 1).toUpperCase();
+      document.getElementById("myAvatarBox").textContent = myInitial;
+      document.getElementById("partnerAvatarBox").textContent = partnerInitial;
+      document.getElementById("myAvatarLabel").textContent = profile.firstName;
+      document.getElementById("partnerAvatarLabel").textContent = pair.partnerName;
+      document.getElementById("myHeartLabel").textContent = profile.firstName;
+      document.getElementById("partnerHeartLabel").textContent = pair.partnerName;
+
+      fillMoodHeart("myHeartGrad", pair.myMoodsToday);
+      fillMoodHeart("partnerHeartGrad", pair.partnerMoodsToday);
+
+      document.getElementById("myMoodListText").textContent = pair.myMoodsToday.length
+        ? pair.myMoodsToday.map((id) => MOOD_PALETTE.find((m) => m.id === id)?.label || id).join(" · ")
+        : "Пока нет отметок";
+      document.getElementById("partnerMoodListText").textContent = pair.partnerMoodsToday.length
+        ? pair.partnerMoodsToday.map((id) => MOOD_PALETTE.find((m) => m.id === id)?.label || id).join(" · ")
+        : "Пока нет отметок";
+
+      document.getElementById("nearTitle").textContent = pair.togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
+      document.getElementById("nearDistText").textContent = pair.togetherMode
+        ? `Сейчас рядом • Локация партнёра: ${pair.partnerLoc}`
+        : `Расстояние до геолокации партнёра (${pair.partnerLoc}): ${pair.distanceKm} км (моя: ${pair.myLoc})`;
+
+      document.getElementById("myLocInput").value = pair.myLoc;
+      document.getElementById("partnerLocInput").value = pair.partnerLoc;
+      document.getElementById("relStartInput").value = pair.relStartDate;
+      document.getElementById("meetStartInput").value = pair.meetStartDate;
+      document.getElementById("partnerSignInput").value = pair.partnerSign;
+      document.getElementById("partnerNameInput").value = pair.partnerName;
+      document.getElementById("myBdayInput").value = pair.myBday;
+      document.getElementById("partnerBdayInput").value = pair.partnerBday;
+
+      document.getElementById("missYouNum").textContent = String(pair.todayYou);
+      document.getElementById("missPairNum").textContent = String(pair.todayPair);
+
+      document.getElementById("profileNameTitle").textContent = `${profile.firstName} (Telegram)`;
+      document.getElementById("profileMetaSub").textContent = `${profile.username} • ID: ${profile.tgId}`;
+      document.getElementById("profileRoleBadge").textContent = profile.isAdmin ? "Админ-тест" : "Обычная версия";
+
+      adminBtn.textContent = profile.isAdmin ? "Режим: Админ" : "Режим: Обычный";
+      adminBtn.classList.toggle("admin-on", profile.isAdmin);
+      document.getElementById("adminCard").style.display = profile.isAdmin ? "block" : "none";
+
+      renderDateCard();
+      renderVault();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
