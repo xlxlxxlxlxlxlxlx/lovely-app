@@ -8,17 +8,20 @@
   <style>
     :root {
       --bg: #110d15;
-      --bg-grad: #241528;
-      --surface: rgba(34, 24, 42, 0.88);
-      --surface-strong: #2a1d35;
-      --border: rgba(255, 182, 206, 0.16);
+      --bg-grad: #25142b;
+      --surface: rgba(34, 22, 43, 0.9);
+      --surface-2: #2b1c38;
+      --surface-3: #362246;
+      --border: rgba(255, 143, 171, 0.2);
       --accent: #ff5c8a;
       --accent-2: #ff8fab;
-      --accent-glow: rgba(255, 92, 138, 0.28);
-      --text: #fff6f9;
-      --muted: #bba5b4;
+      --accent-glow: rgba(255, 92, 138, 0.32);
+      --violet: #b565ff;
+      --text: #fff6fa;
+      --muted: #bfa8bc;
       --radius-lg: 24px;
       --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
     * {
@@ -38,228 +41,279 @@
       overflow-x: hidden;
     }
 
+    /* ================= ПЛАВНАЯ ЗАСТАВКА ================= */
     .splash-screen {
       position: fixed;
       inset: 0;
-      z-index: 1000;
+      z-index: 1200;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      background: radial-gradient(circle at 50% 35%, #2f1830 0%, #110d15 78%);
+      gap: 12px;
+      background: radial-gradient(circle at 50% 35%, #321836 0%, #110d15 80%);
       clip-path: circle(150% at 50% 50%);
+      opacity: 1;
       transition:
-        clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.6s ease 0.25s;
+        clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
     }
 
     .splash-screen.is-leaving {
-      clip-path: path("M 50% 80% C 22% 60%, 12% 37%, 27% 24% C 37% 16%, 46% 22%, 50% 30% C 54% 22%, 63% 16%, 73% 24% C 88% 37%, 78% 60%, 50% 80% Z");
+      clip-path: path("M 50% 80% C 24% 61%, 15% 39%, 29% 26% C 38% 18%, 46% 24%, 50% 31% C 54% 24%, 62% 18%, 71% 26% C 85% 39%, 76% 61%, 50% 80% Z");
       opacity: 0;
       pointer-events: none;
     }
 
-    .splash-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+    .splash-logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
       color: var(--text);
+      text-shadow: 0 0 22px var(--accent-glow);
     }
 
-    .splash-sub {
+    .splash-hint {
       font-size: 13px;
       color: var(--muted);
     }
 
-    .cat-stage {
+    /* ================= КОТИК: АКТИВНЫЙ, ПЕРЕТАСКИВАЕМЫЙ И СПЯЩИЙ ================= */
+    .cat-box {
       position: relative;
-      width: 196px;
-      height: 196px;
       display: grid;
       place-items: center;
-      cursor: pointer;
-      touch-action: manipulation;
+      cursor: grab;
+      touch-action: none;
     }
 
-    .cat-stage--hero {
-      width: 176px;
-      height: 176px;
-      margin: 4px auto 0;
+    .cat-box:active {
+      cursor: grabbing;
     }
 
-    .cat-halo {
+    .cat-box--splash {
+      width: 196px;
+      height: 196px;
+    }
+
+    .cat-box--sleeper {
+      width: 152px;
+      height: 132px;
+      margin: 8px auto 4px;
+    }
+
+    .cat-box--pet {
+      width: 164px;
+      height: 156px;
+      margin: 6px auto;
+    }
+
+    .cat-glow {
       position: absolute;
-      width: 146px;
-      height: 146px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.24) 0%, rgba(255, 92, 138, 0) 72%);
-      animation: haloPulse 3s ease-in-out infinite;
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.25), rgba(181, 101, 255, 0.08) 55%, transparent 75%);
       pointer-events: none;
+      transition: transform 0.6s ease, opacity 0.6s ease;
     }
 
-    .cat-sprite {
+    .cat-img {
       position: relative;
       z-index: 2;
       width: 100%;
       height: 100%;
       object-fit: contain;
       transform-origin: 50% 88%;
-      animation: catEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-                 catIdle 2.8s ease-in-out 0.7s infinite;
-      will-change: transform;
+      animation: catAwakeIdle 3.2s ease-in-out infinite;
+      transition: filter 0.5s ease;
     }
 
-    .cat-stage.is-tapped .cat-sprite {
-      animation: catTapBounce 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Когда котика не трогают — лежит и спит */
+    .cat-box.is-sleeping .cat-img {
+      animation: catSleepBreath 4.2s ease-in-out infinite;
+      filter: brightness(0.9) saturate(0.92);
     }
 
-    @keyframes catEnter {
-      0% { opacity: 0; transform: translateY(16px) scale(0.88); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    .cat-box.is-sleeping .cat-glow {
+      transform: scale(0.86);
+      opacity: 0.55;
     }
 
-    @keyframes catIdle {
-      0%, 100% { transform: translateY(0) rotate(-1.4deg) scale(1); }
-      50% { transform: translateY(-6px) rotate(1.4deg) scale(1.02); }
+    .cat-box.is-bouncing .cat-img {
+      animation: catTapHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    @keyframes catTapBounce {
-      0%   { transform: scale(1, 1) translateY(0) rotate(0deg); }
-      24%  { transform: scale(1.11, 0.89) translateY(5px) rotate(-2deg); }
-      54%  { transform: scale(0.95, 1.07) translateY(-11px) rotate(3deg); }
-      78%  { transform: scale(1.03, 0.98) translateY(0) rotate(-1.5deg); }
+    .zzz-badge {
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      z-index: 4;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .cat-box.is-sleeping .zzz-badge {
+      opacity: 1;
+      animation: zzzFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes catAwakeIdle {
+      0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
+      50%      { transform: translateY(-5px) rotate(1.2deg) scale(1.02); }
+    }
+
+    @keyframes catSleepBreath {
+      0%, 100% { transform: translateY(4px) scale(1, 0.96) rotate(-2deg); }
+      50%      { transform: translateY(6px) scale(1.03, 0.93) rotate(-1deg); }
+    }
+
+    @keyframes catTapHop {
+      0%   { transform: scale(1, 1) translateY(0); }
+      25%  { transform: scale(1.12, 0.88) translateY(4px); }
+      55%  { transform: scale(0.95, 1.08) translateY(-10px) rotate(3deg); }
+      80%  { transform: scale(1.02, 0.98) translateY(0) rotate(-1deg); }
       100% { transform: scale(1, 1) translateY(0) rotate(0deg); }
     }
 
-    @keyframes haloPulse {
-      0%, 100% { transform: scale(0.96); opacity: 0.75; }
-      50%      { transform: scale(1.08); opacity: 1; }
+    @keyframes zzzFloat {
+      0%, 100% { transform: translateY(2px); opacity: 0.55; }
+      50%      { transform: translateY(-6px); opacity: 1; }
     }
 
-    .floating-heart {
+    .pop-heart {
       position: absolute;
-      z-index: 5;
-      font-size: 20px;
+      z-index: 6;
+      font-size: 19px;
       color: var(--accent);
       pointer-events: none;
       text-shadow: 0 4px 12px var(--accent-glow);
-      animation: heartFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popHeartAnim 0.85s ease-out forwards;
     }
 
-    @keyframes heartFloat {
-      0% { opacity: 0; transform: translate(var(--hx, 0px), 8px) scale(0.55) rotate(-8deg); }
-      25% { opacity: 1; transform: translate(var(--hx, 0px), -8px) scale(1.15) rotate(6deg); }
-      100% { opacity: 0; transform: translate(calc(var(--hx, 0px) * 1.4), -48px) scale(0.85) rotate(-4deg); }
+    @keyframes popHeartAnim {
+      0%   { opacity: 0; transform: translate(0, 6px) scale(0.6); }
+      25%  { opacity: 1; transform: translate(0, -8px) scale(1.15); }
+      100% { opacity: 0; transform: translate(0, -42px) scale(0.9); }
     }
 
-    .app-shell {
+    /* ================= ОСНОВНОЙ КАРКАС ================= */
+    .app-wrap {
       max-width: 440px;
       margin: 0 auto;
-      padding: 16px 16px 96px;
+      padding: 12px 14px 96px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 2px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
+    .days-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      font-size: 20px;
-      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+    .day-pill {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .day-pill strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .day-pill.is-today {
+      background: linear-gradient(135deg, rgba(255, 92, 138, 0.28), rgba(181, 101, 255, 0.2));
+      border: 1px solid rgba(255, 143, 171, 0.45);
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 16px;
       backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .card-title {
-      margin: 0 0 4px;
+      margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 750;
     }
 
     .card-sub {
-      margin: 0;
-      font-size: 13px;
+      margin: 4px 0 0;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .tab-panel {
+    .tab-pane {
       display: none;
       flex-direction: column;
-      gap: 14px;
-      animation: panelFade 0.28s ease;
+      gap: 12px;
+      animation: paneIn 0.26s ease;
     }
 
-    .tab-panel.is-active {
+    .tab-pane.is-active {
       display: flex;
     }
 
-    @keyframes panelFade {
+    @keyframes paneIn {
       from { opacity: 0; transform: translateY(6px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
+    /* ================= КНОПКИ ================= */
     .btn {
-      position: relative;
       appearance: none;
       border: 1px solid var(--border);
-      background: var(--surface-strong);
+      background: var(--surface-2);
       color: var(--text);
       border-radius: var(--radius-md);
-      padding: 13px 16px;
-      font-size: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
       font-weight: 650;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      touch-action: manipulation;
-      transition:
-        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        box-shadow 0.18s ease,
-        filter 0.14s ease;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, filter 0.14s ease;
     }
 
     .btn--primary {
-      width: 100%;
       background: linear-gradient(135deg, var(--accent), #ff759c);
       border-color: transparent;
       color: #fff;
-      font-size: 15px;
-      box-shadow: 0 8px 22px var(--accent-glow);
+      box-shadow: 0 8px 20px var(--accent-glow);
     }
 
-    .btn--ghost {
-      padding: 9px 12px;
+    .btn--sm {
+      padding: 8px 12px;
       font-size: 12px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
     }
 
     .btn:active,
@@ -270,110 +324,73 @@
 
     .btn.is-selected {
       border-color: var(--accent);
-      background: rgba(255, 92, 138, 0.2);
-      box-shadow: 0 0 0 1px rgba(255, 92, 138, 0.35);
+      background: rgba(255, 92, 138, 0.22);
     }
 
-    .btn-row {
+    .quick-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .status-banner {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(255, 92, 138, 0.12);
-      border: 1px solid rgba(255, 92, 138, 0.25);
-      font-size: 13px;
-      color: var(--text);
-      text-align: center;
-    }
-
-    .log-list {
-      margin: 12px 0 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
 
-    .log-item {
+    .quick-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 10px 6px;
+      font-size: 11px;
+      font-weight: 650;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      font-size: 13px;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease;
     }
 
-    .log-time {
-      color: var(--muted);
-      font-size: 12px;
+    .quick-btn:active,
+    .quick-btn.is-pressed {
+      transform: scale(0.94);
+      border-color: var(--accent);
     }
 
-    /* Круглый счётчик с поддержкой перетаскивания пальцем */
-    .dial-wrap {
+    /* ================= КРУГОВОЙ ТАЙМЕР / СЧЁТЧИК (ЦИФРЫ ВСЕГДА РОВНО) ================= */
+    .ring-stage {
       position: relative;
-      width: 236px;
-      height: 236px;
-      margin: 14px auto 6px;
+      width: 244px;
+      height: 244px;
+      margin: 10px auto;
       display: grid;
       place-items: center;
       touch-action: none;
     }
 
-    .dial-pointer {
-      position: absolute;
-      top: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      width: 0;
-      height: 0;
-      border-left: 7px solid transparent;
-      border-right: 7px solid transparent;
-      border-top: 11px solid var(--accent);
-      filter: drop-shadow(0 2px 6px var(--accent-glow));
-    }
-
-    .dial-wheel {
+    .ring-wheel {
       position: relative;
-      width: 214px;
-      height: 214px;
+      width: 224px;
+      height: 224px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 138, 0.12) 0%, rgba(26, 18, 33, 0.95) 70%);
-      border: 2px solid rgba(255, 92, 138, 0.38);
-      box-shadow: 0 0 24px rgba(255, 92, 138, 0.16), inset 0 0 24px rgba(255, 92, 138, 0.14);
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.14) 0%, rgba(28, 17, 36, 0.96) 72%);
+      border: 2px solid rgba(255, 92, 138, 0.42);
+      box-shadow: 0 0 26px rgba(255, 92, 138, 0.18), inset 0 0 22px rgba(181, 101, 255, 0.14);
       transform: rotate(0deg);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: grab;
     }
 
-    .dial-wheel.is-dragging {
+    .ring-wheel.is-dragging {
       transition: none;
-      cursor: grabbing;
     }
 
-    .dial-center-badge {
+    .ring-center {
       position: absolute;
       z-index: 4;
-      width: 84px;
-      height: 84px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
-      background: var(--surface-strong);
-      border: 1px solid var(--border);
+      background: var(--surface-3);
+      border: 1px solid rgba(255, 143, 171, 0.32);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -382,178 +399,504 @@
       pointer-events: none;
     }
 
-    .dial-center-value {
-      font-size: 20px;
+    .ring-val {
+      font-size: 18px;
       font-weight: 800;
       color: var(--accent-2);
-      line-height: 1.1;
     }
 
-    .dial-center-label {
-      font-size: 10px;
+    .ring-sub {
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
     }
 
-    .dial-item {
+    .ring-node {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
+      min-width: 44px;
+      height: 36px;
+      padding: 0 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.22s ease,
-        background-color 0.22s ease;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
     }
 
-    .dial-wheel.is-dragging .dial-item {
-      transition: color 0.15s ease, background-color 0.15s ease;
+    .ring-wheel.is-dragging .ring-node {
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .dial-item.is-current {
-      color: #fff;
+    .ring-node.is-active {
       background: var(--accent);
+      color: #fff;
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
-    .bottom-nav {
+    /* ================= ЁЛКА И СПИСКИ ================= */
+    .tree-box {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(181, 101, 255, 0.1), rgba(255, 92, 138, 0.08));
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .tree-art {
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 2px;
+      margin: 6px 0;
+    }
+
+    .ornament-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .orn-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+
+    .orn-btn:active,
+    .orn-btn.is-pressed {
+      transform: scale(0.92);
+      border-color: var(--accent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .input-dark {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-dark:focus {
+      border-color: var(--accent);
+    }
+
+    /* ================= МОДАЛЬНОЕ ОКНО «Я СКУЧАЮ» ================= */
+    .miss-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(8, 5, 12, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 14px;
+    }
+
+    .miss-sheet.is-open {
+      display: flex;
+      animation: paneIn 0.22s ease;
+    }
+
+    .miss-card {
+      width: 100%;
+      max-width: 430px;
+      background: #20132b;
+      border: 1px solid rgba(255, 143, 171, 0.35);
+      border-radius: 26px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .miss-orb {
+      width: 96px;
+      height: 96px;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff759c, var(--accent));
+      box-shadow: 0 0 28px var(--accent-glow);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .miss-orb:active,
+    .miss-orb.is-pressed {
+      transform: scale(0.92);
+    }
+
+    .score-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .score-box {
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* ================= НИЖНЕЕ МЕНЮ ================= */
+    .bottom-bar {
       position: fixed;
       left: 50%;
-      bottom: 14px;
+      bottom: 12px;
       transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 412px;
-      z-index: 50;
+      width: calc(100% - 24px);
+      max-width: 416px;
+      z-index: 800;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       padding: 6px;
       border-radius: 20px;
-      background: rgba(24, 17, 31, 0.92);
+      background: rgba(23, 15, 31, 0.94);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
     }
 
-    .nav-btn {
+    .tab-btn {
       appearance: none;
       border: none;
       background: transparent;
       color: var(--muted);
       border-radius: 14px;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 650;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       cursor: pointer;
       transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
     }
 
-    .nav-btn:active,
-    .nav-btn.is-pressed {
+    .tab-btn:active,
+    .tab-btn.is-pressed {
       transform: scale(0.94);
     }
 
-    .nav-btn.is-active {
-      background: rgba(255, 92, 138, 0.2);
+    .tab-btn.is-active {
+      background: rgba(255, 92, 138, 0.22);
       color: var(--text);
+    }
+
+    .banner-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 92, 138, 0.14);
+      border: 1px solid rgba(255, 143, 171, 0.28);
+      font-size: 12px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
 
+  <!-- ПЛАВНАЯ ЗАСТАВКА -->
   <div id="splashScreen" class="splash-screen">
-    <div id="splashCat" class="cat-stage" role="button" tabindex="0" aria-label="Нажми на котика">
-      <div class="cat-halo"></div>
-      <img src="./splash-cat.gif.gif" alt="Lovely котик" class="cat-sprite" />
+    <div id="splashCat" class="cat-box cat-box--splash">
+      <div class="cat-glow"></div>
+      <span class="zzz-badge">zZz</span>
+      <img src="./splash-cat.gif.gif" alt="Lovely котик" class="cat-img" />
     </div>
-    <div class="splash-title">Lovely</div>
-    <div class="splash-sub">Нажми на котика или подожди секунду…</div>
+    <div class="splash-logo">Lovely</div>
+    <div class="splash-hint">Нажми на котика или подожди…</div>
   </div>
 
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>Lovely</span>
-      </div>
-      <button class="btn btn--ghost" data-action="replay-splash">Заставка ♥</button>
-    </header>
+  <div class="app-wrap">
+    <!-- ПОЛОСА ДНЕЙ НАВЕРХУ -->
+    <div class="days-strip">
+      <div class="day-pill">ЧТ<strong>10</strong></div>
+      <div class="day-pill">ПТ<strong>11</strong></div>
+      <div class="day-pill">СБ<strong>12</strong></div>
+      <div class="day-pill is-today">ВС<strong>13</strong></div>
+    </div>
 
-    <section id="tab-home" class="tab-panel is-active">
-      <div class="card" style="text-align: center;">
-        <h2 class="card-title">Наш уголок</h2>
-        <p class="card-sub">Погладь котика или отправь тёплый сигнал</p>
-
-        <div id="heroCat" class="cat-stage cat-stage--hero" role="button" tabindex="0" aria-label="Погладить котика">
-          <div class="cat-halo"></div>
-          <img src="./splash-cat.gif.gif" alt="Lovely котик" class="cat-sprite" />
-        </div>
-
-        <button class="btn btn--primary" data-action="send-miss">Скучаю по тебе ♥</button>
-
-        <div class="btn-row">
-          <button class="btn" data-action="send-hug">Обнять 🤍</button>
-          <button class="btn" data-action="send-kiss">Чмок ✨</button>
-        </div>
-
-        <div id="homeStatus" class="status-banner">Котик ждёт твоего нажатия</div>
-      </div>
-
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ ("МЫ") -->
+    <section id="pane-home" class="tab-pane is-active">
       <div class="card">
-        <h3 class="card-title">Последние сигналы</h3>
-        <p class="card-sub">Сохраняются в памяти приложения</p>
-        <ul id="signalLog" class="log-list"></ul>
+        <div class="card-row">
+          <div>
+            <h2 class="card-title">Напомни о себе</h2>
+            <p class="card-sub">Хватит одного сердечка для тёплого сигнала</p>
+          </div>
+          <button class="btn btn--primary btn--sm" data-action="open-miss">Я скучаю ♥</button>
+        </div>
+        <div id="homeBanner" class="banner-msg">711 дней вместе • 1 год уже ♥</div>
       </div>
-    </section>
 
-    <section id="tab-timer" class="tab-panel">
+      <!-- КРУГОВОЙ ТАЙМЕР / СЧЁТЧИК -->
       <div class="card" style="text-align: center;">
-        <h2 class="card-title">Счётчик свиданий и дней</h2>
-        <p class="card-sub">Крути круг пальцем или кнопками — цифры всегда ровно</p>
+        <h3 class="card-title">Наш счётчик</h3>
+        <p class="card-sub">Крути круг пальцем — цифры всегда вертикально</p>
 
-        <div id="dialWrap" class="dial-wrap">
-          <div class="dial-pointer"></div>
-          <div id="dialWheel" class="dial-wheel"></div>
-          <div class="dial-center-badge">
-            <span id="dialCenterVal" class="dial-center-value">01</span>
-            <span class="dial-center-label">выбрано</span>
+        <div id="homeRingStage" class="ring-stage">
+          <div id="homeRingWheel" class="ring-wheel"></div>
+          <div class="ring-center">
+            <span id="homeRingVal" class="ring-val">711 дн</span>
+            <span id="homeRingSub" class="ring-sub">1 год 11 мес</span>
           </div>
         </div>
 
-        <div class="btn-row">
-          <button class="btn" data-action="dial-prev">← Назад</button>
-          <button class="btn btn--primary" style="width: auto;" data-action="dial-next">Вперёд →</button>
+        <div class="card-row" style="justify-content: center; gap: 8px; margin-top: 6px;">
+          <button class="btn btn--sm" data-action="ring-prev">← Назад</button>
+          <button class="btn btn--sm" data-action="ring-next">Вперёд →</button>
+        </div>
+      </div>
+
+      <!-- БЫСТРЫЕ КНОПКИ -->
+      <div class="quick-grid">
+        <button class="quick-btn" data-action="go-tab" data-target="calendar"><span>🌙</span><span>Настроение</span></button>
+        <button class="quick-btn" data-action="send-gift"><span>🎁</span><span>Подарок</span></button>
+        <button class="quick-btn" data-action="send-date"><span>🥂</span><span>Свидание</span></button>
+        <button class="quick-btn" data-action="send-near"><span>📍</span><span>Рядом?</span></button>
+      </div>
+
+      <!-- СПЯЩИЙ / ОТДЫХАЮЩИЙ КОТИК -->
+      <div class="card" style="text-align: center;">
+        <h3 class="card-title">Котёнок рядом</h3>
+        <p id="sleeperHint" class="card-sub">Если не трогать, он дремлет — потяни или нажми</p>
+
+        <div id="sleeperCat" class="cat-box cat-box--sleeper is-sleeping">
+          <div class="cat-glow"></div>
+          <span class="zzz-badge">zZz</span>
+          <img src="./splash-cat.gif.gif" alt="Котёнок" class="cat-img" />
+        </div>
+      </div>
+
+      <!-- НАША ЁЛКА -->
+      <div class="card">
+        <h3 class="card-title">Наша ёлка</h3>
+        <p id="treeCounter" class="card-sub">Игрушек на ёлке: 3 • выбери украшение</p>
+        <div class="tree-box">
+          <div id="treeVisual" class="tree-art">★<br>🎄✨<br>🎀🎄🔔<br>🎁🎄❄️</div>
+          <div class="ornament-row">
+            <button class="orn-btn" data-orn="🎀">🎀</button>
+            <button class="orn-btn" data-orn="🔔">🔔</button>
+            <button class="orn-btn" data-orn="❄️">❄️</button>
+            <button class="orn-btn" data-orn="✨">✨</button>
+            <button class="orn-btn" data-orn="🍓">🍓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВОПРОС ДНЯ -->
+      <div class="card">
+        <h3 class="card-title">Вопрос дня</h3>
+        <p class="card-sub">Какая твоя любимая наша фотография?</p>
+        <input id="questionInput" class="input-dark" type="text" placeholder="Напиши свой ответ..." />
+        <button class="btn btn--primary btn--sm" style="margin-top: 10px; width: 100%;" data-action="save-answer">Ответить</button>
+        <div id="answerPreview" class="card-sub" style="margin-top: 8px;">Ответ ещё не сохранён</div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: МОМЕНТЫ -->
+    <section id="pane-moments" class="tab-pane">
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <h2 class="card-title">Моменты</h2>
+            <p class="card-sub">Лента тёплых воспоминаний вдвоём</p>
+          </div>
+          <button class="btn btn--primary btn--sm" data-action="add-moment">+ Момент</button>
+        </div>
+        <div id="momentsList" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+          <div class="stat-box"><strong>12 декабря 2026</strong><div class="card-sub">Вечер вместе и тёплые сигналы</div></div>
+          <div class="stat-box"><strong>12 ноября 2025</strong><div class="card-sub">Любимый кадр из архива</div></div>
         </div>
       </div>
     </section>
 
-    <section id="tab-mood" class="tab-panel">
+    <!-- ВКЛАДКА 3: КАЛЕНДАРЬ И ОТНОШЕНИЯ -->
+    <section id="pane-calendar" class="tab-pane">
       <div class="card">
-        <h2 class="card-title">Моё настроение сейчас</h2>
-        <p class="card-sub">Выбери состояние — кнопка зафиксирует выбор</p>
+        <h2 class="card-title">Мы в цифрах</h2>
+        <p class="card-sub">19 дней до события: 2 года вместе</p>
+        <div class="stats-grid">
+          <div class="stat-box"><div id="statMissCount" class="stat-num">295</div><div class="card-sub">«скучаю»</div></div>
+          <div class="stat-box"><div class="stat-num">711</div><div class="card-sub">дней вместе</div></div>
+          <div class="stat-box"><div class="stat-num">13/38</div><div class="card-sub">достижения</div></div>
+          <div class="stat-box"><div id="statMoodVal" class="stat-num">Нежно</div><div class="card-sub">настроение</div></div>
+        </div>
+      </div>
 
-        <div class="mood-grid">
-          <button class="btn" data-action="pick-mood" data-mood="Нежное ♥">Нежное ♥</button>
-          <button class="btn" data-action="pick-mood" data-mood="Скучаю 🥺">Скучаю 🥺</button>
-          <button class="btn" data-action="pick-mood" data-mood="Счастливое ✨">Счастливое ✨</button>
-          <button class="btn" data-action="pick-mood" data-mood="Хочу на ручки 🐾">Хочу на ручки 🐾</button>
+      <div class="card">
+        <h3 class="card-title">Календарь настроений</h3>
+        <p class="card-sub">Отметь текущее настроение</p>
+        <div class="stats-grid">
+          <button class="btn btn--sm" data-action="set-mood" data-m="Люблю ♥">Люблю ♥</button>
+          <button class="btn btn--sm" data-action="set-mood" data-m="Отлично ✨">Отлично ✨</button>
+          <button class="btn btn--sm" data-action="set-mood" data-m="Спокойно 🌙">Спокойно 🌙</button>
+          <button class="btn btn--sm" data-action="set-mood" data-m="Скучаю 🥺">Скучаю 🥺</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Отношения, даты и списки</h3>
+        <p class="card-sub">Вместе с 1 января 2025 • Знакомство • Капсулы времени • Квизы • Банка тёплых слов</p>
+        <button class="btn btn--sm" style="margin-top: 10px;" data-action="draw-note">Достать записку из банки ♥</button>
+        <div id="noteBanner" class="banner-msg">Нажми, чтобы вытянуть тёплую записку</div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: КИСЯ И НАСТРОЙКИ -->
+    <section id="pane-pet" class="tab-pane">
+      <div class="card" style="text-align: center;">
+        <h2 class="card-title">Кися • малыш</h2>
+        <p class="card-sub">Погладь или подвинь котика — он согреет</p>
+
+        <div id="petCat" class="cat-box cat-box--pet">
+          <div class="cat-glow"></div>
+          <span class="zzz-badge">zZz</span>
+          <img src="./splash-cat.gif.gif" alt="Кися" class="cat-img" />
         </div>
 
-        <div id="moodStatus" class="status-banner">Настроение пока не выбрано</div>
+        <div class="card-row" style="justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+          <button class="btn btn--sm is-selected" data-action="wear-item" data-item="Очки ✨">Очки ✨</button>
+          <button class="btn btn--sm" data-action="wear-item" data-item="Бантик 🎀">Бантик 🎀</button>
+          <button class="btn btn--sm" data-action="wear-item" data-item="Корона 👑">Корона 👑</button>
+          <button class="btn btn--sm" data-action="wear-item" data-item="Шарф 🧣">Шарф 🧣</button>
+        </div>
+        <div id="petOutfitStatus" class="banner-msg">Надето: Очки ✨</div>
+      </div>
+
+      <!-- ВОЗВРАЩЁННЫЙ РАЗДЕЛ НАСТРОЕК ПАРЫ -->
+      <div class="card">
+        <h3 class="card-title">Настройки пары</h3>
+        <p class="card-sub">Параметры приложения и уведомлений</p>
+
+        <div class="setting-row">
+          <div>
+            <strong>Как подписана пара</strong>
+            <div id="partnerLabelVal" class="card-sub">гришка</div>
+          </div>
+          <button class="btn btn--sm" data-action="cycle-partner">Изменить</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Начало отношений</strong>
+            <div class="card-sub">1 января 2025</div>
+          </div>
+          <button class="btn btn--sm" data-action="toast-date">Проверено</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Снег и снежки</strong>
+            <div id="snowStateVal" class="card-sub">включено</div>
+          </div>
+          <button class="btn btn--sm" data-action="toggle-snow">Переключить</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Уведомления от бота</strong>
+            <div id="notifStateVal" class="card-sub">включены</div>
+          </div>
+          <button class="btn btn--sm" data-action="toggle-notif">Переключить</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Сбросить локальные данные</strong>
+            <div class="card-sub">Очистит счётчики на устройстве</div>
+          </div>
+          <button class="btn btn--sm" data-action="reset-data">Сбросить</button>
+        </div>
       </div>
     </section>
   </div>
 
-  <nav class="bottom-nav" aria-label="Разделы">
-    <button class="nav-btn is-active" data-tab="home">Котик</button>
-    <button class="nav-btn" data-tab="timer">Счётчик</button>
-    <button class="nav-btn" data-tab="mood">Настроение</button>
+  <!-- МОДАЛЬНОЕ ОКНО «Я СКУЧАЮ» -->
+  <div id="missSheet" class="miss-sheet" role="dialog" aria-modal="true">
+    <div class="miss-card">
+      <div class="card-row">
+        <h3 class="card-title">Я скучаю</h3>
+        <button class="btn btn--sm" data-action="close-miss">Закрыть</button>
+      </div>
+      <p class="card-sub">Нажимай сколько хочешь — пара получит сигнал за всю серию</p>
+
+      <div id="missOrb" class="miss-orb" data-action="pulse-miss">♥</div>
+      <div id="missBatchText" class="banner-msg">Серия нажатий: 0</div>
+
+      <div class="score-pair">
+        <div class="score-box">
+          <div id="todayMeVal" class="stat-num">1</div>
+          <div class="card-sub">ты сегодня</div>
+        </div>
+        <div class="score-box">
+          <div id="todayPartnerVal" class="stat-num">0</div>
+          <div class="card-sub">пара сегодня</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-bar">
+    <button class="tab-btn is-active" data-tab="home"><span>♥</span><span>Мы</span></button>
+    <button class="tab-btn" data-tab="moments"><span>📷</span><span>Моменты</span></button>
+    <button class="tab-btn" data-tab="calendar"><span>📅</span><span>Календарь</span></button>
+    <button class="tab-btn" data-tab="pet"><span>🐱</span><span>Настройки</span></button>
   </nav>
 
   <script>
@@ -561,262 +904,446 @@
     tg?.ready?.();
     tg?.expand?.();
 
-    function haptic(style = "light") {
+    function haptic(type = "light") {
       try {
-        tg?.HapticFeedback?.impactOccurred?.(style);
+        tg?.HapticFeedback?.impactOccurred?.(type);
       } catch (_) {}
     }
 
+    /* 1. ПЛАВНАЯ ЗАСТАВКА */
     const splashScreen = document.getElementById("splashScreen");
-    let splashTimer = null;
+    setTimeout(() => {
+      splashScreen.classList.add("is-leaving");
+    }, 1850);
 
-    function playSplash(durationMs = 1600) {
-      splashScreen.classList.remove("is-leaving");
-      clearTimeout(splashTimer);
-      splashTimer = setTimeout(() => {
-        splashScreen.classList.add("is-leaving");
-      }, durationMs);
-    }
+    /* 2. КОТИК: ТАП, ПЕРЕТАСКИВАНИЕ И СОН БЕЗ КАСАНИЙ */
+    function setupCatBox(boxEl, { canDrag = true, sleepAfterMs = 4500, onWake } = {}) {
+      if (!boxEl) return;
+      let sleepTimer = null;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let curX = 0;
+      let curY = 0;
+      let moved = false;
 
-    playSplash(1600);
+      function goSleep() {
+        boxEl.classList.add("is-sleeping");
+      }
 
-    function bindCatInteraction(stageEl, onTapExtra) {
-      if (!stageEl) return;
-      stageEl.addEventListener("click", () => {
+      function wakeUp() {
+        boxEl.classList.remove("is-sleeping");
+        clearTimeout(sleepTimer);
+        if (sleepAfterMs > 0) {
+          sleepTimer = setTimeout(goSleep, sleepAfterMs);
+        }
+      }
+
+      function triggerHop() {
+        wakeUp();
         haptic("medium");
-        stageEl.classList.remove("is-tapped");
-        void stageEl.offsetWidth;
-        stageEl.classList.add("is-tapped");
+        boxEl.classList.remove("is-bouncing");
+        void boxEl.offsetWidth;
+        boxEl.classList.add("is-bouncing");
 
-        const offsets = [-26, 0, 26];
-        offsets.forEach((offsetX, idx) => {
-          const heart = document.createElement("span");
-          heart.className = "floating-heart";
-          heart.textContent = idx === 1 ? "♥" : "♡";
-          heart.style.left = `calc(50% + ${offsetX}px)`;
-          heart.style.top = "26px";
-          heart.style.setProperty("--hx", `${offsetX * 0.7}px`);
-          stageEl.appendChild(heart);
-          heart.addEventListener("animationend", () => heart.remove(), { once: true });
-        });
+        const h = document.createElement("span");
+        h.className = "pop-heart";
+        h.textContent = "♥";
+        h.style.left = "50%";
+        h.style.top = "18px";
+        boxEl.appendChild(h);
+        h.addEventListener("animationend", () => h.remove(), { once: true });
 
-        if (typeof onTapExtra === "function") onTapExtra();
+        if (typeof onWake === "function") onWake();
+      }
+
+      if (sleepAfterMs > 0) {
+        sleepTimer = setTimeout(goSleep, sleepAfterMs);
+      }
+
+      boxEl.addEventListener("pointerdown", (e) => {
+        wakeUp();
+        if (!canDrag) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX - curX;
+        startY = e.clientY - curY;
+        boxEl.setPointerCapture?.(e.pointerId);
       });
+
+      boxEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nx = e.clientX - startX;
+        const ny = e.clientY - startY;
+        if (Math.hypot(nx - curX, ny - curY) > 4) moved = true;
+        curX = Math.max(-65, Math.min(65, nx));
+        curY = Math.max(-45, Math.min(45, ny));
+        boxEl.style.transform = `translate(${curX}px, ${curY}px)`;
+      });
+
+      function endPointer() {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          triggerHop();
+        }
+        setTimeout(() => {
+          curX = 0;
+          curY = 0;
+          boxEl.style.transform = "translate(0px, 0px)";
+          boxEl.style.transition = "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+          setTimeout(() => { boxEl.style.transition = ""; }, 360);
+        }, 120);
+      }
+
+      boxEl.addEventListener("pointerup", endPointer);
+      boxEl.addEventListener("pointercancel", endPointer);
+      if (!canDrag) {
+        boxEl.addEventListener("click", triggerHop);
+      }
     }
 
-    bindCatInteraction(document.getElementById("splashCat"), () => {
-      clearTimeout(splashTimer);
-      setTimeout(() => splashScreen.classList.add("is-leaving"), 360);
+    setupCatBox(document.getElementById("splashCat"), {
+      canDrag: false,
+      sleepAfterMs: 0,
+      onWake: () => setTimeout(() => splashScreen.classList.add("is-leaving"), 350)
     });
 
-    const homeStatus = document.getElementById("homeStatus");
-    const catPhrases = [
-      "Мурр! Котик доволен ♥",
-      "Котик прижался поближе 🐾",
-      "Ты погладила котика ✨",
-      "Мяу! Передаю тепло 🤍"
+    const sleeperHint = document.getElementById("sleeperHint");
+    setupCatBox(document.getElementById("sleeperCat"), {
+      canDrag: true,
+      sleepAfterMs: 4000,
+      onWake: () => {
+        sleeperHint.textContent = "Проснулся и мурлычет ♥";
+      }
+    });
+
+    setupCatBox(document.getElementById("petCat"), {
+      canDrag: true,
+      sleepAfterMs: 5000
+    });
+
+    /* 3. КРУГОВОЙ СЧЁТЧИК / ТАЙМЕР (ЦИФРЫ ВСЕГДА ВЕРТИКАЛЬНО) */
+    const homeRingStage = document.getElementById("homeRingStage");
+    const homeRingWheel = document.getElementById("homeRingWheel");
+    const homeRingVal = document.getElementById("homeRingVal");
+    const homeRingSub = document.getElementById("homeRingSub");
+
+    const ringSlices = [
+      { short: "711д", val: "711 дн", sub: "1 год 11 мес" },
+      { short: "1г",   val: "1 Лет",  sub: "вместе" },
+      { short: "11м",  val: "11 Мес", sub: "вместе" },
+      { short: "12д",  val: "12 Дн",  sub: "вместе" },
+      { short: "14ч",  val: "14 Час", sub: "онлайн" },
+      { short: "52м",  val: "52 Мин", sub: "сегодня" }
     ];
-    let phraseIdx = 0;
+    const ringRadius = 84;
+    const sliceStep = 360 / ringSlices.length;
+    let ringIdx = 0;
+    let ringDeg = 0;
 
-    bindCatInteraction(document.getElementById("heroCat"), () => {
-      homeStatus.textContent = catPhrases[phraseIdx % catPhrases.length];
-      phraseIdx += 1;
-    });
-
-    /* Круглый счётчик: кнопки + перетаскивание пальцем */
-    const dialWrap = document.getElementById("dialWrap");
-    const dialWheel = document.getElementById("dialWheel");
-    const dialCenterVal = document.getElementById("dialCenterVal");
-    const dialLabels = ["01", "02", "03", "04", "05", "06", "07", "08"];
-    const dialRadius = 82;
-    const stepDeg = 360 / dialLabels.length;
-    let dialIndex = 0;
-    let wheelAngle = 0;
-
-    const dialNodes = dialLabels.map((label, idx) => {
-      const el = document.createElement("span");
-      el.className = "dial-item";
-      el.textContent = label;
-      dialWheel.appendChild(el);
+    const ringNodes = ringSlices.map((item, idx) => {
+      const el = document.createElement("div");
+      el.className = "ring-node";
+      el.textContent = item.short;
+      homeRingWheel.appendChild(el);
       return el;
     });
 
-    function applyWheelAngle(angleDeg) {
-      wheelAngle = angleDeg;
-      dialWheel.style.transform = `rotate(${wheelAngle}deg)`;
+    function setRingAngle(deg) {
+      ringDeg = deg;
+      homeRingWheel.style.transform = `rotate(${ringDeg}deg)`;
 
-      const normalized = (((-wheelAngle) % 360) + 360) % 360;
-      dialIndex = Math.round(normalized / stepDeg) % dialLabels.length;
-      dialCenterVal.textContent = dialLabels[dialIndex];
+      const norm = (((-ringDeg) % 360) + 360) % 360;
+      ringIdx = Math.round(norm / sliceStep) % ringSlices.length;
+      homeRingVal.textContent = ringSlices[ringIdx].val;
+      homeRingSub.textContent = ringSlices[ringIdx].sub;
 
-      dialNodes.forEach((node, idx) => {
-        const slotAngle = idx * stepDeg;
-        const counterRotate = -(slotAngle + wheelAngle);
+      ringNodes.forEach((node, idx) => {
+        const slot = idx * sliceStep;
+        const counter = -(slot + ringDeg);
         node.style.transform = `
           translate(-50%, -50%)
-          rotate(${slotAngle}deg)
-          translateY(-${dialRadius}px)
-          rotate(${counterRotate}deg)
+          rotate(${slot}deg)
+          translateY(-${ringRadius}px)
+          rotate(${counter}deg)
         `;
-        node.classList.toggle("is-current", idx === dialIndex);
+        node.classList.toggle("is-active", idx === ringIdx);
       });
     }
 
-    function stepDial(stepDelta) {
-      applyWheelAngle(wheelAngle - stepDelta * stepDeg);
+    setRingAngle(0);
+
+    let ringDrag = false;
+    let ringStartPtr = 0;
+    let ringStartDeg = 0;
+
+    function ptrDeg(x, y) {
+      const r = homeRingWheel.getBoundingClientRect();
+      return (Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180) / Math.PI;
     }
 
-    applyWheelAngle(0);
-
-    let dragging = false;
-    let startPointerAngle = 0;
-    let startWheelAngle = 0;
-
-    function getPointerAngle(clientX, clientY) {
-      const rect = dialWheel.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
-    }
-
-    dialWrap.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      startPointerAngle = getPointerAngle(e.clientX, e.clientY);
-      startWheelAngle = wheelAngle;
-      dialWheel.classList.add("is-dragging");
-      dialWrap.setPointerCapture?.(e.pointerId);
+    homeRingStage.addEventListener("pointerdown", (e) => {
+      ringDrag = true;
+      ringStartPtr = ptrDeg(e.clientX, e.clientY);
+      ringStartDeg = ringDeg;
+      homeRingWheel.classList.add("is-dragging");
+      homeRingStage.setPointerCapture?.(e.pointerId);
     });
 
-    dialWrap.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const currentAngle = getPointerAngle(e.clientX, e.clientY);
-      let delta = currentAngle - startPointerAngle;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-      applyWheelAngle(startWheelAngle + delta);
+    homeRingStage.addEventListener("pointermove", (e) => {
+      if (!ringDrag) return;
+      let d = ptrDeg(e.clientX, e.clientY) - ringStartPtr;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      setRingAngle(ringStartDeg + d);
     });
 
-    function stopDragging() {
-      if (!dragging) return;
-      dragging = false;
-      dialWheel.classList.remove("is-dragging");
-      const snappedAngle = -dialIndex * stepDeg;
-      // Выбираем ближайший эквивалентный угол для плавной доводки
-      const diff = ((snappedAngle - wheelAngle + 180) % 360 + 360) % 360 - 180;
-      applyWheelAngle(wheelAngle + diff);
+    function stopRingDrag() {
+      if (!ringDrag) return;
+      ringDrag = false;
+      homeRingWheel.classList.remove("is-dragging");
+      const target = -ringIdx * sliceStep;
+      const diff = (((target - ringDeg + 180) % 360) + 360) % 360 - 180;
+      setRingAngle(ringDeg + diff);
       haptic("light");
     }
 
-    dialWrap.addEventListener("pointerup", stopDragging);
-    dialWrap.addEventListener("pointercancel", stopDragging);
+    homeRingStage.addEventListener("pointerup", stopRingDrag);
+    homeRingStage.addEventListener("pointercancel", stopRingDrag);
 
-    const signalLogEl = document.getElementById("signalLog");
-    const STORAGE_KEY = "lovely_signals_v1";
+    /* 4. СОСТОЯНИЕ, КНОПКИ, ЁЛКА И НАСТРОЙКИ */
+    const STORE_KEY = "lovely_full_state_v1";
+    const defaultState = {
+      missTotal: 295,
+      todayMe: 1,
+      todayPartner: 0,
+      batchCount: 0,
+      ornaments: ["🎀", "🔔", "❄️"],
+      partnerName: "гришка",
+      snowOn: true,
+      notifOn: true,
+      mood: "Нежно ♥",
+      answer: ""
+    };
 
-    function loadSignals() {
+    function loadState() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") };
       } catch (_) {
-        return [];
+        return { ...defaultState };
       }
     }
 
-    function saveSignals(list) {
+    let state = loadState();
+    function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 6)));
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
       } catch (_) {}
     }
 
-    function renderSignals() {
-      const list = loadSignals();
-      if (!list.length) {
-        signalLogEl.innerHTML = `<li class="log-item"><span>Пока пусто — нажми любую кнопку выше</span><span class="log-time">сейчас</span></li>`;
-        return;
-      }
-      signalLogEl.innerHTML = list
-        .map((item) => `<li class="log-item"><span>${item.text}</span><span class="log-time">${item.time}</span></li>`)
-        .join("");
+    const homeBanner = document.getElementById("homeBanner");
+    const treeVisual = document.getElementById("treeVisual");
+    const treeCounter = document.getElementById("treeCounter");
+    const missBatchText = document.getElementById("missBatchText");
+    const todayMeVal = document.getElementById("todayMeVal");
+    const todayPartnerVal = document.getElementById("todayPartnerVal");
+    const statMissCount = document.getElementById("statMissCount");
+    const statMoodVal = document.getElementById("statMoodVal");
+    const partnerLabelVal = document.getElementById("partnerLabelVal");
+    const snowStateVal = document.getElementById("snowStateVal");
+    const notifStateVal = document.getElementById("notifStateVal");
+    const answerPreview = document.getElementById("answerPreview");
+
+    function renderTree() {
+      const list = state.ornaments;
+      const o1 = list[list.length - 1] || "🎀";
+      const o2 = list[list.length - 2] || "🔔";
+      const o3 = list[list.length - 3] || "❄️";
+      treeVisual.innerHTML = `★<br>🎄${o1}<br>${o2}🎄${o3}<br>🎁🎄✨`;
+      treeCounter.textContent = `Игрушек на ёлке: ${list.length} • выбери украшение`;
     }
 
-    function pushSignal(text) {
-      const now = new Date();
-      const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      const updated = [{ text, time }, ...loadSignals()];
-      saveSignals(updated);
-      renderSignals();
-      homeStatus.textContent = `Отправлено: ${text}`;
+    function syncUI() {
+      missBatchText.textContent = `Серия нажатий: ${state.batchCount}`;
+      todayMeVal.textContent = String(state.todayMe);
+      todayPartnerVal.textContent = String(state.todayPartner);
+      statMissCount.textContent = String(state.missTotal);
+      statMoodVal.textContent = state.mood;
+      partnerLabelVal.textContent = state.partnerName;
+      snowStateVal.textContent = state.snowOn ? "включено" : "выключено";
+      notifStateVal.textContent = state.notifOn ? "включены" : "выключены";
+      answerPreview.textContent = state.answer ? `Твой ответ: «${state.answer}»` : "Ответ ещё не сохранён";
+      renderTree();
     }
 
-    renderSignals();
+    syncUI();
 
-    function attachPressState(el) {
-      const down = () => el.classList.add("is-pressed");
-      const up = () => el.classList.remove("is-pressed");
-      el.addEventListener("pointerdown", down);
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointerleave", up);
-      el.addEventListener("pointercancel", up);
+    document.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("pointerdown", () => b.classList.add("is-pressed"));
+      const clear = () => b.classList.remove("is-pressed");
+      b.addEventListener("pointerup", clear);
+      b.addEventListener("pointerleave", clear);
+      b.addEventListener("pointercancel", clear);
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-pane").forEach((pane) => {
+        pane.classList.toggle("is-active", pane.id === `pane-${tabName}`);
+      });
     }
 
-    document.querySelectorAll(".btn, .nav-btn").forEach(attachPressState);
-
-    const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
-    const tabPanels = document.querySelectorAll(".tab-panel");
-
-    navBtns.forEach((btn) => {
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic("light");
-        const target = btn.dataset.tab;
-        navBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-        tabPanels.forEach((panel) => {
-          panel.classList.toggle("is-active", panel.id === `tab-${target}`);
-        });
+        switchTab(btn.dataset.tab);
       });
     });
 
-    const moodStatus = document.getElementById("moodStatus");
+    document.querySelectorAll(".orn-btn[data-orn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        state.ornaments.push(btn.dataset.orn);
+        if (state.ornaments.length > 12) state.ornaments.shift();
+        saveState();
+        renderTree();
+        homeBanner.textContent = `Повесила ${btn.dataset.orn} на ёлку`;
+      });
+    });
+
+    const missSheet = document.getElementById("missSheet");
+    const partnerNames = ["гришка", "любимый", "солнце", "котик"];
+
     const actions = {
-      "replay-splash": () => {
-        haptic("light");
-        playSplash(1600);
-      },
-      "send-miss": () => {
+      "open-miss": () => {
         haptic("medium");
-        pushSignal("Скучаю по тебе ♥");
+        state.batchCount = 0;
+        syncUI();
+        missSheet.classList.add("is-open");
       },
-      "send-hug": () => {
+      "close-miss": () => {
         haptic("light");
-        pushSignal("Тёплые объятия 🤍");
+        if (state.batchCount > 0) {
+          homeBanner.textContent = `Отправлена серия «Я скучаю» ×${state.batchCount}`;
+          state.batchCount = 0;
+          saveState();
+          syncUI();
+        }
+        missSheet.classList.remove("is-open");
       },
-      "send-kiss": () => {
+      "pulse-miss": () => {
+        haptic("heavy");
+        state.batchCount += 1;
+        state.todayMe += 1;
+        state.missTotal += 1;
+        saveState();
+        syncUI();
+      },
+      "ring-prev": () => {
         haptic("light");
-        pushSignal("Нежный чмок ✨");
+        setRingAngle(ringDeg + sliceStep);
       },
-      "dial-prev": () => {
+      "ring-next": () => {
         haptic("light");
-        stepDial(-1);
+        setRingAngle(ringDeg - sliceStep);
       },
-      "dial-next": () => {
+      "go-tab": (btn) => {
         haptic("light");
-        stepDial(1);
+        switchTab(btn.dataset.target);
       },
-      "pick-mood": (btn) => {
+      "send-gift": () => {
         haptic("medium");
-        const mood = btn.dataset.mood || "";
-        document.querySelectorAll('[data-action="pick-mood"]').forEach((b) => {
+        homeBanner.textContent = "Отправлен сигнал «Подарок» 🎁";
+      },
+      "send-date": () => {
+        haptic("medium");
+        homeBanner.textContent = "Приглашение на свидание отправлено 🥂";
+      },
+      "send-near": () => {
+        haptic("light");
+        homeBanner.textContent = "Спросила: «Рядом?» 📍";
+      },
+      "save-answer": () => {
+        haptic("medium");
+        const val = document.getElementById("questionInput").value.trim();
+        if (!val) return;
+        state.answer = val;
+        saveState();
+        syncUI();
+        homeBanner.textContent = "Ответ на вопрос дня сохранён ♥";
+      },
+      "add-moment": () => {
+        haptic("medium");
+        const listEl = document.getElementById("momentsList");
+        const card = document.createElement("div");
+        card.className = "stat-box";
+        card.innerHTML = `<strong>Сегодня</strong><div class="card-sub">Новый тёплый момент добавлен ♥</div>`;
+        listEl.prepend(card);
+      },
+      "set-mood": (btn) => {
+        haptic("medium");
+        state.mood = btn.dataset.m;
+        saveState();
+        syncUI();
+        document.querySelectorAll('[data-action="set-mood"]').forEach((b) => {
           b.classList.toggle("is-selected", b === btn);
         });
-        moodStatus.textContent = `Выбрано настроение: ${mood}`;
-        pushSignal(`Настроение: ${mood}`);
+      },
+      "draw-note": () => {
+        haptic("light");
+        const notes = [
+          "Спасибо за каждый тёплый вечер рядом ♥",
+          "С тобой даже обычный день становится особенным ✨",
+          "Очень ценю твои заботу и улыбку 🤍"
+        ];
+        document.getElementById("noteBanner").textContent = notes[Math.floor(Math.random() * notes.length)];
+      },
+      "wear-item": (btn) => {
+        haptic("light");
+        document.querySelectorAll('[data-action="wear-item"]').forEach((b) => {
+          b.classList.toggle("is-selected", b === btn);
+        });
+        document.getElementById("petOutfitStatus").textContent = `Надето: ${btn.dataset.item}`;
+      },
+      "cycle-partner": () => {
+        haptic("light");
+        const idx = partnerNames.indexOf(state.partnerName);
+        state.partnerName = partnerNames[(idx + 1) % partnerNames.length];
+        saveState();
+        syncUI();
+      },
+      "toast-date": () => {
+        haptic("light");
+        homeBanner.textContent = "Дата начала отношений: 1 января 2025";
+      },
+      "toggle-snow": () => {
+        haptic("light");
+        state.snowOn = !state.snowOn;
+        saveState();
+        syncUI();
+      },
+      "toggle-notif": () => {
+        haptic("light");
+        state.notifOn = !state.notifOn;
+        saveState();
+        syncUI();
+      },
+      "reset-data": () => {
+        haptic("medium");
+        state = { ...defaultState };
+        saveState();
+        syncUI();
+        homeBanner.textContent = "Локальные данные сброшены";
       }
     };
 
-    document.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.action;
-        if (typeof actions[key] === "function") {
-          actions[key](btn);
-        }
+    document.querySelectorAll("[data-action]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.action;
+        if (typeof actions[key] === "function") actions[key](el);
       });
     });
   </script>
