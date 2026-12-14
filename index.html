@@ -1256,7 +1256,6 @@
       q: "./cat-q.png.png"
     };
 
-    // Без дублирования «Усталость»
     const MOOD_PALETTE = [
       { id: "tired", label: "Устал", color: "#9d8df1" },
       { id: "joy", label: "Радость", color: "#ffd166" },
@@ -1304,7 +1303,6 @@
       hidePet: false
     };
 
-    // С самого начала всё по нулям, пока пользователь сам не задаст даты в настройках
     function createDefaultRoom(roomId) {
       return {
         roomId,
@@ -1434,7 +1432,7 @@
             "Content-Type": "application/json",
             "apikey": SUPABASE_PUBLISHABLE_KEY,
             "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            "Prefer": "resolution=merge-duplicates,return=minimal"
+            "Prefer": "resolution=merge-duplicates,return=representation"
           },
           body: JSON.stringify([{
             pair_code: pairRoom.roomId,
@@ -1444,13 +1442,16 @@
             updated_at: new Date().toISOString()
           }])
         });
+        const rawText = await res.text().catch(() => "");
         if (!res.ok) {
-          const errText = await res.text().catch(() => "");
-          throw new Error(`HTTP ${res.status} ${errText}`);
+          setSyncStatus(`☁️ Ош. ${res.status}`, false);
+          showToast(`Supabase POST ${res.status}: ${rawText.slice(0, 120)}`);
+          return;
         }
         setSyncStatus("☁️ База: ок", true);
       } catch (err) {
-        setSyncStatus("☁️ База: нет прав/ошибка", false);
+        setSyncStatus("☁️ Сеть/оффлайн", false);
+        showToast(`Fetch error: ${String(err).slice(0, 120)}`);
       }
     }
 
@@ -1484,8 +1485,13 @@
             "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
           }
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
+        const rawText = await res.text().catch(() => "");
+        if (!res.ok) {
+          setSyncStatus(`☁️ GET ${res.status}`, false);
+          showToast(`Supabase GET ${res.status}: ${rawText.slice(0, 120)}`);
+          return;
+        }
+        const rows = JSON.parse(rawText || "[]");
         if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
           const remote = rows[0].payload;
           const remoteTs = Number(remote.lastUpdatedAt || 0);
@@ -1496,10 +1502,11 @@
           }
           setSyncStatus("☁️ База: ок", true);
         } else {
-          setSyncStatus("☁️ База: пусто", true);
+          setSyncStatus("☁️ База: готова", true);
         }
-      } catch (_) {
-        setSyncStatus("☁️ База: оффлайн", false);
+      } catch (err) {
+        setSyncStatus("☁️ Сеть/оффлайн", false);
+        showToast(`GET error: ${String(err).slice(0, 120)}`);
       }
     }
 
@@ -1521,7 +1528,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
       try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
     }
 
@@ -1698,19 +1705,10 @@
     petWidget.addEventListener("pointercancel", finishPetGesture);
     setPetState("sleep");
 
-    /* Живой отсчёт времени: секунды, минуты, часы, дни, месяцы, годы */
+    /* Живой отсчёт времени */
     function getElapsedBreakdown(dateStr) {
       if (!dateStr) {
-        return {
-          valid: false,
-          seconds: 0,
-          minutes: 0,
-          hours: 0,
-          days: 0,
-          months: 0,
-          extraDays: 0,
-          years: 0
-        };
+        return { valid: false, seconds: 0, minutes: 0, hours: 0, days: 0, months: 0, extraDays: 0, years: 0 };
       }
       const start = new Date(`${dateStr}T00:00:00`);
       if (Number.isNaN(start.getTime())) {
@@ -1849,11 +1847,11 @@
     wheelWrap.addEventListener("pointerup", finishWheelGesture);
     wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация и переход с полоски дней */
+    /* Навигация и календарь */
     const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
     let calYear = 2026;
-    let calMonth = 11; // Декабрь (0-indexed)
+    let calMonth = 11;
     let selectedCalKey = getDateKey(2026, 11, 14);
 
     function switchPane(name) {
@@ -2088,7 +2086,6 @@
       document.getElementById("calMonthTitle").textContent = `📅 ${MONTH_NAMES[calMonth]} ${calYear}`;
 
       const firstDayObj = new Date(calYear, calMonth, 1);
-      // Понедельник = 0 ... Воскресенье = 6
       const startOffset = (firstDayObj.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
@@ -2142,7 +2139,6 @@
       document.getElementById("calMissInfo").textContent =
         `Сигналов «скучаю» за день: ${Number(dayData.missCount || 0)}`;
 
-      // Автоматическая аналитика за выбранный месяц
       const prefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-`;
       const moodCounter = {};
       let activeDaysCount = 0;
@@ -2543,12 +2539,10 @@
     renderAll();
     pullRoomFromSupabase(pairRoom.roomId);
 
-    // Тикаем каждую секунду для плавного обновления секунд/минут/часов
     setInterval(() => {
       refreshWheelValues();
     }, 1000);
 
-    // Опрос базы каждые 4 секунды для синхронизации между двумя аккаунтами
     setInterval(() => {
       if (!document.hidden) {
         pullRoomFromSupabase(pairRoom.roomId);
