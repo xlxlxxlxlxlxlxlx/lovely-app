@@ -945,6 +945,10 @@
           <button class="btn" data-sym="Болит спина">Болит спина</button>
           <button class="btn" data-sym="Болит грудь">Болит грудь</button>
           <button class="btn" data-sym="Болит голова">Болит голова</button>
+          <button class="btn" data-sym="Усталость">Усталость</button>
+          <button class="btn" data-sym="Тошнота">Тошнота</button>
+          <button class="btn" data-sym="Слабость">Слабость</button>
+          <button class="btn" data-sym="Сонливость">Сонливость</button>
         </div>
 
         <div class="mini-box" style="margin-top: 10px;">
@@ -1061,7 +1065,7 @@
     <section id="pane-near" class="pane">
       <div class="card">
         <div id="nearTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
-        <div id="nearDistText" class="muted" style="margin-top: 4px;">Расстояние до геолокации партнёра: не задано</div>
+        <div id="nearDistText" class="muted" style="margin-top: 4px;">Расстояние рассчитывается по координатам обоих аккаунтов</div>
         <div class="grid-2">
           <button class="btn btn--accent" id="nearToggleMeetBtn">Мы встретились</button>
           <button class="btn" id="nearGeoBtn">Моя геолокация</button>
@@ -1070,10 +1074,13 @@
 
       <div class="card">
         <div style="font-weight: 800; font-size: 16px;">📍 Геолокация связанных аккаунтов</div>
+        <div class="muted" style="margin-top: 4px;">
+          Для расчёта километров нужна геолокация обоих аккаунтов или координаты в формате «широта, долгота».
+        </div>
         <div class="muted" style="margin-top: 8px;">Локация моего аккаунта:</div>
-        <input id="myLocInput" class="input-field" type="text" placeholder="Город или координаты" />
+        <input id="myLocInput" class="input-field" type="text" placeholder="Нажми «Моя геолокация» или введи город / координаты" />
         <div class="muted" style="margin-top: 8px;">Геолокация партнёра:</div>
-        <input id="partnerLocInput" class="input-field" type="text" placeholder="Город или координаты партнёра" />
+        <input id="partnerLocInput" class="input-field" type="text" placeholder="Локация или координаты партнёра" />
         <button class="btn btn--accent" id="saveLocBtn" style="width: 100%; margin-top: 12px;">Сохранить и синхронизировать</button>
       </div>
     </section>
@@ -1262,10 +1269,8 @@
       { id: "miss", label: "Скучаю", color: "#ff8fab" },
       { id: "calm", label: "Спокойствие", color: "#4ea8de" },
       { id: "flow", label: "В потоке", color: "#00f5d4" },
-      { id: "love", label: "Влюблённость", color: "#ff5c8a" },
-      { id: "tender", label: "Нежность", color: "#f7a8b8" },
       { id: "inspire", label: "Вдохновение", color: "#c77dff" },
-      { id: "cozy", label: "Уют", color: "#ff9e64" }
+      { id: "resentment", label: "Обида", color: "#e63946" }
     ];
 
     const REL_STATUSES = ["Влюблённые", "Встречаемся", "Женаты"];
@@ -1315,7 +1320,9 @@
         togetherMode: false,
         myLoc: "",
         partnerLoc: "",
-        distanceKm: 0,
+        myCoords: null,
+        partnerCoords: null,
+        distanceKm: null,
         todayYou: 0,
         todayPair: 0,
         myMoodsToday: [],
@@ -1346,6 +1353,40 @@
 
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
+
+    function parseCoordsFromString(val) {
+      if (!val || typeof val !== "string") return null;
+      const match = val.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+      if (!match) return null;
+      const lat = Number(match[1]);
+      const lon = Number(match[2]);
+      if (Number.isNaN(lat) || Number.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+      return { lat, lon };
+    }
+
+    function haversineKm(c1, c2) {
+      if (!c1 || !c2) return null;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(c2.lat - c1.lat);
+      const dLon = toRad(c2.lon - c1.lon);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(c1.lat)) * Math.cos(toRad(c2.lat)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c * 10) / 10;
+    }
+
+    function recalculateDistance() {
+      const c1 = pairRoom.myCoords || parseCoordsFromString(pairRoom.myLoc);
+      const c2 = pairRoom.partnerCoords || parseCoordsFromString(pairRoom.partnerLoc);
+      if (c1 && c2) {
+        pairRoom.distanceKm = haversineKm(c1, c2);
+      } else {
+        pairRoom.distanceKm = null;
+      }
+    }
 
     function getDateKey(year, monthIndex, day) {
       const m = String(monthIndex + 1).padStart(2, "0");
@@ -1423,6 +1464,7 @@
     }
 
     async function pushRoomToSupabase() {
+      recalculateDistance();
       pairRoom.lastUpdatedAt = Date.now();
       const url = `${SUPABASE_URL}/rest/v1/lovely_pairs?on_conflict=pair_code`;
       try {
@@ -1469,6 +1511,7 @@
         calendarHistory: mergedHistory,
         vaultItems: Array.isArray(remote.vaultItems) ? remote.vaultItems : (pairRoom.vaultItems || [])
       };
+      recalculateDistance();
       if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
         pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
       }
@@ -1511,6 +1554,7 @@
     }
 
     function saveAll(shouldPush = true) {
+      recalculateDistance();
       syncTodayHistory();
       registerOwnInDirectory();
       try {
@@ -2349,26 +2393,41 @@
     document.getElementById("nearToggleMeetBtn").addEventListener("click", toggleTogetherMode);
     document.getElementById("nearGeoBtn").addEventListener("click", () => {
       if (!navigator.geolocation) {
-        showToast("Геолокация недоступна");
+        showToast("Геолокация недоступна на этом устройстве");
         return;
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          pairRoom.myLoc = `Координаты ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+          const lat = Number(pos.coords.latitude.toFixed(4));
+          const lon = Number(pos.coords.longitude.toFixed(4));
+          pairRoom.myCoords = { lat, lon };
+          pairRoom.myLoc = `${lat}, ${lon}`;
           saveAll(true);
           renderAll();
-          showToast("Геолокация сохранена");
+          showToast(
+            pairRoom.distanceKm !== null
+              ? `Геолокация обновлена • Расстояние: ${pairRoom.distanceKm} км`
+              : "Геолокация сохранена — ждём координаты партнёра для расчёта км"
+          );
         },
-        () => showToast("Геолокация не разрешена")
+        () => showToast("Доступ к геолокации не разрешён")
       );
     });
 
     document.getElementById("saveLocBtn").addEventListener("click", () => {
       pairRoom.myLoc = document.getElementById("myLocInput").value.trim();
       pairRoom.partnerLoc = document.getElementById("partnerLocInput").value.trim();
+      const parsedMy = parseCoordsFromString(pairRoom.myLoc);
+      const parsedPartner = parseCoordsFromString(pairRoom.partnerLoc);
+      if (parsedMy) pairRoom.myCoords = parsedMy;
+      if (parsedPartner) pairRoom.partnerCoords = parsedPartner;
       saveAll(true);
       renderAll();
-      showToast("Локации сохранены и синхронизированы");
+      showToast(
+        pairRoom.distanceKm !== null
+          ? `Локации сохранены • Расстояние: ${pairRoom.distanceKm} км`
+          : "Локации сохранены (для расчёта км нужна геолокация обоих аккаунтов)"
+      );
     });
 
     /* Настройки */
@@ -2445,6 +2504,7 @@
     });
 
     function renderAll() {
+      recalculateDistance();
       const myName = ownAccount.myName || "Я";
       const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName);
       const partnerName = hasLinkedPartner ? (pairRoom.partnerName || ownAccount.linkedPartnerCode) : "Не связан";
@@ -2474,10 +2534,21 @@
       document.getElementById("myHeartLabel").textContent = myName;
       document.getElementById("partnerHeartLabel").textContent = partnerName;
 
-      document.getElementById("nearTitle").textContent = pairRoom.togetherMode ? "Мы встретились" : "Мы обязательно встретимся";
-      document.getElementById("nearDistText").textContent = pairRoom.togetherMode
-        ? `Сейчас рядом • Геолокация партнёра: ${pairRoom.partnerLoc || "не указана"}`
-        : `Расстояние до геолокации партнёра (${pairRoom.partnerLoc || "не указана"}): ${pairRoom.distanceKm} км (моя: ${pairRoom.myLoc || "не указана"})`;
+      const myLocLabel = pairRoom.myLoc || "не указана";
+      const partnerLocLabel = pairRoom.partnerLoc || "не указана";
+      if (pairRoom.togetherMode) {
+        document.getElementById("nearTitle").textContent = "Мы встретились";
+        document.getElementById("nearDistText").textContent =
+          `Сейчас рядом • Локация партнёра: ${partnerLocLabel}`;
+      } else if (pairRoom.distanceKm !== null) {
+        document.getElementById("nearTitle").textContent = "Мы обязательно встретимся";
+        document.getElementById("nearDistText").textContent =
+          `Расстояние между вами: ${pairRoom.distanceKm} км • Я: ${myLocLabel} • Партнёр: ${partnerLocLabel}`;
+      } else {
+        document.getElementById("nearTitle").textContent = "Мы обязательно встретимся";
+        document.getElementById("nearDistText").textContent =
+          `Координаты для расчёта не заданы (нажми «Моя геолокация» у обоих) • Я: ${myLocLabel} • Партнёр: ${partnerLocLabel}`;
+      }
 
       document.getElementById("myPersonalCodeLine").textContent = `Мой личный код: ${ownAccount.personalCode}`;
       document.getElementById("pairLinkStatusLine").textContent = hasLinkedPartner
