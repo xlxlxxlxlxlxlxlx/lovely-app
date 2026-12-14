@@ -764,7 +764,7 @@
       <input id="onboardBday" class="input-field" type="date" />
 
       <div class="muted" style="margin-top: 8px;">Код партнёра или комнаты пары для связки (необязательно):</div>
-      <input id="onboardLinkCode" class="input-field" type="text" placeholder="Например: USR-8196923635 или PAIR-..." />
+      <input id="onboardLinkCode" class="input-field" type="text" placeholder="Например: USR-5041484029 или PAIR-..." />
 
       <button class="btn btn--accent" id="saveOnboardingBtn" style="width: 100%; margin-top: 14px;">Сохранить мой профиль</button>
     </div>
@@ -799,7 +799,7 @@
         <div class="row-between">
           <div>
             <div style="font-weight: 800; font-size: 16px;">скучаю по тебе</div>
-            <div class="muted">Напомни о себе — сигнал сохранится для пары</div>
+            <div class="muted">Напомни о себе — сигнал уйдёт партнёру в Telegram</div>
           </div>
           <button class="btn btn--accent" id="openMissBtn">♥</button>
         </div>
@@ -1174,7 +1174,7 @@
         <strong style="font-size: 17px;">Я скучаю</strong>
         <button class="btn" id="closeMissBtn" style="padding: 6px 12px;">Закрыть</button>
       </div>
-      <div class="muted" style="margin-top: 4px;">Нажимай сколько хочешь — счётчик сохранится для пары</div>
+      <div class="muted" style="margin-top: 4px;">Нажимай сколько хочешь — партнёру придёт уведомление в Telegram</div>
       <button id="missHeartBtn" class="miss-heart-btn">♥</button>
       <div id="missSeriesText" style="font-weight: 800; color: var(--accent-soft);">В этой серии: 0 ♥</div>
       <div class="grid-2">
@@ -1202,6 +1202,11 @@
   <script>
     const SUPABASE_URL = "https://dvrhtwearveduwzedvxj.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__tMPRswFoWJCmMpX5pCeiQ_O9Nna20o";
+    const NOTIFY_PARTNER_URL = `${SUPABASE_URL}/functions/v1/notify-partner`;
+
+    // Ваши два Telegram ID для автоматического выбора получателя
+    const PRIMARY_USER_TG_ID = 524582688;
+    const PARTNER_USER_TG_ID = 5041484029;
 
     const tg = window.Telegram?.WebApp;
     tg?.ready?.();
@@ -1323,6 +1328,41 @@
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
 
+    /* Определяем Telegram chat_id партнёра и отправляем уведомление через Edge Function */
+    function resolvePartnerChatId() {
+      const linkedDigits = String(ownAccount.linkedPartnerCode || "").replace(/^USR-/i, "");
+      if (/^\d{5,}$/.test(linkedDigits)) {
+        return Number(linkedDigits);
+      }
+      const myNumericId = Number(tgUser?.id || String(ownAccount.tgId || "").replace(/\D/g, ""));
+      if (myNumericId === PARTNER_USER_TG_ID) {
+        return PRIMARY_USER_TG_ID;
+      }
+      return PARTNER_USER_TG_ID;
+    }
+
+    async function notifyPartnerTelegram(text) {
+      const partnerChatId = resolvePartnerChatId();
+      if (!partnerChatId || !text) return null;
+      try {
+        const res = await fetch(NOTIFY_PARTNER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          },
+          body: JSON.stringify({
+            chat_id: partnerChatId,
+            text
+          })
+        });
+        return await res.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
     function registerOwnInDirectory() {
       const dir = loadJson(KNOWN_USERS_REGISTRY, {});
       dir[ownAccount.personalCode] = {
@@ -1401,7 +1441,6 @@
               roomId: targetRoomId,
               cycleSettings: { ...createDefaultRoom(targetRoomId).cycleSettings, ...(remote.cycleSettings || {}) }
             };
-            // Не перезаписываем своё имя своим же именем партнёра
             if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
               pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
             }
@@ -1788,6 +1827,7 @@
       pairRoom.cycleSettings.lastPeriodStart = "2026-12-14";
       saveAll(true);
       renderAll();
+      notifyPartnerTelegram("🩸 Твоя пара отметила: начались месячные. Загляни в Lovely");
       showToast("Отмечено: месячные");
     });
 
@@ -1820,8 +1860,12 @@
       btn.addEventListener("click", () => {
         const sym = btn.dataset.sym;
         const idx = pairRoom.mySymptomsToday.indexOf(sym);
-        if (idx >= 0) pairRoom.mySymptomsToday.splice(idx, 1);
-        else pairRoom.mySymptomsToday.push(sym);
+        if (idx >= 0) {
+          pairRoom.mySymptomsToday.splice(idx, 1);
+        } else {
+          pairRoom.mySymptomsToday.push(sym);
+          notifyPartnerTelegram(`🩺 Твоя пара отметила самочувствие: ${sym.toLowerCase()}. Загляни в Lovely`);
+        }
         saveAll(true);
         renderAll();
         showToast(idx >= 0 ? `Убрано: ${sym}` : `Отмечено: ${sym}`);
@@ -1896,6 +1940,9 @@
         arr.push(moodObj.id);
         if (arr.length > 6) arr.shift();
         showToast(`Настроение «${moodObj.label}» добавлено`);
+        if (target === "me") {
+          notifyPartnerTelegram(`💗 Твоя пара делится настроением (${moodObj.label}).\nЗагляни в Lovely`);
+        }
       }
       saveAll(true);
       renderAll();
@@ -1979,6 +2026,7 @@
         showToast("🔒 Сейчас вы не рядом — эта функция недоступна");
         return;
       }
+      notifyPartnerTelegram("🥂 Твоя пара зовёт тебя на свидание! Отказать нельзя ♥");
       showToast(`🥂 ${who} позван(а) на свидание — отказать нельзя ♥`);
     });
 
@@ -2013,6 +2061,7 @@
       inp.value = "";
       saveAll(true);
       renderVaultPane();
+      notifyPartnerTelegram("✉️ Твоя пара добавила ответ на вопрос дня в копилку Lovely");
       showToast("Сохранено в копилку — откроется через полгода");
     });
 
@@ -2038,12 +2087,25 @@
       renderVaultPane();
     });
 
-    /* Модалка «Я скучаю» */
+    /* Модалка «Я скучаю» с отправкой уведомления в Telegram */
     const missModal = document.getElementById("missModal");
     let missSeries = 0;
+    let missNotifyTimer = null;
+
+    function flushMissNotification() {
+      clearTimeout(missNotifyTimer);
+      missNotifyTimer = null;
+      if (missSeries <= 0) return;
+      const count = missSeries;
+      missSeries = 0;
+      const suffix = count > 1 ? ` ×${count}` : "";
+      notifyPartnerTelegram(`💭 Твоя пара скучает по тебе${suffix}`);
+      showToast(`Отправлено в Telegram: Твоя пара скучает по тебе${suffix} ♥`);
+    }
 
     document.getElementById("openMissBtn").addEventListener("click", () => {
       missSeries = 0;
+      clearTimeout(missNotifyTimer);
       document.getElementById("missSeriesText").textContent = "В этой серии: 0 ♥";
       missModal.classList.add("open");
     });
@@ -2058,12 +2120,15 @@
       document.getElementById("missYouNum").textContent = String(pairRoom.todayYou);
       popHeart(e.clientX, e.clientY);
       setPetState("love", 2200);
+
+      clearTimeout(missNotifyTimer);
+      missNotifyTimer = setTimeout(flushMissNotification, 1600);
     });
 
     document.getElementById("closeMissBtn").addEventListener("click", () => {
       missModal.classList.remove("open");
       if (missSeries > 0) {
-        showToast(`Сохранено для пары: Скучаю x${missSeries} ♥`);
+        flushMissNotification();
       }
     });
 
@@ -2100,7 +2165,7 @@
       showToast("Локации сохранены и синхронизированы");
     });
 
-    /* Настройки связки и пары (без сброса несохранённых полей при смене статуса) */
+    /* Настройки связки и пары */
     document.getElementById("copyMyCodeBtn").addEventListener("click", () => {
       navigator.clipboard?.writeText?.(ownAccount.personalCode);
       showToast(`Личный код ${ownAccount.personalCode} скопирован`);
