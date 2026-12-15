@@ -297,14 +297,21 @@
       background: linear-gradient(155deg, var(--card-pink), var(--card));
     }
 
-    /* ВИДЖЕТ ЦИКЛА В СТИЛЕ РЕФЕРЕНСА */
+    /* ВИДЖЕТ ЦИКЛА В ТЁМНОМ СТИЛЕ LOVELY */
     .lc-card {
-      background: #f4e6e4;
-      border: 1px solid rgba(255, 148, 180, 0.45);
+      background: linear-gradient(155deg, rgba(57, 22, 63, 0.94), rgba(29, 17, 41, 0.94));
+      border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 16px;
-      color: #2c2426;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      padding: 15px;
+      color: var(--text);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), 0 0 18px rgba(181, 101, 255, 0.08);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .lc-card:hover {
+      border-color: rgba(255, 148, 180, 0.55);
     }
 
     .lc-header-row {
@@ -315,16 +322,19 @@
       margin-bottom: 10px;
       font-size: 12px;
       font-weight: 700;
-      color: #5a4b4f;
+      color: var(--muted);
     }
 
     .lc-badge {
-      background: rgba(22, 128, 68, 0.12);
-      color: #168044;
+      appearance: none;
+      background: rgba(255, 92, 138, 0.22);
+      border: 1px solid rgba(255, 148, 180, 0.5);
+      color: var(--accent-soft);
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 11px;
       font-weight: 800;
+      cursor: pointer;
     }
 
     .lc-top {
@@ -348,17 +358,18 @@
 
     .lc-ring-bg {
       fill: none;
-      stroke: #e6d1cf;
+      stroke: rgba(255, 148, 180, 0.16);
       stroke-width: 7;
     }
 
     .lc-ring-arc {
       fill: none;
-      stroke: #1f9d55;
+      stroke: #ff5c8a;
       stroke-width: 7;
       stroke-linecap: round;
       stroke-dasharray: 220;
       stroke-dashoffset: 220;
+      filter: drop-shadow(0 0 6px var(--glow));
       transition: stroke-dashoffset 0.35s ease;
     }
 
@@ -375,26 +386,53 @@
     .lc-day-num {
       font-size: 24px;
       font-weight: 800;
-      color: #168044;
+      color: var(--accent-soft);
     }
 
     .lc-day-label {
       font-size: 12px;
       font-weight: 700;
-      color: #3a2f32;
+      color: var(--text);
     }
 
-    .lc-phase-title {
+    .lc-phase-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-bottom: 4px;
       font-size: 20px;
       font-weight: 800;
-      color: #168044;
-      margin-bottom: 4px;
+      color: var(--accent-soft);
+      text-align: left;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lc-phase-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .lc-next-text {
       font-size: 13px;
       font-weight: 600;
-      color: #4a3f42;
+      color: var(--text);
+    }
+
+    .lc-guide-btn {
+      appearance: none;
+      margin-top: 8px;
+      background: rgba(181, 101, 255, 0.2);
+      border: 1px solid rgba(181, 101, 255, 0.45);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .lc-track-wrap {
@@ -404,7 +442,7 @@
     .lc-track {
       position: relative;
       height: 8px;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
     }
 
@@ -413,7 +451,7 @@
       left: 0;
       top: 0;
       bottom: 0;
-      background: #e05252;
+      background: #ff5c8a;
       border-radius: 999px;
     }
 
@@ -422,7 +460,7 @@
       right: 0;
       top: 0;
       bottom: 0;
-      background: #d2b4dc;
+      background: #b565ff;
       border-radius: 999px;
     }
 
@@ -432,7 +470,8 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #168044;
+      background: #8bf7e6;
+      box-shadow: 0 0 8px rgba(139, 247, 230, 0.7);
       transform: translate(-50%, -50%);
     }
 
@@ -442,8 +481,9 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      border: 3px solid #168044;
-      background: #f4e6e4;
+      border: 3px solid #ff94b4;
+      background: #2b183d;
+      box-shadow: 0 0 10px var(--glow);
       transform: translate(-50%, -50%);
       transition: left 0.35s ease;
     }
@@ -455,7 +495,7 @@
       margin-top: 9px;
       font-size: 12px;
       font-weight: 700;
-      color: #4a3f42;
+      color: var(--muted);
     }
 
     .lc-quick-actions {
@@ -472,21 +512,31 @@
       padding: 8px 10px;
       font-size: 12px;
       font-weight: 700;
-      background: #168044;
+      background: linear-gradient(135deg, var(--accent), #ff7eb3);
       color: #fff;
+      box-shadow: 0 6px 18px var(--glow);
       cursor: pointer;
     }
 
     .lc-btn-off {
       appearance: none;
-      border: 1px solid #d4c0be;
+      border: 1px solid rgba(181, 101, 255, 0.38);
       border-radius: 12px;
       padding: 8px 10px;
       font-size: 12px;
       font-weight: 700;
-      background: #fff;
-      color: #3a2f32;
+      background: rgba(181, 101, 255, 0.18);
+      color: var(--text);
       cursor: pointer;
+    }
+
+    .phase-guide-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(20, 11, 30, 0.78);
+      border: 1px solid rgba(255, 148, 180, 0.35);
+      text-align: left;
     }
 
     .row-between {
@@ -985,6 +1035,27 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА С ОБЪЯСНЕНИЕМ ФАЗЫ И ПОВЕДЕНИЕМ -->
+  <div id="phaseGuideModal" class="modal-backdrop">
+    <div class="modal-sheet" style="text-align: left;">
+      <div class="row-between">
+        <strong id="phaseGuideTitle" style="font-size: 17px; color: var(--accent-soft);">Фаза цикла</strong>
+        <button type="button" class="btn" id="closePhaseGuideBtn" style="padding: 5px 11px; font-size: 12px;">Закрыть</button>
+      </div>
+      <div id="phaseGuideSubtitle" class="muted" style="margin-top: 4px;"></div>
+
+      <div class="phase-guide-box">
+        <div style="font-weight: 800; font-size: 13px; color: var(--text);">Что происходит в эту фазу</div>
+        <div id="phaseGuideMeaning" class="muted" style="margin-top: 4px; color: var(--text); line-height: 1.45;"></div>
+      </div>
+
+      <div class="phase-guide-box">
+        <div id="phaseGuideBehaviorTitle" style="font-weight: 800; font-size: 13px; color: var(--accent-soft);">Как себя вести в этот период</div>
+        <div id="phaseGuideBehavior" class="muted" style="margin-top: 4px; color: var(--text); line-height: 1.45;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- СВОБОДНО ПЕРЕТАСКИВАЕМЫЙ КОТ -->
   <div id="petWidget" class="pet-widget state-sleep" aria-label="Котёнок">
     <span class="sleep-z z1">z</span>
@@ -1104,11 +1175,11 @@
         <button class="btn btn--accent" id="inviteDateBtn" style="width: 100%; margin-top: 12px;">Позвать на свидание</button>
       </div>
 
-      <!-- ЦИКЛ НА ГЛАВНОЙ (СТИЛЬ РЕФЕРЕНСА + АВТОРАСЧЁТ) -->
+      <!-- ЦИКЛ НА ГЛАВНОЙ (ИНТЕРАКТИВНЫЙ + ТЁМНЫЙ СТИЛЬ LOVELY) -->
       <div id="lovely-cycle-card" class="lc-card">
         <div class="lc-header-row">
           <span id="homeCycleHint">Старт 20 ноя • цикл 31 дн.</span>
-          <span id="homeCyclePhasePill" class="lc-badge">Лютеиновая фаза</span>
+          <button type="button" id="homeCyclePhasePill" class="lc-badge">Лютеиновая фаза</button>
         </div>
 
         <div class="lc-top">
@@ -1124,9 +1195,10 @@
           </div>
 
           <div style="flex: 1; min-width: 0;">
-            <div id="lc-phase-title" class="lc-phase-title">Лютеиновая фаза</div>
+            <button type="button" id="lc-phase-title" class="lc-phase-btn">Лютеиновая фаза</button>
             <div id="lc-next-text" class="lc-next-text">Месячные через 6 дн. · 21 дек</div>
-            <div id="homeCyclePartnerBanner" style="margin-top: 4px; font-size: 11px; font-weight: 700; color: #5a4b4f;"></div>
+            <div id="homeCyclePartnerBanner" style="margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--muted);"></div>
+            <button type="button" id="openPhaseGuideBtn" class="lc-guide-btn">✦ Что за фаза и как себя вести</button>
           </div>
         </div>
 
@@ -1144,9 +1216,14 @@
           </div>
         </div>
 
+        <div id="phaseInlineSummary" class="phase-guide-box" style="display: none;">
+          <div id="phaseInlineTitle" style="font-weight: 800; font-size: 13px; color: var(--accent-soft);"></div>
+          <div id="phaseInlineText" class="muted" style="margin-top: 4px; color: var(--text); line-height: 1.45;"></div>
+        </div>
+
         <div id="femaleQuickPeriodRow" class="lc-quick-actions">
           <button type="button" class="lc-btn-on" id="quickPeriodOnBtn">🩸 Месячные</button>
-          <button type="button" class="lc-btn-off" id="quickPeriodOffBtn">✨ Месячных нет</button>
+          <button type="button" class="lc-btn-off" id="quickPeriodOffBtn">✨ Авто-фаза</button>
         </div>
       </div>
 
@@ -1495,6 +1572,44 @@
       { id: "resentment", label: "Обида", color: "#e63946" }
     ];
 
+    const PHASE_GUIDES = {
+      "Месячные": {
+        meaning: "Начало нового цикла: уровень гормонов снижен, тело обновляется, может ощущаться усталость, спазмы или потребность в покое.",
+        forFemale: "Береги силы и тепло: тёплое питьё, грелка на низ живота при дискомфорте, спокойный темп и больше отдыха без чувства вины.",
+        forPartner: "Будь мягче и внимательнее: не дави планами, предложи тепло, вкусное или помощь по мелочам, если она устала."
+      },
+      "Фолликулярная фаза": {
+        meaning: "После менструации растёт эстроген — обычно возвращаются ясность мыслей, лёгкость и ровный прилив энергии.",
+        forFemale: "Хорошее время для планов, встреч, новых дел и активностей, когда настроение и силы обычно стабильнее.",
+        forPartner: "Отличный период для активного общения, прогулок, свиданий и общих планов — энергии и интереса обычно больше."
+      },
+      "Скоро овуляция": {
+        meaning: "Цикл подходит к фертильному окну: организм готовится к овуляции, энергия и общительность часто постепенно растут.",
+        forFemale: "Прислушивайся к сигналам тела, держи комфортный ритм сна и питания, если планируешь или отслеживаешь цикл.",
+        forPartner: "Замечай её настрой: хороший момент для тёплого внимания и лёгких совместных планов."
+      },
+      "Фертильное окно": {
+        meaning: "Дни перед овуляцией и сама овуляция — пик фертильности цикла, когда вероятность зачатия максимальна.",
+        forFemale: "Учитывай этот период в планах и контрацепции/планировании беременности; следи за самочувствием и сигналами тела.",
+        forPartner: "Помни, что это фертильные дни цикла — обсуждайте заранее вопросы контрацепции или планирования, если это актуально для вас."
+      },
+      "Овуляция": {
+        meaning: "Выход яйцеклетки (обычно примерно за 14 дней до следующих месячных): пик активности и чувствительности организма.",
+        forFemale: "Обрати внимание на самочувствие (иногда бывает лёгкое потягивание внизу живота) и учитывай высокую фертильность.",
+        forPartner: "Будь чутким и поддерживающим; если важны вопросы планирования или защиты — лучше проговорить их спокойно и заранее."
+      },
+      "Лютеиновая фаза": {
+        meaning: "Период после овуляции до начала следующих месячных: повышается прогестерон, чаще бывают сонливость, перепады настроения или ПМС.",
+        forFemale: "Не требуй от себя максимума каждый день: высыпайся, снижай лишний стресс, следи за отеками и тягой к еде/сладкому.",
+        forPartner: "Снизь градус споров и придирок: возможны усталость, чувствительность или резкая смена настроения — больше терпения и тепла."
+      },
+      "Месячных нет": {
+        meaning: "Текущий день вне дней менструации по заданным настройкам цикла.",
+        forFemale: "Отслеживай самочувствие и при необходимости обнови дату начала последних месячных или длину цикла в настройках.",
+        forPartner: "Обычный день вне менструации — ориентируйся на текущее настроение и самочувствие партнёрши."
+      }
+    };
+
     const REL_STATUSES = ["Влюблённые", "Встречаемся", "Женаты"];
     const MONTHS_SHORT_RU = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
     const tgUser = tg?.initDataUnsafe?.user;
@@ -1509,11 +1624,11 @@
       return code;
     }
 
-    const OWN_PROFILE_KEY = "lovely_own_account_v8";
-    const KNOWN_USERS_REGISTRY = "lovely_known_users_v8";
+    const OWN_PROFILE_KEY = "lovely_own_account_v9";
+    const KNOWN_USERS_REGISTRY = "lovely_known_users_v9";
 
     function getPairRoomKey(roomId) {
-      return `lovely_pair_room_v8_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
+      return `lovely_pair_room_v9_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
     }
 
     const myCode = generatePersonalCode();
@@ -1593,6 +1708,7 @@
 
     let adminSnapshot = null;
     let vaultOpen = false;
+    let phaseGuideExpandedInline = false;
 
     function parseCoordsFromString(val) {
       if (!val || typeof val !== "string") return null;
@@ -1883,6 +1999,7 @@
     /* Заставка + профиль */
     const splashEl = document.getElementById("splash");
     const onboardingModal = document.getElementById("onboardingModal");
+    const phaseGuideModal = document.getElementById("phaseGuideModal");
 
     function openOnboarding() {
       document.getElementById("onboardName").value = ownAccount.myName || "";
@@ -2180,7 +2297,7 @@
       });
     });
 
-    /* Авторасчёт цикла от даты начала последних месячных (по умолчанию 2026-11-20, длина цикла 31) */
+    /* Авторасчёт цикла по стандартной логике (овуляция ~ за 14 дней до следующих месячных) */
     function parseIsoDateUtc(isoStr) {
       if (!isoStr || typeof isoStr !== "string") return null;
       const parts = isoStr.split("-").map(Number);
@@ -2210,7 +2327,7 @@
       const nextPeriodDate = new Date(nextPeriodUtc);
       const nextPeriodFormatted = `${nextPeriodDate.getUTCDate()} ${MONTHS_SHORT_RU[nextPeriodDate.getUTCMonth()]}`;
 
-      const ovDay = Math.max(1, cLen - 14);
+      const ovDay = Math.max(pLen + 2, Math.min(cLen - 2, cLen - 14));
       const fertileStart = Math.max(pLen + 1, ovDay - 4);
       const fertileEnd = Math.min(cLen, ovDay + 1);
 
@@ -2274,6 +2391,50 @@
       return getCycleMetricsForDateKey(key);
     }
 
+    function openPhaseGuideModal() {
+      const metrics = getCycleMetricsForDateKey(getTodayDateKey());
+      const guide = PHASE_GUIDES[metrics.phaseTitle] || PHASE_GUIDES["Лютеиновая фаза"];
+      const isFemale = ownAccount.gender === "female";
+      const partnerName = pairRoom.partnerName || "партнёр";
+
+      document.getElementById("phaseGuideTitle").textContent = `${metrics.phaseTitle} • ${metrics.currentDay}-й день`;
+      document.getElementById("phaseGuideSubtitle").textContent =
+        `Цикл ${metrics.cycleLength} дн. • Овуляция ~${metrics.ovulationDay} д. • Месячные через ${metrics.daysUntilNextPeriod} дн. (${metrics.nextPeriodFormatted})`;
+      document.getElementById("phaseGuideMeaning").textContent = guide.meaning;
+      document.getElementById("phaseGuideBehaviorTitle").textContent = isFemale
+        ? "Как себя вести тебе в этот период"
+        : `Как вести себя рядом с ${partnerName}`;
+      document.getElementById("phaseGuideBehavior").textContent = isFemale ? guide.forFemale : guide.forPartner;
+
+      phaseGuideModal.classList.add("open");
+    }
+
+    document.getElementById("closePhaseGuideBtn").addEventListener("click", () => {
+      phaseGuideModal.classList.remove("open");
+    });
+
+    phaseGuideModal.addEventListener("click", (e) => {
+      if (e.target === phaseGuideModal) phaseGuideModal.classList.remove("open");
+    });
+
+    function toggleInlinePhaseGuide() {
+      const metrics = getCycleMetricsForDateKey(getTodayDateKey());
+      const guide = PHASE_GUIDES[metrics.phaseTitle] || PHASE_GUIDES["Лютеиновая фаза"];
+      const isFemale = ownAccount.gender === "female";
+      const box = document.getElementById("phaseInlineSummary");
+
+      phaseGuideExpandedInline = !phaseGuideExpandedInline;
+      if (!phaseGuideExpandedInline) {
+        box.style.display = "none";
+        return;
+      }
+
+      document.getElementById("phaseInlineTitle").textContent = `${metrics.phaseTitle}: как себя вести`;
+      document.getElementById("phaseInlineText").textContent =
+        `${guide.meaning} ${isFemale ? guide.forFemale : guide.forPartner}`;
+      box.style.display = "block";
+    }
+
     function renderCycleAndSymptoms() {
       const isFemale = ownAccount.gender === "female";
       const metrics = getCycleMetricsForDateKey(getTodayDateKey());
@@ -2300,8 +2461,15 @@
       document.getElementById("lc-cur-marker").style.left = `${(metrics.currentDay / metrics.cycleLength) * 100}%`;
 
       document.getElementById("homeCyclePartnerBanner").textContent = isFemale
-        ? `Овуляция ~${metrics.ovulationDay} д. • Настройки в «Настройках»`
-        : `У ${partnerName}: ${metrics.phaseTitle} (${metrics.currentDay} д.)`;
+        ? `Овуляция ~${metrics.ovulationDay} д. • Нажми на фазу для подсказки`
+        : `У ${partnerName}: ${metrics.phaseTitle} (${metrics.currentDay} д.) • Нажми для советов`;
+
+      if (phaseGuideExpandedInline) {
+        const guide = PHASE_GUIDES[metrics.phaseTitle] || PHASE_GUIDES["Лютеиновая фаза"];
+        document.getElementById("phaseInlineTitle").textContent = `${metrics.phaseTitle}: как себя вести`;
+        document.getElementById("phaseInlineText").textContent =
+          `${guide.meaning} ${isFemale ? guide.forFemale : guide.forPartner}`;
+      }
 
       document.getElementById("femaleQuickPeriodRow").style.display = isFemale ? "grid" : "none";
       document.getElementById("settingsCycleRoleBadge").textContent = isFemale ? "Женщина • Редактирование" : "Только просмотр";
@@ -2322,7 +2490,27 @@
         `Самочувствие партнёра (${partnerName}): ${pairRoom.partnerSymptomsToday.length ? pairRoom.partnerSymptomsToday.join(", ") : "в норме"}`;
     }
 
-    document.getElementById("quickPeriodOnBtn").addEventListener("click", () => {
+    document.getElementById("homeCyclePhasePill").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPhaseGuideModal();
+    });
+
+    document.getElementById("lc-phase-title").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPhaseGuideModal();
+    });
+
+    document.getElementById("openPhaseGuideBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPhaseGuideModal();
+    });
+
+    document.getElementById("lovely-cycle-card").addEventListener("click", () => {
+      toggleInlinePhaseGuide();
+    });
+
+    document.getElementById("quickPeriodOnBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
       if (ownAccount.gender !== "female") {
         showToast("Отмечать месячные может аккаунт с полом «Женщина»");
         return;
@@ -2335,7 +2523,8 @@
       showToast(ownAccount.isAdmin ? "Тест: отмечены месячные" : "Отмечено: новый цикл начался сегодня");
     });
 
-    document.getElementById("quickPeriodOffBtn").addEventListener("click", () => {
+    document.getElementById("quickPeriodOffBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
       if (ownAccount.gender !== "female") {
         showToast("Отмечать статус цикла может аккаунт с полом «Женщина»");
         return;
