@@ -297,6 +297,198 @@
       background: linear-gradient(155deg, var(--card-pink), var(--card));
     }
 
+    /* ВИДЖЕТ ЦИКЛА В СТИЛЕ РЕФЕРЕНСА */
+    .lc-card {
+      background: #f4e6e4;
+      border: 1px solid rgba(255, 148, 180, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+      color: #2c2426;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .lc-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5a4b4f;
+    }
+
+    .lc-badge {
+      background: rgba(22, 128, 68, 0.12);
+      color: #168044;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .lc-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lc-ring-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+    }
+
+    .lc-ring {
+      width: 82px;
+      height: 82px;
+      transform: rotate(-90deg);
+    }
+
+    .lc-ring-bg {
+      fill: none;
+      stroke: #e6d1cf;
+      stroke-width: 7;
+    }
+
+    .lc-ring-arc {
+      fill: none;
+      stroke: #1f9d55;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .lc-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+
+    .lc-day-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #168044;
+    }
+
+    .lc-day-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a2f32;
+    }
+
+    .lc-phase-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #168044;
+      margin-bottom: 4px;
+    }
+
+    .lc-next-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4a3f42;
+    }
+
+    .lc-track-wrap {
+      margin-top: 16px;
+    }
+
+    .lc-track {
+      position: relative;
+      height: 8px;
+      background: #ffffff;
+      border-radius: 999px;
+    }
+
+    .lc-period-zone {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #e05252;
+      border-radius: 999px;
+    }
+
+    .lc-pms-zone {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: #d2b4dc;
+      border-radius: 999px;
+    }
+
+    .lc-ov-dot {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #168044;
+      transform: translate(-50%, -50%);
+    }
+
+    .lc-cur-marker {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid #168044;
+      background: #f4e6e4;
+      transform: translate(-50%, -50%);
+      transition: left 0.35s ease;
+    }
+
+    .lc-axis {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4a3f42;
+    }
+
+    .lc-quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .lc-btn-on {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #168044;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .lc-btn-off {
+      appearance: none;
+      border: 1px solid #d4c0be;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      color: #3a2f32;
+      cursor: pointer;
+    }
+
     .row-between {
       display: flex;
       align-items: center;
@@ -912,21 +1104,49 @@
         <button class="btn btn--accent" id="inviteDateBtn" style="width: 100%; margin-top: 12px;">Позвать на свидание</button>
       </div>
 
-      <!-- ЦИКЛ НА ГЛАВНОЙ -->
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <strong style="font-size: 15px;">🌸 Цикл и фазы</strong>
-            <div id="homeCycleHint" class="muted" style="margin-top: 2px;">Настройки цикла — в разделе «Настройки»</div>
-          </div>
-          <span class="pill" id="homeCyclePhasePill">Месячных нет</span>
+      <!-- ЦИКЛ НА ГЛАВНОЙ (СТИЛЬ РЕФЕРЕНСА + АВТОРАСЧЁТ) -->
+      <div id="lovely-cycle-card" class="lc-card">
+        <div class="lc-header-row">
+          <span id="homeCycleHint">Старт 20 ноя • цикл 31 дн.</span>
+          <span id="homeCyclePhasePill" class="lc-badge">Лютеиновая фаза</span>
         </div>
 
-        <div id="homeCyclePartnerBanner" class="mini-box" style="margin-top: 10px; font-weight: 700;"></div>
+        <div class="lc-top">
+          <div class="lc-ring-wrap">
+            <svg class="lc-ring" viewBox="0 0 84 84">
+              <circle class="lc-ring-bg" cx="42" cy="42" r="35" />
+              <circle id="lc-ring-arc" class="lc-ring-arc" cx="42" cy="42" r="35" />
+            </svg>
+            <div class="lc-ring-center">
+              <span id="lc-day-num" class="lc-day-num">26</span>
+              <span class="lc-day-label">день</span>
+            </div>
+          </div>
 
-        <div id="femaleQuickPeriodRow" class="grid-2" style="margin-top: 8px;">
-          <button class="btn btn--accent" id="quickPeriodOnBtn" style="padding: 8px 6px; font-size: 12px;">🩸 Месячные</button>
-          <button class="btn btn--soft" id="quickPeriodOffBtn" style="padding: 8px 6px; font-size: 12px;">✨ Месячных нет</button>
+          <div style="flex: 1; min-width: 0;">
+            <div id="lc-phase-title" class="lc-phase-title">Лютеиновая фаза</div>
+            <div id="lc-next-text" class="lc-next-text">Месячные через 6 дн. · 21 дек</div>
+            <div id="homeCyclePartnerBanner" style="margin-top: 4px; font-size: 11px; font-weight: 700; color: #5a4b4f;"></div>
+          </div>
+        </div>
+
+        <div class="lc-track-wrap">
+          <div class="lc-track">
+            <div id="lc-period-zone" class="lc-period-zone"></div>
+            <div id="lc-pms-zone" class="lc-pms-zone"></div>
+            <div id="lc-ov-dot" class="lc-ov-dot" title="Овуляция"></div>
+            <div id="lc-cur-marker" class="lc-cur-marker"></div>
+          </div>
+          <div class="lc-axis">
+            <span>1</span>
+            <span>овуляция</span>
+            <span id="lc-cycle-len-label">31</span>
+          </div>
+        </div>
+
+        <div id="femaleQuickPeriodRow" class="lc-quick-actions">
+          <button type="button" class="lc-btn-on" id="quickPeriodOnBtn">🩸 Месячные</button>
+          <button type="button" class="lc-btn-off" id="quickPeriodOffBtn">✨ Месячных нет</button>
         </div>
       </div>
 
@@ -1127,11 +1347,11 @@
 
         <div class="muted" style="margin-top: 8px;">Фаза / состояние сейчас:</div>
         <select id="cyclePhaseSelect" class="input-field">
-          <option value="auto">Авто-расчёт (Месячных нет / Скоро овуляция / Овуляция / Лютеиновая)</option>
+          <option value="auto">Авто-расчёт по дате старта и длине цикла</option>
           <option value="no_period">Месячных нет</option>
           <option value="period">Месячные</option>
           <option value="soon_ovulation">Скоро овуляция</option>
-          <option value="before_ovulation">Перед овуляцией</option>
+          <option value="before_ovulation">Фертильное окно</option>
           <option value="ovulation">Овуляция</option>
           <option value="luteal">Лютеиновая фаза</option>
         </select>
@@ -1276,6 +1496,7 @@
     ];
 
     const REL_STATUSES = ["Влюблённые", "Встречаемся", "Женаты"];
+    const MONTHS_SHORT_RU = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
     const tgUser = tg?.initDataUnsafe?.user;
 
     function generatePersonalCode() {
@@ -1288,11 +1509,11 @@
       return code;
     }
 
-    const OWN_PROFILE_KEY = "lovely_own_account_v7";
-    const KNOWN_USERS_REGISTRY = "lovely_known_users_v7";
+    const OWN_PROFILE_KEY = "lovely_own_account_v8";
+    const KNOWN_USERS_REGISTRY = "lovely_known_users_v8";
 
     function getPairRoomKey(roomId) {
-      return `lovely_pair_room_v7_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
+      return `lovely_pair_room_v8_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
     }
 
     const myCode = generatePersonalCode();
@@ -1332,9 +1553,9 @@
         mySymptomsToday: [],
         partnerSymptomsToday: [],
         cycleSettings: {
-          cycleLength: 28,
+          cycleLength: 31,
           periodLength: 5,
-          lastPeriodStart: "",
+          lastPeriodStart: "2026-11-20",
           phaseMode: "auto"
         },
         calendarHistory: {},
@@ -1356,6 +1577,20 @@
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     ownAccount.isAdmin = false;
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
+    pairRoom.cycleSettings = {
+      cycleLength: 31,
+      periodLength: 5,
+      lastPeriodStart: "2026-11-20",
+      phaseMode: "auto",
+      ...(pairRoom.cycleSettings || {})
+    };
+    if (!pairRoom.cycleSettings.lastPeriodStart) {
+      pairRoom.cycleSettings.lastPeriodStart = "2026-11-20";
+    }
+    if (!pairRoom.cycleSettings.cycleLength) {
+      pairRoom.cycleSettings.cycleLength = 31;
+    }
+
     let adminSnapshot = null;
     let vaultOpen = false;
 
@@ -1511,14 +1746,21 @@
     function mergeRemoteRoom(remote) {
       if (!remote || typeof remote !== "object") return;
       const mergedHistory = { ...(pairRoom.calendarHistory || {}), ...(remote.calendarHistory || {}) };
+      const mergedCycle = {
+        ...createDefaultRoom(pairRoom.roomId).cycleSettings,
+        ...(remote.cycleSettings || {})
+      };
+      if (!mergedCycle.lastPeriodStart) {
+        mergedCycle.lastPeriodStart = "2026-11-20";
+      }
+      if (!mergedCycle.cycleLength) {
+        mergedCycle.cycleLength = 31;
+      }
       pairRoom = {
         ...createDefaultRoom(pairRoom.roomId),
         ...remote,
         roomId: pairRoom.roomId,
-        cycleSettings: {
-          ...createDefaultRoom(pairRoom.roomId).cycleSettings,
-          ...(remote.cycleSettings || {})
-        },
+        cycleSettings: mergedCycle,
         calendarHistory: mergedHistory,
         vaultItems: Array.isArray(remote.vaultItems) ? remote.vaultItems : (pairRoom.vaultItems || [])
       };
@@ -1938,51 +2180,128 @@
       });
     });
 
-    /* Цикл и симптомы */
-    function getCycleDayInfo(dayNum) {
-      const mode = pairRoom.cycleSettings.phaseMode || "auto";
-      const cLen = Math.max(20, Math.min(45, Number(pairRoom.cycleSettings.cycleLength) || 28));
-      const pLen = Math.max(2, Math.min(10, Number(pairRoom.cycleSettings.periodLength) || 5));
-      const lastStartDay = pairRoom.cycleSettings.lastPeriodStart
-        ? (new Date(`${pairRoom.cycleSettings.lastPeriodStart}T00:00:00`).getDate() || 1)
-        : 0;
+    /* Авторасчёт цикла от даты начала последних месячных (по умолчанию 2026-11-20, длина цикла 31) */
+    function parseIsoDateUtc(isoStr) {
+      if (!isoStr || typeof isoStr !== "string") return null;
+      const parts = isoStr.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    }
 
-      if (!lastStartDay && mode === "auto") {
-        return { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" };
+    function getCycleMetricsForDateKey(dateKey) {
+      const cLen = Math.max(20, Math.min(45, Number(pairRoom.cycleSettings?.cycleLength) || 31));
+      const pLen = Math.max(2, Math.min(10, Number(pairRoom.cycleSettings?.periodLength) || 5));
+      const startIso = pairRoom.cycleSettings?.lastPeriodStart || "2026-11-20";
+      const startUtc = parseIsoDateUtc(startIso) ?? Date.UTC(2026, 10, 20);
+      const targetUtc = parseIsoDateUtc(dateKey) ?? (() => {
+        const n = new Date();
+        return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+      })();
+
+      const msPerDay = 86400000;
+      const diffDays = Math.floor((targetUtc - startUtc) / msPerDay);
+      const cycleIndex = diffDays >= 0 ? Math.floor(diffDays / cLen) : 0;
+      const dayInCycle = diffDays >= 0
+        ? (diffDays % cLen) + 1
+        : ((((diffDays % cLen) + cLen) % cLen) + 1);
+
+      const daysUntilNextPeriod = cLen - dayInCycle;
+      const nextPeriodUtc = targetUtc + daysUntilNextPeriod * msPerDay;
+      const nextPeriodDate = new Date(nextPeriodUtc);
+      const nextPeriodFormatted = `${nextPeriodDate.getUTCDate()} ${MONTHS_SHORT_RU[nextPeriodDate.getUTCMonth()]}`;
+
+      const ovDay = Math.max(1, cLen - 14);
+      const fertileStart = Math.max(pLen + 1, ovDay - 4);
+      const fertileEnd = Math.min(cLen, ovDay + 1);
+
+      let autoPhase = "Лютеиновая фаза";
+      let isPeriod = false;
+      let isOvulation = false;
+
+      if (dayInCycle <= pLen) {
+        autoPhase = "Месячные";
+        isPeriod = true;
+      } else if (dayInCycle === ovDay) {
+        autoPhase = "Овуляция";
+        isOvulation = true;
+      } else if (dayInCycle >= fertileStart && dayInCycle <= fertileEnd) {
+        autoPhase = "Фертильное окно";
+      } else if (dayInCycle < fertileStart) {
+        autoPhase = dayInCycle >= fertileStart - 3 ? "Скоро овуляция" : "Фолликулярная фаза";
       }
 
-      const ovulationDay = Math.max(1, Math.min(31, (lastStartDay || 1) + Math.round(cLen / 2) - 2));
-
-      if (mode !== "auto") {
-        const map = {
-          no_period: { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" },
-          period: { isPeriod: true, isOvulation: false, shortLabel: "Месячные", fullLabel: "🩸 Месячные" },
-          soon_ovulation: { isPeriod: false, isOvulation: false, shortLabel: "Скоро овуляция", fullLabel: "🌱 Скоро овуляция" },
-          before_ovulation: { isPeriod: false, isOvulation: false, shortLabel: "Перед овуляцией", fullLabel: "🌷 Перед овуляцией" },
-          ovulation: { isPeriod: false, isOvulation: true, shortLabel: "Овуляция", fullLabel: "✨ Овуляция" },
-          luteal: { isPeriod: false, isOvulation: false, shortLabel: "Лютеиновая фаза", fullLabel: "🌙 Лютеиновая фаза" }
+      const mode = pairRoom.cycleSettings?.phaseMode || "auto";
+      let phaseTitle = autoPhase;
+      if (mode !== "auto" && dateKey === getTodayDateKey()) {
+        const overrideMap = {
+          no_period: "Месячных нет",
+          period: "Месячные",
+          soon_ovulation: "Скоро овуляция",
+          before_ovulation: "Фертильное окно",
+          ovulation: "Овуляция",
+          luteal: "Лютеиновая фаза"
         };
-        if (map[mode]) return map[mode];
+        if (overrideMap[mode]) phaseTitle = overrideMap[mode];
+        if (mode === "period") isPeriod = true;
+        if (mode === "no_period") isPeriod = false;
+        if (mode === "ovulation") isOvulation = true;
       }
 
-      const isPeriod = lastStartDay > 0 && dayNum >= lastStartDay && dayNum < lastStartDay + pLen;
-      if (isPeriod) return { isPeriod: true, isOvulation: false, shortLabel: "Месячные", fullLabel: "🩸 Месячные" };
-      if (Math.abs(dayNum - ovulationDay) <= 1) return { isPeriod: false, isOvulation: true, shortLabel: "Овуляция", fullLabel: "✨ Овуляция" };
-      if (dayNum === ovulationDay - 2 || dayNum === ovulationDay - 3) return { isPeriod: false, isOvulation: false, shortLabel: "Перед овуляцией", fullLabel: "🌷 Перед овуляцией" };
-      if (dayNum < ovulationDay - 3 && dayNum >= lastStartDay + pLen) return { isPeriod: false, isOvulation: false, shortLabel: "Скоро овуляция", fullLabel: "🌱 Скоро овуляция" };
-      if (dayNum > ovulationDay + 1) return { isPeriod: false, isOvulation: false, shortLabel: "Лютеиновая фаза", fullLabel: "🌙 Лютеиновая фаза" };
-      return { isPeriod: false, isOvulation: false, shortLabel: "Месячных нет", fullLabel: "Месячных нет" };
+      const startDateObj = new Date(startUtc);
+      const startShort = `${startDateObj.getUTCDate()} ${MONTHS_SHORT_RU[startDateObj.getUTCMonth()]}`;
+
+      return {
+        cycleLength: cLen,
+        periodLength: pLen,
+        currentDay: dayInCycle,
+        cycleIndex,
+        daysUntilNextPeriod,
+        nextPeriodFormatted,
+        ovulationDay: ovDay,
+        fertileStart,
+        fertileEnd,
+        phaseTitle,
+        shortLabel: phaseTitle,
+        fullLabel: isPeriod ? `🩸 ${phaseTitle}` : isOvulation ? `✨ ${phaseTitle}` : phaseTitle,
+        isPeriod,
+        isOvulation,
+        startShort
+      };
+    }
+
+    function getCycleDayInfo(dayNum) {
+      const key = getDateKey(calYear, calMonth, dayNum);
+      return getCycleMetricsForDateKey(key);
     }
 
     function renderCycleAndSymptoms() {
       const isFemale = ownAccount.gender === "female";
-      const todayCycle = getCycleDayInfo(new Date().getDate());
+      const metrics = getCycleMetricsForDateKey(getTodayDateKey());
       const partnerName = pairRoom.partnerName || "партнёр";
 
-      document.getElementById("homeCyclePhasePill").textContent = todayCycle.shortLabel;
+      document.getElementById("homeCycleHint").textContent =
+        `Старт ${metrics.startShort} • цикл ${metrics.cycleLength} дн.`;
+      document.getElementById("homeCyclePhasePill").textContent = metrics.phaseTitle;
+      document.getElementById("lc-day-num").textContent = String(metrics.currentDay);
+      document.getElementById("lc-phase-title").textContent = metrics.phaseTitle;
+      document.getElementById("lc-next-text").textContent = metrics.daysUntilNextPeriod === 0
+        ? `Месячные сегодня · ${metrics.nextPeriodFormatted}`
+        : `Месячные через ${metrics.daysUntilNextPeriod} дн. · ${metrics.nextPeriodFormatted}`;
+      document.getElementById("lc-cycle-len-label").textContent = String(metrics.cycleLength);
+
+      const circumference = 220;
+      const progress = Math.max(0, Math.min(1, metrics.currentDay / metrics.cycleLength));
+      document.getElementById("lc-ring-arc").style.strokeDashoffset = String(circumference * (1 - progress));
+
+      document.getElementById("lc-period-zone").style.width = `${(metrics.periodLength / metrics.cycleLength) * 100}%`;
+      const pmsDays = Math.min(5, Math.max(1, metrics.cycleLength - metrics.ovulationDay));
+      document.getElementById("lc-pms-zone").style.width = `${(pmsDays / metrics.cycleLength) * 100}%`;
+      document.getElementById("lc-ov-dot").style.left = `${(metrics.ovulationDay / metrics.cycleLength) * 100}%`;
+      document.getElementById("lc-cur-marker").style.left = `${(metrics.currentDay / metrics.cycleLength) * 100}%`;
+
       document.getElementById("homeCyclePartnerBanner").textContent = isFemale
-        ? `Сейчас у тебя: ${todayCycle.fullLabel} • Полные настройки цикла в разделе «Настройки»`
-        : `Сейчас у ${partnerName}: ${todayCycle.fullLabel}`;
+        ? `Овуляция ~${metrics.ovulationDay} д. • Настройки в «Настройках»`
+        : `У ${partnerName}: ${metrics.phaseTitle} (${metrics.currentDay} д.)`;
 
       document.getElementById("femaleQuickPeriodRow").style.display = isFemale ? "grid" : "none";
       document.getElementById("settingsCycleRoleBadge").textContent = isFemale ? "Женщина • Редактирование" : "Только просмотр";
@@ -2013,7 +2332,7 @@
       saveAll(true);
       renderAll();
       notifyPartnerTelegram("🩸 Твоя пара отметила: начались месячные. Загляни в Lovely");
-      showToast(ownAccount.isAdmin ? "Тест: отмечены месячные" : "Отмечено: месячные");
+      showToast(ownAccount.isAdmin ? "Тест: отмечены месячные" : "Отмечено: новый цикл начался сегодня");
     });
 
     document.getElementById("quickPeriodOffBtn").addEventListener("click", () => {
@@ -2021,10 +2340,10 @@
         showToast("Отмечать статус цикла может аккаунт с полом «Женщина»");
         return;
       }
-      pairRoom.cycleSettings.phaseMode = "no_period";
+      pairRoom.cycleSettings.phaseMode = "auto";
       saveAll(true);
       renderAll();
-      showToast(ownAccount.isAdmin ? "Тест: месячных нет" : "Отмечено: месячных нет");
+      showToast(ownAccount.isAdmin ? "Тест: авто-фаза" : "Включён авто-расчёт фаз по календарю");
     });
 
     document.getElementById("saveCycleSettingsBtn").addEventListener("click", () => {
@@ -2032,9 +2351,9 @@
         showToast("Настраивать цикл может только аккаунт с полом «Женщина»");
         return;
       }
-      pairRoom.cycleSettings.cycleLength = Number(document.getElementById("cycleLengthInput").value) || 28;
+      pairRoom.cycleSettings.cycleLength = Number(document.getElementById("cycleLengthInput").value) || 31;
       pairRoom.cycleSettings.periodLength = Number(document.getElementById("periodLengthInput").value) || 5;
-      pairRoom.cycleSettings.lastPeriodStart = document.getElementById("lastPeriodInput").value || "";
+      pairRoom.cycleSettings.lastPeriodStart = document.getElementById("lastPeriodInput").value || "2026-11-20";
       pairRoom.cycleSettings.phaseMode = document.getElementById("cyclePhaseSelect").value || "auto";
       saveAll(true);
       renderAll();
@@ -2165,7 +2484,7 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const key = getDateKey(calYear, calMonth, d);
         const dayEntry = pairRoom.calendarHistory[key];
-        const cInfo = getCycleDayInfo(d);
+        const cInfo = getCycleMetricsForDateKey(key);
         let mark = "";
         if (cInfo.isPeriod) mark = "🩸";
         else if (cInfo.isOvulation) mark = "✨";
@@ -2192,12 +2511,13 @@
       const selDayNum = Number(parts[2] || 1);
       const selMonthName = MONTH_NAMES[Number(parts[1] || 1) - 1] || "";
       const dayData = pairRoom.calendarHistory[selectedCalKey] || { me: [], partner: [], symptoms: [], missCount: 0 };
-      const cInfo = getCycleDayInfo(selDayNum);
+      const cInfo = getCycleMetricsForDateKey(selectedCalKey);
       const partnerDisplay = pairRoom.partnerName || "Партнёр";
       const myDisplay = ownAccount.myName || "Я";
 
       document.getElementById("calDayHeading").textContent = `${selDayNum} ${selMonthName.toLowerCase()} ${parts[0]}`;
-      document.getElementById("calCycleInfo").textContent = `Цикл: ${cInfo.fullLabel}`;
+      document.getElementById("calCycleInfo").textContent =
+        `Цикл: ${cInfo.currentDay}-й день (${cInfo.fullLabel}) • до след. месячных ${cInfo.daysUntilNextPeriod} дн. (${cInfo.nextPeriodFormatted})`;
       document.getElementById("calMyMoodInfo").textContent = `Моё настроение (${myDisplay}): ${formatMoods(dayData.me)}`;
       document.getElementById("calPartnerMoodInfo").textContent = `Настроение партнёра (${partnerDisplay}): ${formatMoods(dayData.partner)}`;
       document.getElementById("calSymptomsInfo").textContent =
@@ -2635,9 +2955,9 @@
         document.getElementById("partnerBdayInput").value = pairRoom.partnerBday || "";
       }
 
-      document.getElementById("cycleLengthInput").value = String(pairRoom.cycleSettings.cycleLength || 28);
+      document.getElementById("cycleLengthInput").value = String(pairRoom.cycleSettings.cycleLength || 31);
       document.getElementById("periodLengthInput").value = String(pairRoom.cycleSettings.periodLength || 5);
-      document.getElementById("lastPeriodInput").value = pairRoom.cycleSettings.lastPeriodStart || "";
+      document.getElementById("lastPeriodInput").value = pairRoom.cycleSettings.lastPeriodStart || "2026-11-20";
       document.getElementById("cyclePhaseSelect").value = pairRoom.cycleSettings.phaseMode || "auto";
 
       document.getElementById("missYouNum").textContent = String(pairRoom.todayYou);
