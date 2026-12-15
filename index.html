@@ -1003,15 +1003,17 @@
         </div>
       </div>
 
-      <!-- ПАНЕЛЬ АДМИНА ДЛЯ ТЕСТА -->
+      <!-- ПАНЕЛЬ АДМИНА ДЛЯ ТЕСТА (СУХАЯ ПЕСОЧНИЦА БЕЗ СОХРАНЕНИЯ И УВЕДОМЛЕНИЙ) -->
       <div id="adminCard" class="card" style="display: none; border-color: var(--violet);">
-        <div style="font-weight: 800; font-size: 15px; color: var(--accent-soft);">🛠 Панель Админа (тест)</div>
-        <div class="muted" style="margin-top: 4px;">Проверка встречи, копилки, настроений и синхронизации</div>
+        <div style="font-weight: 800; font-size: 15px; color: var(--accent-soft);">🛠 Сухой тест Админа (не сохраняется)</div>
+        <div class="muted" style="margin-top: 4px;">
+          Изменения в этом режиме живут только до выхода из Админа: ничего не пишется в базу и не отправляется в Telegram.
+        </div>
         <div class="grid-2">
           <button class="btn btn--soft" id="adminToggleMeetBtn">Тест: Встретились / Нет</button>
           <button class="btn btn--soft" id="adminUnlockVaultBtn">Тест: Открыть копилку</button>
           <button class="btn btn--soft" id="adminSimPartnerMoodBtn">Тест: Настроение партнёра</button>
-          <button class="btn btn--soft" id="adminForcePullBtn">Обновить из базы сейчас</button>
+          <button class="btn btn--soft" id="adminRevertSandboxBtn">Сбросить текущий тест</button>
         </div>
       </div>
     </section>
@@ -1352,7 +1354,10 @@
     }
 
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
+    ownAccount.isAdmin = false;
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
+    let adminSnapshot = null;
+    let vaultOpen = false;
 
     function parseCoordsFromString(val) {
       if (!val || typeof val !== "string") return null;
@@ -1412,6 +1417,7 @@
     }
 
     async function notifyPartnerTelegram(text) {
+      if (ownAccount.isAdmin) return null;
       const partnerChatId = resolvePartnerChatId();
       if (!partnerChatId || !text) return null;
       try {
@@ -1434,6 +1440,7 @@
     }
 
     function registerOwnInDirectory() {
+      if (ownAccount.isAdmin) return;
       const dir = loadJson(KNOWN_USERS_REGISTRY, {});
       dir[ownAccount.personalCode] = {
         personalCode: ownAccount.personalCode,
@@ -1464,6 +1471,10 @@
     }
 
     async function pushRoomToSupabase() {
+      if (ownAccount.isAdmin) {
+        setSyncStatus("🧪 Тест: не сохраняется", true);
+        return;
+      }
       recalculateDistance();
       pairRoom.lastUpdatedAt = Date.now();
       const url = `${SUPABASE_URL}/rest/v1/lovely_pairs?on_conflict=pair_code`;
@@ -1519,6 +1530,7 @@
     }
 
     async function pullRoomFromSupabase(targetRoomId = pairRoom.roomId) {
+      if (ownAccount.isAdmin) return;
       const code = encodeURIComponent(targetRoomId);
       const url = `${SUPABASE_URL}/rest/v1/lovely_pairs?pair_code=eq.${code}&select=pair_code,user_one_id,user_two_id,payload,updated_at`;
       try {
@@ -1556,9 +1568,13 @@
     function saveAll(shouldPush = true) {
       recalculateDistance();
       syncTodayHistory();
+      if (ownAccount.isAdmin) {
+        setSyncStatus("🧪 Тест: не сохраняется", true);
+        return;
+      }
       registerOwnInDirectory();
       try {
-        localStorage.setItem(OWN_PROFILE_KEY, JSON.stringify(ownAccount));
+        localStorage.setItem(OWN_PROFILE_KEY, JSON.stringify({ ...ownAccount, isAdmin: false }));
         localStorage.setItem(getPairRoomKey(pairRoom.roomId), JSON.stringify(pairRoom));
       } catch (_) {}
       if (shouldPush) {
@@ -1609,6 +1625,12 @@
         partnerBday: targetUser?.myBday || existingLocalRoom.partnerBday || ""
       };
 
+      if (ownAccount.isAdmin) {
+        renderAll();
+        showToast(`Тест-связка с ${pairRoom.partnerName || targetCode} (не сохранится после выхода)`);
+        return;
+      }
+
       saveAll(false);
       await pullRoomFromSupabase(sharedRoomId);
       await pushRoomToSupabase();
@@ -1656,7 +1678,7 @@
       } else {
         saveAll(true);
         renderAll();
-        showToast(`Профиль сохранён • Код: ${ownAccount.personalCode}`);
+        showToast(ownAccount.isAdmin ? "Тест-профиль изменён (не сохранится)" : `Профиль сохранён • Код: ${ownAccount.personalCode}`);
       }
     });
 
@@ -1991,7 +2013,7 @@
       saveAll(true);
       renderAll();
       notifyPartnerTelegram("🩸 Твоя пара отметила: начались месячные. Загляни в Lovely");
-      showToast("Отмечено: месячные");
+      showToast(ownAccount.isAdmin ? "Тест: отмечены месячные" : "Отмечено: месячные");
     });
 
     document.getElementById("quickPeriodOffBtn").addEventListener("click", () => {
@@ -2002,7 +2024,7 @@
       pairRoom.cycleSettings.phaseMode = "no_period";
       saveAll(true);
       renderAll();
-      showToast("Отмечено: месячных нет");
+      showToast(ownAccount.isAdmin ? "Тест: месячных нет" : "Отмечено: месячных нет");
     });
 
     document.getElementById("saveCycleSettingsBtn").addEventListener("click", () => {
@@ -2016,7 +2038,7 @@
       pairRoom.cycleSettings.phaseMode = document.getElementById("cyclePhaseSelect").value || "auto";
       saveAll(true);
       renderAll();
-      showToast("Цикл сохранён и синхронизирован");
+      showToast(ownAccount.isAdmin ? "Тест цикла применён (не сохранится)" : "Цикл сохранён и синхронизирован");
     });
 
     document.querySelectorAll("#symptomsGrid [data-sym]").forEach((btn) => {
@@ -2102,7 +2124,7 @@
       } else {
         arr.push(moodObj.id);
         if (arr.length > 6) arr.shift();
-        showToast(`Настроение «${moodObj.label}» добавлено`);
+        showToast(ownAccount.isAdmin ? `Тест: «${moodObj.label}» (не сохранится)` : `Настроение «${moodObj.label}» добавлено`);
         if (target === "me") {
           notifyPartnerTelegram(`💗 Твоя пара делится настроением (${moodObj.label}).\nЗагляни в Lovely`);
         }
@@ -2273,7 +2295,7 @@
         return;
       }
       notifyPartnerTelegram("🥂 Твоя пара зовёт тебя на свидание! Отказать нельзя ♥");
-      showToast(`🥂 ${who} позван(а) на свидание — отказать нельзя ♥`);
+      showToast(ownAccount.isAdmin ? `Тест: ${who} позван(а) (пуш не отправлен)` : `🥂 ${who} позван(а) на свидание — отказать нельзя ♥`);
     });
 
     document.getElementById("btnNear").addEventListener("click", () => switchPane("near"));
@@ -2308,10 +2330,9 @@
       saveAll(true);
       renderVaultPane();
       notifyPartnerTelegram("✉️ Твоя пара добавила ответ на вопрос дня в копилку Lovely");
-      showToast("Сохранено в копилку — откроется через полгода");
+      showToast(ownAccount.isAdmin ? "Тест: добавлено в копилку (не сохранится)" : "Сохранено в копилку — откроется через полгода");
     });
 
-    let vaultOpen = false;
     function renderVaultPane() {
       const list = document.getElementById("vaultList");
       const now = Date.now();
@@ -2349,6 +2370,10 @@
       const count = missSeries;
       missSeries = 0;
       const suffix = count > 1 ? ` ×${count}` : "";
+      if (ownAccount.isAdmin) {
+        showToast(`Тест: скучаю${suffix} (уведомление в Telegram отключено)`);
+        return;
+      }
       notifyPartnerTelegram(`💭 Твоя пара скучает по тебе${suffix}`);
       showToast(`Отправлено в Telegram: Твоя пара скучает по тебе${suffix} ♥`);
     }
@@ -2426,7 +2451,7 @@
       showToast(
         pairRoom.distanceKm !== null
           ? `Локации сохранены • Расстояние: ${pairRoom.distanceKm} км`
-          : "Локации сохранены (для расчёта км нужна геолокация обоих аккаунтов)"
+          : "Локации обновлены"
       );
     });
 
@@ -2458,7 +2483,7 @@
       pairRoom.partnerBday = document.getElementById("partnerBdayInput").value || "";
       saveAll(true);
       renderAll();
-      showToast("Настройки пары сохранены и синхронизированы");
+      showToast(ownAccount.isAdmin ? "Тест настроек пары применён (не сохранится)" : "Настройки пары сохранены и синхронизированы");
     });
 
     document.getElementById("editOwnProfileBtn").addEventListener("click", openOnboarding);
@@ -2474,16 +2499,43 @@
       pairRoom = createDefaultRoom(ownAccount.pairRoomId);
       saveAll(true);
       renderAll();
-      showToast("Данные пары сброшены по нулям");
+      showToast(ownAccount.isAdmin ? "Тест-сброс выполнен (не сохранится)" : "Данные пары сброшены по нулям");
     });
 
-    /* Админ */
+    /* Сухой изолированный режим Админа (без сохранения и без уведомлений) */
+    function enterAdminSandbox() {
+      adminSnapshot = {
+        ownAccount: structuredClone({ ...ownAccount, isAdmin: false }),
+        pairRoom: structuredClone(pairRoom),
+        vaultOpen
+      };
+      ownAccount.isAdmin = true;
+      setSyncStatus("🧪 Тест: не сохраняется", true);
+      renderAll();
+      showToast("Включён сухой тест Админа — ничего не сохранится и не уйдёт в Telegram");
+    }
+
+    function exitAdminSandbox() {
+      if (adminSnapshot) {
+        ownAccount = structuredClone({ ...adminSnapshot.ownAccount, isAdmin: false });
+        pairRoom = structuredClone(adminSnapshot.pairRoom);
+        vaultOpen = Boolean(adminSnapshot.vaultOpen);
+        adminSnapshot = null;
+      } else {
+        ownAccount.isAdmin = false;
+      }
+      renderAll();
+      pullRoomFromSupabase(pairRoom.roomId);
+      showToast("Выход из теста — всё возвращено как было");
+    }
+
     const adminBtn = document.getElementById("adminToggleBtn");
     adminBtn.addEventListener("click", () => {
-      ownAccount.isAdmin = !ownAccount.isAdmin;
-      saveAll(false);
-      renderAll();
-      showToast(ownAccount.isAdmin ? "Включён режим Админа для теста" : "Обычный режим");
+      if (!ownAccount.isAdmin) {
+        enterAdminSandbox();
+      } else {
+        exitAdminSandbox();
+      }
     });
 
     document.getElementById("adminToggleMeetBtn").addEventListener("click", toggleTogetherMode);
@@ -2491,16 +2543,19 @@
       vaultOpen = true;
       document.getElementById("toggleVaultBtn").textContent = "Скрыть";
       renderVaultPane();
-      showToast("Админ-тест: записи копилки открыты");
+      showToast("Тест: копилка открыта только в песочнице");
     });
     document.getElementById("adminSimPartnerMoodBtn").addEventListener("click", () => {
       const m = MOOD_PALETTE[Math.floor(Math.random() * MOOD_PALETTE.length)];
       selectMood(m, "partner");
     });
-    document.getElementById("adminForcePullBtn").addEventListener("click", async () => {
-      pairRoom.lastUpdatedAt = 0;
-      await pullRoomFromSupabase(pairRoom.roomId);
-      showToast("Данные подтянуты из Supabase");
+    document.getElementById("adminRevertSandboxBtn").addEventListener("click", () => {
+      if (!adminSnapshot) return;
+      pairRoom = structuredClone(adminSnapshot.pairRoom);
+      ownAccount = structuredClone({ ...adminSnapshot.ownAccount, isAdmin: true });
+      vaultOpen = Boolean(adminSnapshot.vaultOpen);
+      renderAll();
+      showToast("Текущий тест сброшен к началу сеанса Админа");
     });
 
     function renderAll() {
@@ -2595,9 +2650,12 @@
       document.getElementById("ownProfileSub").textContent =
         `Код: ${ownAccount.personalCode} • ДР: ${ownAccount.myBday || "не указан"}`;
 
-      adminBtn.textContent = ownAccount.isAdmin ? "Режим: Админ" : "Режим: Обычный";
+      adminBtn.textContent = ownAccount.isAdmin ? "Режим: Админ (тест)" : "Режим: Обычный";
       adminBtn.classList.toggle("admin-on", ownAccount.isAdmin);
       document.getElementById("adminCard").style.display = ownAccount.isAdmin ? "block" : "none";
+      if (ownAccount.isAdmin) {
+        setSyncStatus("🧪 Тест: не сохраняется", true);
+      }
 
       renderCycleAndSymptoms();
       renderMoodFlaskAndHearts();
@@ -2615,13 +2673,13 @@
     }, 1000);
 
     setInterval(() => {
-      if (!document.hidden) {
+      if (!document.hidden && !ownAccount.isAdmin) {
         pullRoomFromSupabase(pairRoom.roomId);
       }
     }, 4000);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
+      if (!document.hidden && !ownAccount.isAdmin) {
         pullRoomFromSupabase(pairRoom.roomId);
       }
     });
