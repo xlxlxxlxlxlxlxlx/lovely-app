@@ -297,7 +297,6 @@
       background: linear-gradient(155deg, var(--card-pink), var(--card));
     }
 
-    /* ВИДЖЕТ ЦИКЛА В ТЁМНОМ СТИЛЕ LOVELY */
     .lc-card {
       background: linear-gradient(155deg, rgba(57, 22, 63, 0.94), rgba(29, 17, 41, 0.94));
       border: 1px solid var(--border);
@@ -1002,14 +1001,12 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- ЗАСТАВКА -->
   <div id="splash" class="splash">
     <img src="./cat-start.png.png" alt="Lovely" />
     <div class="splash-title">Lovely</div>
     <div id="splashAuthNote" class="muted">Синхронизация с Supabase…</div>
   </div>
 
-  <!-- МОДАЛКА ЗАПОЛНЕНИЯ СВОЕГО ЛИЧНОГО ПРОФИЛЯ -->
   <div id="onboardingModal" class="modal-backdrop">
     <div class="modal-sheet" style="text-align: left;">
       <strong style="font-size: 17px;">Личный профиль пользователя</strong>
@@ -1035,7 +1032,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА С ОБЪЯСНЕНИЕМ ФАЗЫ И ПОВЕДЕНИЕМ -->
   <div id="phaseGuideModal" class="modal-backdrop">
     <div class="modal-sheet" style="text-align: left;">
       <div class="row-between">
@@ -1056,7 +1052,6 @@
     </div>
   </div>
 
-  <!-- СВОБОДНО ПЕРЕТАСКИВАЕМЫЙ КОТ -->
   <div id="petWidget" class="pet-widget state-sleep" aria-label="Котёнок">
     <span class="sleep-z z1">z</span>
     <span class="sleep-z z2">z</span>
@@ -1066,21 +1061,15 @@
 
   <div class="app-container">
     <div class="top-bar">
-      <div class="pill" id="pillDays">♥ 0 дней вместе</div>
+      <div class="pill" id="pillDays">♥ 0 дн. вместе</div>
       <div class="pill" id="pillStatusBadge">Влюблённые</div>
       <div class="pill sync-ok" id="syncBadge">☁️ База: ожидание</div>
       <button class="pill" id="adminToggleBtn">Режим: Обычный</button>
     </div>
 
-    <!-- НАЖИМАЕМЫЕ ДНИ СВЕРХУ -> ПЕРЕХОД В КАЛЕНДАРЬ НА ЭТОТ ДЕНЬ -->
-    <div class="days-strip" id="topDaysStrip">
-      <button type="button" class="day-cell" data-jump-day="11">ПТ<strong>11</strong></button>
-      <button type="button" class="day-cell" data-jump-day="12">СБ<strong>12</strong></button>
-      <button type="button" class="day-cell" data-jump-day="13">ВС<strong>13</strong></button>
-      <button type="button" class="day-cell today" data-jump-day="14">ПН<strong>14</strong></button>
-    </div>
+    <!-- АВТОМАТИЧЕСКАЯ ПОЛОСКА ДНЕЙ ОТ ТЕКУЩЕЙ ДАТЫ -->
+    <div class="days-strip" id="topDaysStrip"></div>
 
-    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
     <section id="pane-home" class="pane active">
       <div class="card card--pink">
         <div class="row-between">
@@ -1095,7 +1084,6 @@
         </div>
       </div>
 
-      <!-- ОТЧЁТ ВМЕСТЕ -->
       <div class="card" style="text-align: center;">
         <div style="font-weight: 800; font-size: 15px;">Отсчёт вместе</div>
         <div class="muted" id="relDateLine">Дата начала отношений: не задана</div>
@@ -1124,14 +1112,12 @@
         <div class="muted" id="meetRangeLine">Знакомы: 0 мес. (0 дн.)</div>
       </div>
 
-      <!-- ТРИ КНОПКИ: НАСТРОЕНИЕ / СВИДАНИЕ / РЯДОМ -->
       <div class="action-row-3">
         <button class="action-tile" id="btnMood">☀️<br>Настроение</button>
         <button class="action-tile" id="btnDate">🥂<br>Свидание</button>
         <button class="action-tile" id="btnNear">📍<br>Рядом?</button>
       </div>
 
-      <!-- ПАЛИТРА НАСТРОЕНИЙ + СЕРДЕЧКО-КОЛБА -->
       <div id="moodUnifiedCard" class="card" style="display: none;">
         <div class="row-between">
           <strong>Настроение и колба дня</strong>
@@ -1164,7 +1150,6 @@
         </div>
       </div>
 
-      <!-- БЛОК СВИДАНИЯ -->
       <div id="dateCard" class="card" style="display: none; text-align: center;">
         <div class="row-between">
           <strong>Свидание</strong>
@@ -1175,7 +1160,6 @@
         <button class="btn btn--accent" id="inviteDateBtn" style="width: 100%; margin-top: 12px;">Позвать на свидание</button>
       </div>
 
-      <!-- ЦИКЛ НА ГЛАВНОЙ (ИНТЕРАКТИВНЫЙ + ТЁМНЫЙ СТИЛЬ LOVELY) -->
       <div id="lovely-cycle-card" class="lc-card">
         <div class="lc-header-row">
           <span id="homeCycleHint">Старт 20 ноя • цикл 31 дн.</span>
@@ -1227,7 +1211,6 @@
         </div>
       </div>
 
-      <!-- САМОЧУВСТВИЕ -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -1254,7 +1237,6 @@
         </div>
       </div>
 
-      <!-- ВОПРОС ДНЯ -->
       <div class="card">
         <div class="row-between">
           <span style="color: var(--accent-soft); font-weight: 800; font-size: 12px;">✦ ВОПРОС ДНЯ</span>
@@ -1268,7 +1250,6 @@
         </div>
       </div>
 
-      <!-- ДВА СЕРДЦА ВНИЗУ ГЛАВНОЙ -->
       <div class="card">
         <div style="font-weight: 800; font-size: 15px;">Настроение за день: два сердца</div>
         <div class="muted">Левое сердце — твой аккаунт, правое — партнёр</div>
@@ -1300,7 +1281,6 @@
         </div>
       </div>
 
-      <!-- ПАНЕЛЬ АДМИНА ДЛЯ ТЕСТА (СУХАЯ ПЕСОЧНИЦА БЕЗ СОХРАНЕНИЯ И УВЕДОМЛЕНИЙ) -->
       <div id="adminCard" class="card" style="display: none; border-color: var(--violet);">
         <div style="font-weight: 800; font-size: 15px; color: var(--accent-soft);">🛠 Сухой тест Админа (не сохраняется)</div>
         <div class="muted" style="margin-top: 4px;">
@@ -1315,12 +1295,11 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 2: КАЛЕНДАРЬ -->
     <section id="pane-calendar" class="pane">
       <div class="card">
         <div class="row-between">
           <button type="button" class="btn" id="calPrevMonthBtn" style="padding: 6px 10px;">←</button>
-          <strong id="calMonthTitle" style="font-size: 16px;">📅 Декабрь 2026</strong>
+          <strong id="calMonthTitle" style="font-size: 16px;">📅 Календарь</strong>
           <button type="button" class="btn" id="calNextMonthBtn" style="padding: 6px 10px;">→</button>
         </div>
         <div class="muted" style="margin-top: 4px; text-align: center;">Листай месяцы и нажимай на любой день</div>
@@ -1346,7 +1325,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: КОПИЛКА -->
     <section id="pane-vault" class="pane">
       <div class="card">
         <div class="row-between">
@@ -1360,7 +1338,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: РЯДОМ -->
     <section id="pane-near" class="pane">
       <div class="card">
         <div id="nearTitle" style="font-weight: 800; font-size: 17px;">Мы обязательно встретимся</div>
@@ -1384,7 +1361,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 5: НАСТРОЙКИ -->
     <section id="pane-settings" class="pane">
       <div class="card">
         <div style="font-weight: 800; font-size: 16px;">🔗 Личный код и связка двух аккаунтов</div>
@@ -1398,7 +1374,6 @@
         </div>
       </div>
 
-      <!-- НАСТРОЙКА ЦИКЛА В НАСТРОЙКАХ -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -1436,7 +1411,6 @@
         <button class="btn btn--soft" id="saveCycleSettingsBtn" style="width: 100%; margin-top: 12px;">Сохранить цикл и синхронизировать</button>
       </div>
 
-      <!-- ОБЩИЕ НАСТРОЙКИ ПАРЫ -->
       <div class="card">
         <div style="font-weight: 800; font-size: 16px;">Общие настройки пары</div>
         <div class="muted">Сначала всё по нулям — задай даты и имена под себя</div>
@@ -1490,7 +1464,6 @@
         <button class="btn btn--accent" id="savePairSettingsBtn" style="width: 100%; margin-top: 12px;">Сохранить настройки пары</button>
       </div>
 
-      <!-- ЛИЧНЫЙ ПРОФИЛЬ И КНОПКА КОТЁНКА -->
       <div class="card">
         <div class="row-between">
           <div>
@@ -1510,7 +1483,6 @@
     </section>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО «Я СКУЧАЮ» -->
   <div id="missModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="row-between">
@@ -1533,7 +1505,6 @@
     </div>
   </div>
 
-  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-pane="home">♥<br>Мы</button>
     <button class="nav-item" data-pane="calendar">📅<br>Календарь</button>
@@ -1612,7 +1583,13 @@
 
     const REL_STATUSES = ["Влюблённые", "Встречаемся", "Женаты"];
     const MONTHS_SHORT_RU = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+    const WEEKDAYS_SHORT_RU = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
     const tgUser = tg?.initDataUnsafe?.user;
+
+    function getRealTodayDate() {
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
 
     function generatePersonalCode() {
       if (tgUser?.id) return `USR-${tgUser.id}`;
@@ -2192,15 +2169,24 @@
       return el;
     });
 
-    function refreshWheelValues() {
-      const b = getElapsedBreakdown(pairRoom.relStartDate);
+    function refreshLiveCounters() {
+      const relB = getElapsedBreakdown(pairRoom.relStartDate);
+      const meetB = getElapsedBreakdown(pairRoom.meetStartDate);
+
+      document.getElementById("pillDays").textContent = `♥ ${relB.days} дн. вместе`;
+      document.getElementById("togetherSummaryLine").textContent =
+        `${relB.days} дн. вместе • ${relB.months} мес. • ${relB.years} г. ♥`;
+      document.getElementById("meetRangeLine").textContent = pairRoom.meetStartDate
+        ? `Знакомы: ${meetB.months} мес. (${meetB.extraDays} дн.)`
+        : "Знакомы: 0 мес. (0 дн.)";
+
       wheelSlices = [
-        { label: `${b.seconds} Сек`, sub: "текущие секунды" },
-        { label: `${b.minutes} Мин`, sub: "текущие минуты" },
-        { label: `${b.hours} Час`,   sub: "текущие часы" },
-        { label: `${b.days} Дн`,     sub: "всего дней" },
-        { label: `${b.months} Мес`,  sub: "месяцев вместе" },
-        { label: `${b.years} Год`,   sub: "лет вместе" }
+        { label: `${relB.seconds} Сек`, sub: "текущие секунды" },
+        { label: `${relB.minutes} Мин`, sub: "текущие минуты" },
+        { label: `${relB.hours} Час`,   sub: "текущие часы" },
+        { label: `${relB.days} Дн`,     sub: "всего дней" },
+        { label: `${relB.months} Мес`,  sub: "месяцев вместе" },
+        { label: `${relB.years} Год`,   sub: "лет вместе" }
       ];
       wheelNodes.forEach((node, idx) => {
         node.textContent = wheelSlices[idx].label;
@@ -2272,12 +2258,14 @@
     wheelWrap.addEventListener("pointerup", finishWheelGesture);
     wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация и календарь */
+    /* Навигация и автоматический календарь от реальной даты */
     const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
-    let calYear = 2026;
-    let calMonth = 11;
-    let selectedCalKey = getDateKey(2026, 11, 14);
+    const initToday = getRealTodayDate();
+    let calYear = initToday.getFullYear();
+    let calMonth = initToday.getMonth();
+    let selectedCalKey = getDateKey(calYear, calMonth, initToday.getDate());
+    let lastObservedDayKey = getTodayDateKey();
 
     function switchPane(name) {
       navButtons.forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
@@ -2286,18 +2274,38 @@
     }
     navButtons.forEach((b) => b.addEventListener("click", () => switchPane(b.dataset.pane)));
 
-    document.querySelectorAll("#topDaysStrip [data-jump-day]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const dayNum = Number(btn.dataset.jumpDay) || 14;
-        calYear = 2026;
-        calMonth = 11;
-        selectedCalKey = getDateKey(calYear, calMonth, dayNum);
-        renderCalendarPane();
-        switchPane("calendar");
-      });
-    });
+    function renderTopDaysStrip() {
+      const strip = document.getElementById("topDaysStrip");
+      if (!strip) return;
+      const today = getRealTodayDate();
+      const todayKey = getDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+      const offsets = [-3, -2, -1, 0];
 
-    /* Авторасчёт цикла по стандартной логике (овуляция ~ за 14 дней до следующих месячных) */
+      strip.innerHTML = offsets.map((off) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + off);
+        const key = getDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+        const isToday = key === todayKey;
+        return `
+          <button type="button" class="day-cell ${isToday ? "today" : ""}" data-jump-key="${key}">
+            ${WEEKDAYS_SHORT_RU[d.getDay()]}<strong>${d.getDate()}</strong>
+          </button>
+        `;
+      }).join("");
+
+      strip.querySelectorAll("[data-jump-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.jumpKey;
+          const [y, m] = key.split("-").map(Number);
+          calYear = y;
+          calMonth = m - 1;
+          selectedCalKey = key;
+          renderCalendarPane();
+          switchPane("calendar");
+        });
+      });
+    }
+
+    /* Авторасчёт цикла */
     function parseIsoDateUtc(isoStr) {
       if (!isoStr || typeof isoStr !== "string") return null;
       const parts = isoStr.split("-").map(Number);
@@ -2384,11 +2392,6 @@
         isOvulation,
         startShort
       };
-    }
-
-    function getCycleDayInfo(dayNum) {
-      const key = getDateKey(calYear, calMonth, dayNum);
-      return getCycleMetricsForDateKey(key);
     }
 
     function openPhaseGuideModal() {
@@ -3011,7 +3014,7 @@
       showToast(ownAccount.isAdmin ? "Тест-сброс выполнен (не сохранится)" : "Данные пары сброшены по нулям");
     });
 
-    /* Сухой изолированный режим Админа (без сохранения и без уведомлений) */
+    /* Сухой изолированный режим Админа */
     function enterAdminSandbox() {
       adminSnapshot = {
         ownAccount: structuredClone({ ...ownAccount, isAdmin: false }),
@@ -3069,27 +3072,20 @@
 
     function renderAll() {
       recalculateDistance();
+      renderTopDaysStrip();
+
       const myName = ownAccount.myName || "Я";
       const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName);
       const partnerName = hasLinkedPartner ? (pairRoom.partnerName || ownAccount.linkedPartnerCode) : "Не связан";
 
-      const relB = getElapsedBreakdown(pairRoom.relStartDate);
-      const meetB = getElapsedBreakdown(pairRoom.meetStartDate);
-
-      refreshWheelValues();
+      refreshLiveCounters();
       petWidget.classList.toggle("hidden-pet", Boolean(ownAccount.hidePet));
 
-      document.getElementById("pillDays").textContent = `♥ ${relB.days} дн. вместе`;
-      document.getElementById("togetherSummaryLine").textContent =
-        `${relB.days} дн. вместе • ${relB.months} мес. • ${relB.years} г. ♥`;
       document.getElementById("pillStatusBadge").textContent = pairRoom.relStatus;
       document.getElementById("relStatusVal").textContent = pairRoom.relStatus;
       document.getElementById("relDateLine").textContent = pairRoom.relStartDate
         ? `Дата начала отношений: ${pairRoom.relStartDate}`
         : "Дата начала отношений: не задана";
-      document.getElementById("meetRangeLine").textContent = pairRoom.meetStartDate
-        ? `Знакомы: ${meetB.months} мес. (${meetB.extraDays} дн.)`
-        : "Знакомы: 0 мес. (0 дн.)";
 
       document.getElementById("myAvatarBox").textContent = myName.slice(0, 1).toUpperCase();
       document.getElementById("partnerAvatarBox").textContent = hasLinkedPartner ? partnerName.slice(0, 1).toUpperCase() : "?";
@@ -3178,7 +3174,19 @@
     pullRoomFromSupabase(pairRoom.roomId);
 
     setInterval(() => {
-      refreshWheelValues();
+      refreshLiveCounters();
+      const nowKey = getTodayDateKey();
+      if (nowKey !== lastObservedDayKey) {
+        const wasOnOldToday = selectedCalKey === lastObservedDayKey;
+        lastObservedDayKey = nowKey;
+        const t = getRealTodayDate();
+        calYear = t.getFullYear();
+        calMonth = t.getMonth();
+        if (wasOnOldToday) {
+          selectedCalKey = nowKey;
+        }
+        renderAll();
+      }
     }, 1000);
 
     setInterval(() => {
