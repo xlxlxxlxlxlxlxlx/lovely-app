@@ -1124,7 +1124,7 @@
           <button class="btn" id="closeMoodUnifiedBtn" style="padding: 5px 10px; font-size: 11px;">Скрыть</button>
         </div>
         <div class="muted" style="margin-top: 4px;">
-          Одно настроение за день окрашивает в один цвет; несколько за день заливают колбу разными цветами.
+          Обновляется каждый день и сохраняется в календарь. Одно настроение за день — один цвет; несколько — разные цвета.
         </div>
 
         <div class="mood-flask-layout">
@@ -1215,7 +1215,7 @@
         <div class="row-between">
           <div>
             <strong style="font-size: 15px;">🩺 Самочувствие</strong>
-            <div class="muted" style="margin-top: 2px;">Отметь, что беспокоит — партнёр увидит это у себя</div>
+            <div class="muted" style="margin-top: 2px;">Сбрасывается каждый день и сохраняется в календарь</div>
           </div>
           <button class="btn" id="clearSymptomsBtn" style="padding: 5px 10px; font-size: 11px;">Очистить</button>
         </div>
@@ -1591,6 +1591,17 @@
       return new Date(n.getFullYear(), n.getMonth(), n.getDate());
     }
 
+    function getDateKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      return getDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
     function generatePersonalCode() {
       if (tgUser?.id) return `USR-${tgUser.id}`;
       const existing = localStorage.getItem("lovely_generated_personal_code");
@@ -1626,6 +1637,7 @@
     function createDefaultRoom(roomId) {
       return {
         roomId,
+        activeDayKey: getTodayDateKey(),
         relStatus: "Влюблённые",
         relStartDate: "",
         meetStartDate: "",
@@ -1687,6 +1699,70 @@
     let vaultOpen = false;
     let phaseGuideExpandedInline = false;
 
+    function buildHistoryEntryFromRoom(room, existingEntry = {}) {
+      const symptomsList = Array.from(new Set([
+        ...(existingEntry.symptoms || []),
+        ...(room.mySymptomsToday || []),
+        ...(room.partnerSymptomsToday || [])
+      ]));
+      const meList = (room.myMoodsToday && room.myMoodsToday.length)
+        ? [...room.myMoodsToday]
+        : [...(existingEntry.me || [])];
+      const partnerList = (room.partnerMoodsToday && room.partnerMoodsToday.length)
+        ? [...room.partnerMoodsToday]
+        : [...(existingEntry.partner || [])];
+      const missVal = Math.max(Number(existingEntry.missCount || 0), Number(room.todayYou || 0));
+
+      return {
+        me: meList,
+        partner: partnerList,
+        symptoms: symptomsList,
+        missCount: missVal
+      };
+    }
+
+    function rotateDailyStateIfNeeded(shouldPushOnRotate = false) {
+      const todayKey = getTodayDateKey();
+      if (!pairRoom.calendarHistory || typeof pairRoom.calendarHistory !== "object") {
+        pairRoom.calendarHistory = {};
+      }
+
+      if (!pairRoom.activeDayKey) {
+        pairRoom.activeDayKey = todayKey;
+      }
+
+      if (pairRoom.activeDayKey !== todayKey) {
+        const prevKey = pairRoom.activeDayKey;
+        pairRoom.calendarHistory[prevKey] = buildHistoryEntryFromRoom(
+          pairRoom,
+          pairRoom.calendarHistory[prevKey]
+        );
+
+        pairRoom.myMoodsToday = [];
+        pairRoom.partnerMoodsToday = [];
+        pairRoom.mySymptomsToday = [];
+        pairRoom.partnerSymptomsToday = [];
+        pairRoom.todayYou = 0;
+        pairRoom.todayPair = 0;
+        pairRoom.activeDayKey = todayKey;
+
+        if (!ownAccount.isAdmin) {
+          registerOwnInDirectory();
+          try {
+            localStorage.setItem(getPairRoomKey(pairRoom.roomId), JSON.stringify(pairRoom));
+          } catch (_) {}
+          if (shouldPushOnRotate) {
+            pushRoomToSupabase();
+          }
+        }
+      }
+
+      pairRoom.calendarHistory[todayKey] = buildHistoryEntryFromRoom(
+        pairRoom,
+        pairRoom.calendarHistory[todayKey]
+      );
+    }
+
     function parseCoordsFromString(val) {
       if (!val || typeof val !== "string") return null;
       const match = val.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
@@ -1719,17 +1795,6 @@
       } else {
         pairRoom.distanceKm = null;
       }
-    }
-
-    function getDateKey(year, monthIndex, day) {
-      const m = String(monthIndex + 1).padStart(2, "0");
-      const d = String(day).padStart(2, "0");
-      return `${year}-${m}-${d}`;
-    }
-
-    function getTodayDateKey() {
-      const now = new Date();
-      return getDateKey(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
     function resolvePartnerChatId() {
@@ -1783,13 +1848,7 @@
     }
 
     function syncTodayHistory() {
-      const todayKey = getTodayDateKey();
-      pairRoom.calendarHistory[todayKey] = {
-        me: [...pairRoom.myMoodsToday],
-        partner: [...pairRoom.partnerMoodsToday],
-        symptoms: [...pairRoom.mySymptomsToday, ...pairRoom.partnerSymptomsToday],
-        missCount: pairRoom.todayYou
-      };
+      rotateDailyStateIfNeeded(false);
     }
 
     const syncBadgeEl = document.getElementById("syncBadge");
@@ -1803,6 +1862,7 @@
         setSyncStatus("🧪 Тест: не сохраняется", true);
         return;
       }
+      rotateDailyStateIfNeeded(false);
       recalculateDistance();
       pairRoom.lastUpdatedAt = Date.now();
       const url = `${SUPABASE_URL}/rest/v1/lovely_pairs?on_conflict=pair_code`;
@@ -1838,7 +1898,16 @@
 
     function mergeRemoteRoom(remote) {
       if (!remote || typeof remote !== "object") return;
+      const todayKey = getTodayDateKey();
       const mergedHistory = { ...(pairRoom.calendarHistory || {}), ...(remote.calendarHistory || {}) };
+
+      if (remote.activeDayKey && remote.activeDayKey !== todayKey) {
+        mergedHistory[remote.activeDayKey] = buildHistoryEntryFromRoom(
+          remote,
+          mergedHistory[remote.activeDayKey]
+        );
+      }
+
       const mergedCycle = {
         ...createDefaultRoom(pairRoom.roomId).cycleSettings,
         ...(remote.cycleSettings || {})
@@ -1849,14 +1918,25 @@
       if (!mergedCycle.cycleLength) {
         mergedCycle.cycleLength = 31;
       }
+
+      const isRemoteToday = remote.activeDayKey === todayKey;
       pairRoom = {
         ...createDefaultRoom(pairRoom.roomId),
         ...remote,
         roomId: pairRoom.roomId,
+        activeDayKey: todayKey,
+        myMoodsToday: isRemoteToday ? (remote.myMoodsToday || []) : [],
+        partnerMoodsToday: isRemoteToday ? (remote.partnerMoodsToday || []) : [],
+        mySymptomsToday: isRemoteToday ? (remote.mySymptomsToday || []) : [],
+        partnerSymptomsToday: isRemoteToday ? (remote.partnerSymptomsToday || []) : [],
+        todayYou: isRemoteToday ? Number(remote.todayYou || 0) : 0,
+        todayPair: isRemoteToday ? Number(remote.todayPair || 0) : 0,
         cycleSettings: mergedCycle,
         calendarHistory: mergedHistory,
         vaultItems: Array.isArray(remote.vaultItems) ? remote.vaultItems : (pairRoom.vaultItems || [])
       };
+
+      rotateDailyStateIfNeeded(false);
       recalculateDistance();
       if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
         pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
@@ -1901,8 +1981,8 @@
     }
 
     function saveAll(shouldPush = true) {
+      rotateDailyStateIfNeeded(false);
       recalculateDistance();
-      syncTodayHistory();
       if (ownAccount.isAdmin) {
         setSyncStatus("🧪 Тест: не сохраняется", true);
         return;
@@ -2258,7 +2338,7 @@
     wheelWrap.addEventListener("pointerup", finishWheelGesture);
     wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация и автоматический календарь от реальной даты */
+    /* Навигация и календарь */
     const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
     const initToday = getRealTodayDate();
@@ -3070,7 +3150,15 @@
       showToast("Текущий тест сброшен к началу сеанса Админа");
     });
 
+    function getInitialLetter(str, fallback) {
+      const clean = String(str || "").trim();
+      if (!clean) return fallback;
+      const chars = Array.from(clean);
+      return (chars[0] || fallback).toUpperCase();
+    }
+
     function renderAll() {
+      rotateDailyStateIfNeeded(false);
       recalculateDistance();
       renderTopDaysStrip();
 
@@ -3087,8 +3175,8 @@
         ? `Дата начала отношений: ${pairRoom.relStartDate}`
         : "Дата начала отношений: не задана";
 
-      document.getElementById("myAvatarBox").textContent = myName.slice(0, 1).toUpperCase();
-      document.getElementById("partnerAvatarBox").textContent = hasLinkedPartner ? partnerName.slice(0, 1).toUpperCase() : "?";
+      document.getElementById("myAvatarBox").textContent = getInitialLetter(myName, "Я");
+      document.getElementById("partnerAvatarBox").textContent = hasLinkedPartner ? getInitialLetter(partnerName, "П") : "?";
       document.getElementById("myAvatarLabel").textContent = myName;
       document.getElementById("partnerAvatarLabel").textContent = partnerName;
       document.getElementById("myHeartLabel").textContent = myName;
@@ -3185,6 +3273,7 @@
         if (wasOnOldToday) {
           selectedCalKey = nowKey;
         }
+        rotateDailyStateIfNeeded(true);
         renderAll();
       }
     }, 1000);
