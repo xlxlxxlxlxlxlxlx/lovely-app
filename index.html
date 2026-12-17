@@ -1586,7 +1586,8 @@
     const WEEKDAYS_SHORT_RU = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
     const tgUser = tg?.initDataUnsafe?.user;
     const currentTgIdNum = Number(tgUser?.id || 0);
-    const isKnownCoupleMember = currentTgIdNum === PRIMARY_USER_TG_ID || currentTgIdNum === PARTNER_USER_TG_ID;
+    const isPartnerAccount = currentTgIdNum === PARTNER_USER_TG_ID;
+    const isPrimaryAccount = currentTgIdNum === PRIMARY_USER_TG_ID;
 
     function getRealTodayDate() {
       const n = new Date();
@@ -1614,29 +1615,27 @@
       return code;
     }
 
-    const OWN_PROFILE_KEY = "lovely_own_account_v10";
-    const KNOWN_USERS_REGISTRY = "lovely_known_users_v10";
+    const OWN_PROFILE_KEY = "lovely_own_account_v11";
+    const KNOWN_USERS_REGISTRY = "lovely_known_users_v11";
 
     function getPairRoomKey(roomId) {
-      return `lovely_pair_room_v10_${(roomId || DEFAULT_COUPLE_ROOM_ID).trim().toUpperCase()}`;
+      return `lovely_pair_room_v11_${(roomId || DEFAULT_COUPLE_ROOM_ID).trim().toUpperCase()}`;
     }
 
     const myCode = generatePersonalCode();
-    const defaultLinkedCode = currentTgIdNum === PARTNER_USER_TG_ID
+    const defaultLinkedCode = isPartnerAccount
       ? `USR-${PRIMARY_USER_TG_ID}`
-      : currentTgIdNum === PRIMARY_USER_TG_ID
-        ? `USR-${PARTNER_USER_TG_ID}`
-        : "";
+      : `USR-${PARTNER_USER_TG_ID}`;
 
     const defaultOwnAccount = {
       personalCode: myCode,
       tgId: tgUser?.id ? String(tgUser.id) : myCode,
-      myName: tgUser?.first_name || (currentTgIdNum === PRIMARY_USER_TG_ID ? "Ксюшк" : currentTgIdNum === PARTNER_USER_TG_ID ? "Вовк" : ""),
-      gender: currentTgIdNum === PARTNER_USER_TG_ID ? "male" : "female",
+      myName: tgUser?.first_name || (isPartnerAccount ? "Вовк" : isPrimaryAccount ? "Ксюшк" : ""),
+      gender: isPartnerAccount ? "male" : "female",
       myBday: "",
-      pairRoomId: isKnownCoupleMember ? DEFAULT_COUPLE_ROOM_ID : `PAIR-${myCode.replace(/[^A-Z0-9]/gi, "").slice(-8)}`,
+      pairRoomId: DEFAULT_COUPLE_ROOM_ID,
       linkedPartnerCode: defaultLinkedCode,
-      completedOnboarding: Boolean(isKnownCoupleMember),
+      completedOnboarding: true,
       isAdmin: false,
       hidePet: false
     };
@@ -1687,12 +1686,10 @@
 
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     ownAccount.isAdmin = false;
-    if (isKnownCoupleMember) {
-      ownAccount.pairRoomId = DEFAULT_COUPLE_ROOM_ID;
-      ownAccount.completedOnboarding = true;
-      if (!ownAccount.linkedPartnerCode) {
-        ownAccount.linkedPartnerCode = defaultLinkedCode;
-      }
+    ownAccount.completedOnboarding = true;
+    ownAccount.pairRoomId = DEFAULT_COUPLE_ROOM_ID;
+    if (!ownAccount.linkedPartnerCode) {
+      ownAccount.linkedPartnerCode = defaultLinkedCode;
     }
 
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
@@ -1817,7 +1814,7 @@
       if (/^\d{5,}$/.test(linkedDigits)) {
         return Number(linkedDigits);
       }
-      if (currentTgIdNum === PARTNER_USER_TG_ID) {
+      if (isPartnerAccount) {
         return PRIMARY_USER_TG_ID;
       }
       return PARTNER_USER_TG_ID;
@@ -1898,8 +1895,8 @@
           },
           body: JSON.stringify([{
             pair_code: pairRoom.roomId,
-            user_one_id: ownAccount.personalCode,
-            user_two_id: ownAccount.linkedPartnerCode || null,
+            user_one_id: String(PRIMARY_USER_TG_ID),
+            user_two_id: String(PARTNER_USER_TG_ID),
             payload: pairRoom,
             updated_at: new Date().toISOString()
           }])
@@ -1941,7 +1938,6 @@
       }
 
       const isRemoteToday = remote.activeDayKey === todayKey;
-      // Сохраняем индивидуальные подписи/имя/ДР текущего пользователя
       const keepPartnerName = pairRoom.partnerName;
       const keepPartnerSign = pairRoom.partnerSign;
 
@@ -1966,7 +1962,7 @@
       rotateDailyStateIfNeeded(false);
       recalculateDistance();
       if (ownAccount.myName && pairRoom.partnerName === ownAccount.myName) {
-        pairRoom.partnerName = ownAccount.linkedPartnerCode || "";
+        pairRoom.partnerName = "";
       }
       localStorage.setItem(getPairRoomKey(pairRoom.roomId), JSON.stringify(pairRoom));
     }
@@ -1991,9 +1987,41 @@
         const rows = JSON.parse(rawText || "[]");
         if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
           const remote = rows[0].payload;
-          const remoteTs = Number(remote.lastUpdatedAt || 0);
-          const localTs = Number(pairRoom.lastUpdatedAt || 0);
-          if (remoteTs !== localTs || !pairRoom.relStartDate) {
+          const remoteSig = JSON.stringify({
+            relStatus: remote.relStatus,
+            relStartDate: remote.relStartDate,
+            meetStartDate: remote.meetStartDate,
+            togetherMode: remote.togetherMode,
+            myLoc: remote.myLoc,
+            partnerLoc: remote.partnerLoc,
+            todayYou: remote.todayYou,
+            todayPair: remote.todayPair,
+            myMoodsToday: remote.myMoodsToday,
+            partnerMoodsToday: remote.partnerMoodsToday,
+            mySymptomsToday: remote.mySymptomsToday,
+            partnerSymptomsToday: remote.partnerSymptomsToday,
+            cycleSettings: remote.cycleSettings,
+            vaultCount: (remote.vaultItems || []).length,
+            lastUpdatedAt: remote.lastUpdatedAt
+          });
+          const localSig = JSON.stringify({
+            relStatus: pairRoom.relStatus,
+            relStartDate: pairRoom.relStartDate,
+            meetStartDate: pairRoom.meetStartDate,
+            togetherMode: pairRoom.togetherMode,
+            myLoc: pairRoom.myLoc,
+            partnerLoc: pairRoom.partnerLoc,
+            todayYou: pairRoom.todayYou,
+            todayPair: pairRoom.todayPair,
+            myMoodsToday: pairRoom.myMoodsToday,
+            partnerMoodsToday: pairRoom.partnerMoodsToday,
+            mySymptomsToday: pairRoom.mySymptomsToday,
+            partnerSymptomsToday: pairRoom.partnerSymptomsToday,
+            cycleSettings: pairRoom.cycleSettings,
+            vaultCount: (pairRoom.vaultItems || []).length,
+            lastUpdatedAt: pairRoom.lastUpdatedAt
+          });
+          if (remoteSig !== localSig) {
             mergeRemoteRoom(remote);
             renderAll();
           }
@@ -2045,16 +2073,9 @@
         return;
       }
 
-      const dir = loadJson(KNOWN_USERS_REGISTRY, {});
-      const targetUser = dir[targetCode];
-
       const sharedRoomId = targetCode.startsWith("PAIR-")
         ? targetCode
-        : targetUser?.pairRoomId
-          ? targetUser.pairRoomId
-          : isKnownCoupleMember
-            ? DEFAULT_COUPLE_ROOM_ID
-            : `PAIR-${[ownAccount.personalCode, targetCode].sort().join("-")}`;
+        : DEFAULT_COUPLE_ROOM_ID;
 
       ownAccount.linkedPartnerCode = targetCode;
       ownAccount.pairRoomId = sharedRoomId;
@@ -2063,13 +2084,13 @@
       pairRoom = {
         ...existingLocalRoom,
         roomId: sharedRoomId,
-        partnerName: pairRoom.partnerName || (targetUser?.myName && targetUser.myName !== ownAccount.myName ? targetUser.myName : existingLocalRoom.partnerName || ""),
-        partnerBday: targetUser?.myBday || existingLocalRoom.partnerBday || ""
+        partnerName: pairRoom.partnerName || existingLocalRoom.partnerName || "",
+        partnerBday: existingLocalRoom.partnerBday || ""
       };
 
       if (ownAccount.isAdmin) {
         renderAll();
-        showToast(`Тест-связка с ${pairRoom.partnerName || targetCode} (не сохранится после выхода)`);
+        showToast(`Тест-связка (${sharedRoomId})`);
         return;
       }
 
@@ -2094,20 +2115,13 @@
 
     function closeSplash() {
       splashEl.classList.add("hide");
-      if (!ownAccount.completedOnboarding && !isKnownCoupleMember) {
-        openOnboarding();
-      }
     }
     splashEl.addEventListener("click", closeSplash);
-    setTimeout(closeSplash, 900);
+    setTimeout(closeSplash, 700);
 
     document.getElementById("saveOnboardingBtn").addEventListener("click", async () => {
       const name = document.getElementById("onboardName").value.trim();
-      if (!name) {
-        showToast("Введи своё имя");
-        return;
-      }
-      ownAccount.myName = name;
+      ownAccount.myName = name || ownAccount.myName || (isPartnerAccount ? "Вовк" : "Я");
       ownAccount.gender = document.getElementById("onboardGender").value;
       ownAccount.myBday = document.getElementById("onboardBday").value || "";
       ownAccount.completedOnboarding = true;
@@ -3178,9 +3192,8 @@
       recalculateDistance();
       renderTopDaysStrip();
 
-      const myName = ownAccount.myName || "Я";
-      const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName || isKnownCoupleMember);
-      const partnerName = pairRoom.partnerSign || pairRoom.partnerName || (ownAccount.linkedPartnerCode ? ownAccount.linkedPartnerCode : "Партнёр");
+      const myName = ownAccount.myName || (isPartnerAccount ? "Вовк" : "Я");
+      const partnerName = pairRoom.partnerSign || pairRoom.partnerName || (isPartnerAccount ? "Ксюшк" : "Вовк");
 
       refreshLiveCounters();
       petWidget.classList.toggle("hidden-pet", Boolean(ownAccount.hidePet));
@@ -3192,7 +3205,7 @@
         : "Дата начала отношений: не задана";
 
       document.getElementById("myAvatarBox").textContent = getInitialLetter(myName, "Я");
-      document.getElementById("partnerAvatarBox").textContent = hasLinkedPartner ? getInitialLetter(partnerName, "П") : "?";
+      document.getElementById("partnerAvatarBox").textContent = getInitialLetter(partnerName, "П");
       document.getElementById("myAvatarLabel").textContent = myName;
       document.getElementById("partnerAvatarLabel").textContent = partnerName;
       document.getElementById("myHeartLabel").textContent = myName;
@@ -3215,9 +3228,7 @@
       }
 
       document.getElementById("myPersonalCodeLine").textContent = `Мой личный код: ${ownAccount.personalCode}`;
-      document.getElementById("pairLinkStatusLine").textContent = hasLinkedPartner
-        ? `Связано • Комната: ${pairRoom.roomId}`
-        : `Ещё не связано с другим аккаунтом • Комната: ${pairRoom.roomId}`;
+      document.getElementById("pairLinkStatusLine").textContent = `Пара активна • Комната: ${pairRoom.roomId}`;
 
       if (document.activeElement !== document.getElementById("myLocInput")) {
         document.getElementById("myLocInput").value = pairRoom.myLoc || "";
@@ -3253,9 +3264,7 @@
       document.getElementById("missPairNum").textContent = String(pairRoom.todayPair);
 
       const genderLabel = ownAccount.gender === "female" ? "Женщина" : ownAccount.gender === "male" ? "Мужчина" : "Другое";
-      document.getElementById("ownProfileTitle").textContent = ownAccount.myName
-        ? `${ownAccount.myName} • ${genderLabel}`
-        : `Мой личный профиль • ${genderLabel}`;
+      document.getElementById("ownProfileTitle").textContent = `${myName} • ${genderLabel}`;
       document.getElementById("ownProfileSub").textContent =
         `Код: ${ownAccount.personalCode} • ДР: ${ownAccount.myBday || "не указан"}`;
 
@@ -3298,7 +3307,7 @@
       if (!document.hidden && !ownAccount.isAdmin) {
         pullRoomFromSupabase(pairRoom.roomId);
       }
-    }, 4000);
+    }, 3000);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !ownAccount.isAdmin) {
