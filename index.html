@@ -1067,7 +1067,6 @@
       <button class="pill" id="adminToggleBtn">Режим: Обычный</button>
     </div>
 
-    <!-- АВТОМАТИЧЕСКАЯ ПОЛОСКА ДНЕЙ ОТ ТЕКУЩЕЙ ДАТЫ -->
     <div class="days-strip" id="topDaysStrip"></div>
 
     <section id="pane-home" class="pane active">
@@ -1520,6 +1519,7 @@
 
     const PRIMARY_USER_TG_ID = 524582688;
     const PARTNER_USER_TG_ID = 5041484029;
+    const DEFAULT_COUPLE_ROOM_ID = `PAIR-${[PRIMARY_USER_TG_ID, PARTNER_USER_TG_ID].sort().join("-")}`;
 
     const tg = window.Telegram?.WebApp;
     tg?.ready?.();
@@ -1585,6 +1585,8 @@
     const MONTHS_SHORT_RU = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
     const WEEKDAYS_SHORT_RU = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
     const tgUser = tg?.initDataUnsafe?.user;
+    const currentTgIdNum = Number(tgUser?.id || 0);
+    const isKnownCoupleMember = currentTgIdNum === PRIMARY_USER_TG_ID || currentTgIdNum === PARTNER_USER_TG_ID;
 
     function getRealTodayDate() {
       const n = new Date();
@@ -1612,24 +1614,29 @@
       return code;
     }
 
-    const OWN_PROFILE_KEY = "lovely_own_account_v9";
-    const KNOWN_USERS_REGISTRY = "lovely_known_users_v9";
+    const OWN_PROFILE_KEY = "lovely_own_account_v10";
+    const KNOWN_USERS_REGISTRY = "lovely_known_users_v10";
 
     function getPairRoomKey(roomId) {
-      return `lovely_pair_room_v9_${(roomId || "PAIR-SOLO").trim().toUpperCase()}`;
+      return `lovely_pair_room_v10_${(roomId || DEFAULT_COUPLE_ROOM_ID).trim().toUpperCase()}`;
     }
 
     const myCode = generatePersonalCode();
+    const defaultLinkedCode = currentTgIdNum === PARTNER_USER_TG_ID
+      ? `USR-${PRIMARY_USER_TG_ID}`
+      : currentTgIdNum === PRIMARY_USER_TG_ID
+        ? `USR-${PARTNER_USER_TG_ID}`
+        : "";
 
     const defaultOwnAccount = {
       personalCode: myCode,
       tgId: tgUser?.id ? String(tgUser.id) : myCode,
-      myName: tgUser?.first_name || "",
-      gender: "female",
+      myName: tgUser?.first_name || (currentTgIdNum === PRIMARY_USER_TG_ID ? "Ксюшк" : currentTgIdNum === PARTNER_USER_TG_ID ? "Вовк" : ""),
+      gender: currentTgIdNum === PARTNER_USER_TG_ID ? "male" : "female",
       myBday: "",
-      pairRoomId: `PAIR-${myCode.replace(/[^A-Z0-9]/gi, "").slice(-8)}`,
-      linkedPartnerCode: "",
-      completedOnboarding: false,
+      pairRoomId: isKnownCoupleMember ? DEFAULT_COUPLE_ROOM_ID : `PAIR-${myCode.replace(/[^A-Z0-9]/gi, "").slice(-8)}`,
+      linkedPartnerCode: defaultLinkedCode,
+      completedOnboarding: Boolean(isKnownCoupleMember),
       isAdmin: false,
       hidePet: false
     };
@@ -1680,6 +1687,14 @@
 
     let ownAccount = loadJson(OWN_PROFILE_KEY, defaultOwnAccount);
     ownAccount.isAdmin = false;
+    if (isKnownCoupleMember) {
+      ownAccount.pairRoomId = DEFAULT_COUPLE_ROOM_ID;
+      ownAccount.completedOnboarding = true;
+      if (!ownAccount.linkedPartnerCode) {
+        ownAccount.linkedPartnerCode = defaultLinkedCode;
+      }
+    }
+
     let pairRoom = loadJson(getPairRoomKey(ownAccount.pairRoomId), createDefaultRoom(ownAccount.pairRoomId));
     pairRoom.cycleSettings = {
       cycleLength: 31,
@@ -1802,17 +1817,16 @@
       if (/^\d{5,}$/.test(linkedDigits)) {
         return Number(linkedDigits);
       }
-      const myNumericId = Number(tgUser?.id || String(ownAccount.tgId || "").replace(/\D/g, ""));
-      if (myNumericId === PARTNER_USER_TG_ID) {
+      if (currentTgIdNum === PARTNER_USER_TG_ID) {
         return PRIMARY_USER_TG_ID;
       }
       return PARTNER_USER_TG_ID;
     }
 
     async function notifyPartnerTelegram(text) {
-      if (ownAccount.isAdmin) return null;
+      if (ownAccount.isAdmin) return { ok: false, reason: "admin" };
       const partnerChatId = resolvePartnerChatId();
-      if (!partnerChatId || !text) return null;
+      if (!partnerChatId || !text) return { ok: false, reason: "no_chat_id" };
       try {
         const res = await fetch(NOTIFY_PARTNER_URL, {
           method: "POST",
@@ -1826,9 +1840,16 @@
             text
           })
         });
-        return await res.json();
-      } catch (_) {
-        return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data?.ok === false) {
+          const errMsg = data?.telegram?.description || data?.description || data?.error || `HTTP ${res.status}`;
+          showToast(`Не ушло в TG (${partnerChatId}): ${String(errMsg).slice(0, 95)}`);
+          return { ok: false, error: errMsg, data };
+        }
+        return { ok: true, data };
+      } catch (err) {
+        showToast(`Ошибка отправки в TG: ${String(err).slice(0, 95)}`);
+        return { ok: false, error: String(err) };
       }
     }
 
@@ -1920,10 +1941,16 @@
       }
 
       const isRemoteToday = remote.activeDayKey === todayKey;
+      // Сохраняем индивидуальные подписи/имя/ДР текущего пользователя
+      const keepPartnerName = pairRoom.partnerName;
+      const keepPartnerSign = pairRoom.partnerSign;
+
       pairRoom = {
         ...createDefaultRoom(pairRoom.roomId),
         ...remote,
         roomId: pairRoom.roomId,
+        partnerName: keepPartnerName || remote.partnerName || "",
+        partnerSign: keepPartnerSign || remote.partnerSign || "",
         activeDayKey: todayKey,
         myMoodsToday: isRemoteToday ? (remote.myMoodsToday || []) : [],
         partnerMoodsToday: isRemoteToday ? (remote.partnerMoodsToday || []) : [],
@@ -1966,7 +1993,7 @@
           const remote = rows[0].payload;
           const remoteTs = Number(remote.lastUpdatedAt || 0);
           const localTs = Number(pairRoom.lastUpdatedAt || 0);
-          if (remoteTs > localTs) {
+          if (remoteTs !== localTs || !pairRoom.relStartDate) {
             mergeRemoteRoom(remote);
             renderAll();
           }
@@ -2025,7 +2052,9 @@
         ? targetCode
         : targetUser?.pairRoomId
           ? targetUser.pairRoomId
-          : `PAIR-${[ownAccount.personalCode, targetCode].sort().join("-")}`;
+          : isKnownCoupleMember
+            ? DEFAULT_COUPLE_ROOM_ID
+            : `PAIR-${[ownAccount.personalCode, targetCode].sort().join("-")}`;
 
       ownAccount.linkedPartnerCode = targetCode;
       ownAccount.pairRoomId = sharedRoomId;
@@ -2034,9 +2063,7 @@
       pairRoom = {
         ...existingLocalRoom,
         roomId: sharedRoomId,
-        partnerName: targetUser?.myName && targetUser.myName !== ownAccount.myName
-          ? targetUser.myName
-          : (existingLocalRoom.partnerName || targetCode),
+        partnerName: pairRoom.partnerName || (targetUser?.myName && targetUser.myName !== ownAccount.myName ? targetUser.myName : existingLocalRoom.partnerName || ""),
         partnerBday: targetUser?.myBday || existingLocalRoom.partnerBday || ""
       };
 
@@ -2050,10 +2077,9 @@
       await pullRoomFromSupabase(sharedRoomId);
       await pushRoomToSupabase();
       renderAll();
-      showToast(`Связано с ${pairRoom.partnerName || targetCode} (${sharedRoomId})`);
+      showToast(`Связано (${sharedRoomId})`);
     }
 
-    /* Заставка + профиль */
     const splashEl = document.getElementById("splash");
     const onboardingModal = document.getElementById("onboardingModal");
     const phaseGuideModal = document.getElementById("phaseGuideModal");
@@ -2068,12 +2094,12 @@
 
     function closeSplash() {
       splashEl.classList.add("hide");
-      if (!ownAccount.completedOnboarding) {
+      if (!ownAccount.completedOnboarding && !isKnownCoupleMember) {
         openOnboarding();
       }
     }
     splashEl.addEventListener("click", closeSplash);
-    setTimeout(closeSplash, 1400);
+    setTimeout(closeSplash, 900);
 
     document.getElementById("saveOnboardingBtn").addEventListener("click", async () => {
       const name = document.getElementById("onboardName").value.trim();
@@ -2094,11 +2120,10 @@
       } else {
         saveAll(true);
         renderAll();
-        showToast(ownAccount.isAdmin ? "Тест-профиль изменён (не сохранится)" : `Профиль сохранён • Код: ${ownAccount.personalCode}`);
+        showToast(ownAccount.isAdmin ? "Тест-профиль изменён (не сохранится)" : "Профиль сохранён");
       }
     });
 
-    /* Кот */
     const petWidget = document.getElementById("petWidget");
     const petImg = document.getElementById("petImg");
     let sleepTimer = null;
@@ -2187,7 +2212,6 @@
     petWidget.addEventListener("pointercancel", finishPetGesture);
     setPetState("sleep");
 
-    /* Живой отсчёт времени */
     function getElapsedBreakdown(dateStr) {
       if (!dateStr) {
         return { valid: false, seconds: 0, minutes: 0, hours: 0, days: 0, months: 0, extraDays: 0, years: 0 };
@@ -2338,7 +2362,6 @@
     wheelWrap.addEventListener("pointerup", finishWheelGesture);
     wheelWrap.addEventListener("pointercancel", finishWheelGesture);
 
-    /* Навигация и календарь */
     const navButtons = document.querySelectorAll(".nav-item[data-pane]");
     const panes = document.querySelectorAll(".pane");
     const initToday = getRealTodayDate();
@@ -2385,7 +2408,6 @@
       });
     }
 
-    /* Авторасчёт цикла */
     function parseIsoDateUtc(isoStr) {
       if (!isoStr || typeof isoStr !== "string") return null;
       const parts = isoStr.split("-").map(Number);
@@ -2478,7 +2500,7 @@
       const metrics = getCycleMetricsForDateKey(getTodayDateKey());
       const guide = PHASE_GUIDES[metrics.phaseTitle] || PHASE_GUIDES["Лютеиновая фаза"];
       const isFemale = ownAccount.gender === "female";
-      const partnerName = pairRoom.partnerName || "партнёр";
+      const partnerName = pairRoom.partnerSign || pairRoom.partnerName || "партнёр";
 
       document.getElementById("phaseGuideTitle").textContent = `${metrics.phaseTitle} • ${metrics.currentDay}-й день`;
       document.getElementById("phaseGuideSubtitle").textContent =
@@ -2521,7 +2543,7 @@
     function renderCycleAndSymptoms() {
       const isFemale = ownAccount.gender === "female";
       const metrics = getCycleMetricsForDateKey(getTodayDateKey());
-      const partnerName = pairRoom.partnerName || "партнёр";
+      const partnerName = pairRoom.partnerSign || pairRoom.partnerName || "партнёр";
 
       document.getElementById("homeCycleHint").textContent =
         `Старт ${metrics.startShort} • цикл ${metrics.cycleLength} дн.`;
@@ -2655,7 +2677,6 @@
       showToast("Самочувствие очищено");
     });
 
-    /* Настроения + колба + два сердца */
     function buildGradientStops(gradEl, moodIds, fallbackColor) {
       if (!gradEl) return;
       const colors = (moodIds && moodIds.length ? moodIds : []).map((id) => {
@@ -2733,7 +2754,6 @@
       moodPaletteGrid.appendChild(btn);
     });
 
-    /* Календарь-сетка + статистика за день и за месяц */
     const MONTH_NAMES = [
       "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
       "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
@@ -2784,7 +2804,7 @@
       const selMonthName = MONTH_NAMES[Number(parts[1] || 1) - 1] || "";
       const dayData = pairRoom.calendarHistory[selectedCalKey] || { me: [], partner: [], symptoms: [], missCount: 0 };
       const cInfo = getCycleMetricsForDateKey(selectedCalKey);
-      const partnerDisplay = pairRoom.partnerName || "Партнёр";
+      const partnerDisplay = pairRoom.partnerSign || pairRoom.partnerName || "Партнёр";
       const myDisplay = ownAccount.myName || "Я";
 
       document.getElementById("calDayHeading").textContent = `${selDayNum} ${selMonthName.toLowerCase()} ${parts[0]}`;
@@ -2850,7 +2870,6 @@
       renderCalendarPane();
     });
 
-    /* Свидание */
     const moodUnifiedCard = document.getElementById("moodUnifiedCard");
     const dateCard = document.getElementById("dateCard");
 
@@ -2892,7 +2911,6 @@
 
     document.getElementById("btnNear").addEventListener("click", () => switchPane("near"));
 
-    /* Вопрос дня -> копилка */
     const questions = [
       "Какой момент сегодня больше всего согрел и какие слова поддержки важнее всего сказать?",
       "Какое место мы хотим посетить вдвоём в первую очередь?",
@@ -2950,12 +2968,11 @@
       renderVaultPane();
     });
 
-    /* Модалка «Я скучаю» */
     const missModal = document.getElementById("missModal");
     let missSeries = 0;
     let missNotifyTimer = null;
 
-    function flushMissNotification() {
+    async function flushMissNotification() {
       clearTimeout(missNotifyTimer);
       missNotifyTimer = null;
       if (missSeries <= 0) return;
@@ -2966,8 +2983,10 @@
         showToast(`Тест: скучаю${suffix} (уведомление в Telegram отключено)`);
         return;
       }
-      notifyPartnerTelegram(`💭 Твоя пара скучает по тебе${suffix}`);
-      showToast(`Отправлено в Telegram: Твоя пара скучает по тебе${suffix} ♥`);
+      const res = await notifyPartnerTelegram(`💭 Твоя пара скучает по тебе${suffix}`);
+      if (res?.ok) {
+        showToast(`Отправлено в Telegram: Твоя пара скучает по тебе${suffix} ♥`);
+      }
     }
 
     document.getElementById("openMissBtn").addEventListener("click", () => {
@@ -2989,7 +3008,7 @@
       setPetState("love", 2200);
 
       clearTimeout(missNotifyTimer);
-      missNotifyTimer = setTimeout(flushMissNotification, 1600);
+      missNotifyTimer = setTimeout(flushMissNotification, 1400);
     });
 
     document.getElementById("closeMissBtn").addEventListener("click", () => {
@@ -2999,7 +3018,6 @@
       }
     });
 
-    /* Рядом и геолокация */
     function toggleTogetherMode() {
       pairRoom.togetherMode = !pairRoom.togetherMode;
       saveAll(true);
@@ -3047,7 +3065,6 @@
       );
     });
 
-    /* Настройки */
     document.getElementById("copyMyCodeBtn").addEventListener("click", () => {
       navigator.clipboard?.writeText?.(ownAccount.personalCode);
       showToast(`Личный код ${ownAccount.personalCode} скопирован`);
@@ -3094,7 +3111,6 @@
       showToast(ownAccount.isAdmin ? "Тест-сброс выполнен (не сохранится)" : "Данные пары сброшены по нулям");
     });
 
-    /* Сухой изолированный режим Админа */
     function enterAdminSandbox() {
       adminSnapshot = {
         ownAccount: structuredClone({ ...ownAccount, isAdmin: false }),
@@ -3163,8 +3179,8 @@
       renderTopDaysStrip();
 
       const myName = ownAccount.myName || "Я";
-      const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName);
-      const partnerName = hasLinkedPartner ? (pairRoom.partnerName || ownAccount.linkedPartnerCode) : "Не связан";
+      const hasLinkedPartner = Boolean(ownAccount.linkedPartnerCode || pairRoom.partnerName || isKnownCoupleMember);
+      const partnerName = pairRoom.partnerSign || pairRoom.partnerName || (ownAccount.linkedPartnerCode ? ownAccount.linkedPartnerCode : "Партнёр");
 
       refreshLiveCounters();
       petWidget.classList.toggle("hidden-pet", Boolean(ownAccount.hidePet));
@@ -3200,7 +3216,7 @@
 
       document.getElementById("myPersonalCodeLine").textContent = `Мой личный код: ${ownAccount.personalCode}`;
       document.getElementById("pairLinkStatusLine").textContent = hasLinkedPartner
-        ? `Связано с ${partnerName} (${ownAccount.linkedPartnerCode || "пара"}) • Комната: ${pairRoom.roomId}`
+        ? `Связано • Комната: ${pairRoom.roomId}`
         : `Ещё не связано с другим аккаунтом • Комната: ${pairRoom.roomId}`;
 
       if (document.activeElement !== document.getElementById("myLocInput")) {
